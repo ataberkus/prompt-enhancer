@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a repo-grounded spec with no new tests or smoke runs (same as ::en)
+description: Old name of /enhance, the same full mode now (same as ::e and ::en)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

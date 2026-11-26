@@ -1,10 +1,11 @@
 // Claude Code front end: a UserPromptSubmit and a UserPromptExpansion hook (hooks/hooks.json). A prompt starting with `::e`
-// (`::en` for the no-test mode, `::ef` for the fast mode, `::em` for the max mode), or `/enhance <draft>` (`/enhance-notest`,
-// `/enhance-fast`, `/enhance-max`), never reaches Claude; a separate locked-down `claude -p` run rewrites the draft, and the hook blocks the submit with the enhanced
+// (`::ef` for the fast mode, `::em` for the max mode; `::en`, the former no-test mode's marker, is the same as `::e`), or
+// `/enhance <draft>` (`/enhance-fast`, `/enhance-max`; `/enhance-notest` is the same as `/enhance`), never reaches Claude; a
+// separate locked-down `claude -p` run rewrites the draft, and the hook blocks the submit with the enhanced
 // prompt as its message, also copied to the clipboard. Needs only Claude Code and node; no omp.
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { MARKERS, appendMissingImages, contentText, copyToClipboard, draftImages as coreDraftImages, parseDraft, runEnhance } from '../core/enhance.mjs';
+import { MARKERS, appendMissingImages, contentText, copyToClipboard, draftImages as coreDraftImages, parseDraft, parseSlashCommand, runEnhance } from '../core/enhance.mjs';
 
 export { MARKERS, copyToClipboard, parseDraft };
 export const ENV = { claude: 'PROMPT_ENHANCER_CLAUDE', model: 'PROMPT_ENHANCER_MODEL', effort: 'PROMPT_ENHANCER_EFFORT', token: 'PROMPT_ENHANCER_OAUTH_TOKEN' };
@@ -16,12 +17,12 @@ export function enhanceEnv(env = process.env) {
 	return env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {};
 }
 
-// The enhance request in a hook payload, or null. `/enhance[-notest|-fast|-max] <draft>` arrives as UserPromptExpansion
-// (hooks.json matches only those commands, as `prompt-enhancer:enhance…`); `::e`, `::en`, `::ef` or `::em <draft>` as UserPromptSubmit.
+// The enhance request in a hook payload, or null. `/enhance[-fast|-max|-notest] <draft>` arrives as UserPromptExpansion
+// (hooks.json matches only those commands, as `prompt-enhancer:enhance…`; core maps `enhance-notest` to full); `::e`, `::en`,
+// `::ef` or `::em <draft>` as UserPromptSubmit.
 export function hookRequest(input) {
 	if (input?.hook_event_name !== 'UserPromptExpansion') return parseDraft(input?.prompt);
-	const m = String(input.command_name ?? '').match(/enhance-(notest|fast|max)$/);
-	return { mode: m ? m[1] : 'full', draft: String(input.command_args ?? '').trim() };
+	return { mode: parseSlashCommand(`/${input.command_name ?? ''}`)?.mode ?? 'full', draft: String(input.command_args ?? '').trim() };
 }
 
 export const draftImages = (draft, cwd) => coreDraftImages(draft, cwd, { hostName: 'Claude Code', examplePrefix: '::e' });
@@ -63,7 +64,7 @@ const block = (reason, keepDraft) => ({ decision: 'block', reason, hookSpecificO
 export function enhancedOutput(text, images = []) {
 	return block(appendMissingImages(text, images), false);
 }
-export const emptyOutput = () => block('Write a prompt after ::e (::en: no new tests or smoke runs, ::ef: fast, ::em: max, the best-in-class feature set) or /enhance (/enhance-notest, /enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.', true);
+export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set; ::en is the same as ::e) or /enhance (/enhance-fast, /enhance-max; /enhance-notest is the same as /enhance) first, e.g. `::e fix the login redirect`.', true);
 export function failedOutput(e, env = process.env) {
 	if (e?.name === 'AbortError') return block('Enhance cancelled.', true);
 	// spawn without a shell finds claude.exe but not an npm claude.cmd shim on Windows, and reports only `spawn claude ENOENT`.

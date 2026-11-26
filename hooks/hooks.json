@@ -7,7 +7,7 @@
 						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/claude/index.mjs\"",
 						"timeout": 300,
-						"statusMessage": "✨ Enhancing prompt (::e / ::en / ::ef / ::em)…"
+						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em; ::en is ::e)…"
 					}
 				]
 			}
@@ -20,7 +20,7 @@
 						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/claude/index.mjs\"",
 						"timeout": 300,
-						"statusMessage": "✨ Enhancing prompt (/enhance, /enhance-notest, /enhance-fast or /enhance-max)…"
+						"statusMessage": "✨ Enhancing prompt (/enhance, /enhance-fast or /enhance-max; /enhance-notest is /enhance)…"
 					}
 				]
 			}

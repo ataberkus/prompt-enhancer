@@ -9,40 +9,83 @@ the enhancer with its own CLI: omp with `omp -p`, Claude Code with `claude -p`, 
 
 ## Modes
 
+The three modes are a ladder, each holding everything of the one below it: fast ⊂ full ⊂ max. Nothing fast would name is
+missing from full, and max is never narrower than full; the larger feature set comes on top.
+
 | Mode | omp | Claude Code | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- |
-| full | **Alt+E**, `/enhance` | `::e`, `/enhance` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance` | Complete spec: Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows); Added features; its "Done when" asks for tests of the new behaviour | 12 |
-| notest | **Alt+Shift+N**, `/enhance-notest` | `::en`, `/enhance-notest` | **Alt+Shift+N**, `Prompt Enhancer: Enhance (no tests)` | `::en`, `/enhance-notest` | The same complete spec, Inferred requirements and Added features, with light checks instead of new tests | 12 |
-| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, assumptions, light checks | 6 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: the draft read as a product brief and expanded into the feature set the best products of its kind have, including the ones you didn't name; "Done when" runs the repo's existing checks and leaves testing to the agent | 12 |
+| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
+| full | **Alt+E**, `/enhance` | `::e`, `/enhance` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 12 |
+| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, and an Implementation plan | 16 |
 
-Light checks (`core/light-checks.md`, shared by notest and fast) tell the agent to
+The former notest mode is gone: full now adds no new tests and starts no smoke runs by default, which was notest's
+behaviour. Its names still work and run full: **Alt+Shift+N**, `/enhance-notest` and `::en` (in the IDE,
+`Prompt Enhancer: Enhance (old no-test name, same as Enhance)`), so old keys, commands and clients keep working.
 
-- check only with the repo's existing typecheck, lint, unit tests and production build (a clean build is enough);
-- not write new tests, regression tests included, unless your draft asks for them; only fix existing ones the change breaks;
-- not run smoke tests or anything heavy: no browser or Playwright runs, dev servers, emulators, desktop automation or
-  watchers, overriding the agent's own default to smoke-test.
+### Checks and settings
 
-Added features (full and notest, section 3 of `core/system.md`): for a feature or something new, the spec also lists the
+Every mode ends its "Done when" (fast: "Verification") with the same checks: the agent runs the repo's existing
+typecheck, lint, unit-test or build commands, named exactly. Two settings, shared by all modes and both off by default,
+change the rest:
+
+| Setting | Off (default) | On |
+| :- | :- | :- |
+| `tests` | No new tests, regression tests included, unless your draft asks for them; the agent only fixes existing tests the change breaks. | The agent adds tests for the new behaviour, and a regression test for a bug fix, where the repo already has a test setup; without one the check is its build, and it sets up no test framework. |
+| `smoke` | No smoke runs unless your draft asks for one: a clean build is enough. No browser or Playwright runs, dev servers, emulators, devices, desktop automation or watchers, overriding the agent's own default to smoke-test. | After the checks the agent may run the app once (a dev server, a browser or Playwright, an emulator) to confirm the result renders and holds the layout numbers, and stops everything it started. |
+
+Set them with the environment variables `PROMPT_ENHANCER_TESTS` and `PROMPT_ENHANCER_SMOKE` (`1`, `true`, `yes` or `on`;
+anything else is off) in the environment omp, Claude Code or `agy` runs in, or with `promptEnhancer.tests` and
+`promptEnhancer.smoke` in Antigravity IDE's settings (an environment variable that is set wins). A draft that asks for tests
+or a smoke run gets them either way.
+
+### Reach
+
+Full and max share the Reach rules (`core/reach.md`): a complete change works everywhere the repository makes it
+reachable, not only in the file the draft names. For a feature, something new, a redesign, or a report that something is
+missing or broken in one place, the enhancer
+
+- takes a **sibling inventory**: it finds the closest existing thing of the same kind (another game, page, provider,
+  command, setting, endpoint) and greps its identifier across the whole repository, native and platform folders included
+  (`ios/`, `android/`, `native/`, `src-tauri/`, `desktop/`). Every place that lists, maps, switches on or registers the
+  sibling becomes a line of **Surfaces**, with the file that wires it, because a typecheck does not catch a missing
+  string-keyed entry;
+- allows **no escape hatches**: never "or skip it" or "if it does not fit, leave it out"; it says how a place fits (a
+  smaller variant, a scroll, another layout). Only what needs an account, server, licence, paid API or credentials the repo
+  doesn't have stays out, openly;
+- checks **capacity**: when the change adds to a list, menu, tab bar, grid or table, it counts the entries from the code and
+  says whether one more still fits on a phone, or how it scrolls, wraps or groups;
+- gives **layout by numbers**, since the agent can't see the screen: the box a UI renders in (a page, an overlay, a sheet,
+  a sidebar, a modal) with its size, the narrowest phone width (about 360 px), a short height (about 600 px and below),
+  touch targets of at least 44 px, and which rows stay visible while the rest scrolls;
+- keeps clients the agent can't build (Swift on Windows, say) as places to write; the agent reports which it didn't compile.
+
+Fast does a lighter version: one grep of the sibling's identifier when the draft says something is missing or broken in
+one place, and the places it must reach listed in its Notes.
+
+Added features (full, section 4 of `core/system.md`): for a feature or something new, the spec also lists the
 features the best products of its kind have that you didn't name, usually 3 to 8, each a checkable behaviour in one line,
 built with the repository's stack. `::e make a music player` gets a seek bar, volume and mute, shuffle and repeat, a queue,
 keyboard shortcuts and the like on top of play and pause. Your own choices win; what the repository already has, and what
 needs an account, server, paid API or credentials it doesn't have, is left out. A bug fix or a question gets none. Max mode
 goes further:
 
-The max mode is for building something, not for a precise change: `::em make a music player` asks for a player with play and
-pause, previous and next, a seek bar with elapsed and remaining time, volume and mute, shuffle and repeat, a queue, keyboard
-shortcuts, remembered volume and position, and empty, loading and error states. Its prompt (`core/system-max.md`) has
+The max mode is for building something, not for a precise change. It has two goals, both required, and neither replaces
+or shortens the other: **complete** (it works in every place and on every client the repository reaches, nothing
+half-done, deferred or skipped) and **beyond the brief** (the features and placements you didn't name or think of but the
+best products of its kind have). `::em make a music player` asks for a player with play and pause, previous and next, a
+seek bar with elapsed and remaining time, volume and mute, shuffle and repeat, a queue, keyboard shortcuts, remembered
+volume and position, and empty, loading and error states. Its prompt (`core/system-max.md`) has
 
+- **Surfaces** and **Inferred requirements**: what full would write for the same draft, every Surface required;
 - **Feature set**: every item a checkable behaviour, grouped as Core (what you asked for and what the product can't do
   without), Expected (what every leading product of the kind has), Standout (shortcuts, remembered state, smart defaults,
-  undo…) and Quality (empty, loading, error and edge states, accessibility, responsive layout, performance, persistence).
-  Features that need an account, server, licence, paid API or credentials the repository doesn't have go on one Later line
-  instead of being stubbed;
+  undo…, plus placements you didn't think of: a world or 3D object, a native-only touch, a link into the repo's leagues,
+  stats or sharing) and Quality (empty, loading, error and edge states, accessibility, the layout numbers, performance,
+  persistence). Surfaces and Inferred requirements widen the work and never shrink the feature set. Features that need an
+  account, server, licence, paid API or credentials the repository doesn't have go on one Later line instead of being stubbed;
 - **Implementation**: where it goes and which of the repository's components, stores and helpers it reuses, from the code
   the enhancer read; a new dependency only where a feature needs one, listed in Assumptions;
-- **Done when**: every feature works, and the repository's existing build, typecheck, lint or test commands pass. It lists
-  no tests to write and asks for none, not even a regression test: whether a test is worth adding is the agent's call;
+- **Done when**: every Surface, requirement and feature works, and the [checks](#checks-and-settings);
 - your own choices (a library, a layout, an exclusion) win over the features it adds. A bug fix gets the hardening of the
   broken flow, not new features; a question stays a question.
 
@@ -59,9 +102,9 @@ Everything else (restore, cancel, images, clipboard, settings) works the same in
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
 - `/enhance <prompt>`: same thing for a prompt you type after the command.
-- **Alt+Shift+N** / `/enhance-notest <prompt>`, **Alt+Shift+E** / `/enhance-fast <prompt>` and **Alt+Shift+M** /
-  `/enhance-max <prompt>`: the [other modes](#modes);
-  the same key again restores or cancels the same way.
+- **Alt+Shift+E** / `/enhance-fast <prompt>` and **Alt+Shift+M** / `/enhance-max <prompt>`: the [other modes](#modes);
+  the same key again restores or cancels the same way. **Alt+Shift+N** / `/enhance-notest <prompt>`, the former no-test
+  mode's key and command, are the same as **Alt+E** / `/enhance`.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 
@@ -90,9 +133,9 @@ Works in omp's terminal UI and in omp inside [Tern](#tern).
 - If the enhance fails or is cancelled, the message says so (`Enhance failed: …` / `Enhance cancelled.`) and shows your
   draft. Nothing is sent to Claude.
 - `::e` or `/enhance` with nothing after it only shows a reminder.
-- `::en <prompt>` / `/enhance-notest <prompt>`, `::ef <prompt>` / `/enhance-fast <prompt>` and `::em <prompt>` /
-  `/enhance-max <prompt>` (`/prompt-enhancer:enhance-notest`, `/prompt-enhancer:enhance-fast`, `/prompt-enhancer:enhance-max`)
-  run the [other modes](#modes).
+- `::ef <prompt>` / `/enhance-fast <prompt>` and `::em <prompt>` / `/enhance-max <prompt>` (`/prompt-enhancer:enhance-fast`,
+  `/prompt-enhancer:enhance-max`) run the [other modes](#modes). `::en <prompt>` / `/enhance-notest <prompt>`, the former
+  no-test mode's names, are the same as `::e` / `/enhance`.
 - Cloud sessions (an environment other than this computer) don't load locally installed plugins, so neither works there:
   `::e` goes to Claude as written and `/enhance` only says the hook didn't run.
 - The enhancer gets the last 6 turns of the Claude Code conversation, read from the session transcript, and runs on the
@@ -118,6 +161,7 @@ Settings, read from the environment Claude Code runs in:
 | `PROMPT_ENHANCER_CLAUDE` | `claude` on `PATH` | The claude executable. Set it on Windows if claude is only an npm `claude.cmd` shim, which can't be started without a shell. |
 | `PROMPT_ENHANCER_MODEL` | the session's model | Passed as `--model`, e.g. `sonnet`, `haiku` or a full model name. |
 | `PROMPT_ENHANCER_OAUTH_TOKEN` | the `claude` CLI's own login | A Claude subscription token from `claude setup-token`, passed to `claude -p` as `CLAUDE_CODE_OAUTH_TOKEN`. Set it when that login isn't the session's account or organization. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](#checks-and-settings): new tests, a smoke run. |
 
 ### Antigravity IDE
 
@@ -125,8 +169,8 @@ Antigravity IDE (verified on 1.107.0, VS Code-based) loads the extension in `ant
 does not expose a public VS Code extension API to read or write the Agent sidebar's input box or read its active
 conversation transcript, the extension works in two ways:
 
-1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+N** notest, **Alt+Shift+E** fast,
-   **Alt+Shift+M** max) or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
+1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max;
+   **Alt+Shift+N**, the former no-test key, is the same as Alt+E) or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
    place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
    replaced.
@@ -146,16 +190,16 @@ conversation transcript, the extension works in two ways:
   are forwarded to the enhancer and kept in the result. Pasted sidebar image markers (`[Image #1]`) cannot be read by
   the extension and show a warning asking for a file path.
 - **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`), `promptEnhancer.binary`,
-  `promptEnhancer.model` and `promptEnhancer.effort` in IDE Settings, or override them with the environment variables
-  below.
+  `promptEnhancer.model`, `promptEnhancer.effort` and the [checks settings](#checks-and-settings) `promptEnhancer.tests`
+  and `promptEnhancer.smoke` (both off) in IDE Settings, or override them with the environment variables below.
 
 ### Antigravity CLI (`agy`)
 
 Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-plugin/plugin.json`, root `hooks.json`
-(`PreInvocation` + `PreToolUse`) and four skills (`skills/enhance*/SKILL.md`).
+(`PreInvocation` + `PreToolUse`) and four skills (`skills/enhance*/SKILL.md`; `enhance-notest` is the old name of `enhance`).
 
-1. Start your prompt with `::e` (`::en`, `::ef`, `::em`) or `/enhance` (`/enhance-notest`, `/enhance-fast`,
-   `/enhance-max`) followed by your draft, e.g. `::e add rate limiting to the upload endpoint`.
+1. Start your prompt with `::e` (`::ef`, `::em`) or `/enhance` (`/enhance-fast`, `/enhance-max`) followed by your draft,
+   e.g. `::e add rate limiting to the upload endpoint`. `::en` and `/enhance-notest` are the same as `::e` and `/enhance`.
 2. The `PreInvocation` hook intercepts the turn before the model runs. Your draft is never sent to the model.
 3. The enhanced prompt is rendered inline (`metadata.user_markdown`, hidden from the model) and copied to the clipboard
    (`clip` on Windows, `pbcopy` on macOS, `wl-copy` or `xclip` on Linux). Paste it with Ctrl+V, edit if you like, and
@@ -180,6 +224,7 @@ Settings, read from the environment `agy` or Antigravity IDE runs in:
 | `PROMPT_ENHANCER_ENGINE` | `antigravity` | Engine to run: `antigravity` (`agy -p`), `claude` (`claude -p`) or `omp` (`omp -p`). |
 | `PROMPT_ENHANCER_MODEL` | session model (CLI) / engine default (IDE) | Passed as `--model`. |
 | `PROMPT_ENHANCER_EFFORT` | engine default | Passed as `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [checks settings](#checks-and-settings): new tests, a smoke run. |
 
 ### Tern
 
@@ -201,11 +246,12 @@ omp's composer.
 ## How it works
 
 Each enhance is one separate, locked-down agent run in the session's folder. It gets the mode's system prompt as text
-(`modes` in `core/enhance.mjs`): `core/system.md` for full; for notest the same file with its "Done when" checks and
-bug-fix regression check swapped for `core/light-checks.md`; for fast `core/system-fast.md` with `core/light-checks.md` in
-its `{{light-checks}}` slot; for max `core/system-max.md`. It gets your draft and the last 6 turns of the conversation on stdin, and writes nothing.
+(`modes` in `core/enhance.mjs`): `core/system-fast.md` for fast, `core/system.md` for full, `core/system-max.md` for max.
+Their `{{reach}}` slot gets `core/reach.md` and their `{{checks}}` slot the check lines for the `tests` and `smoke`
+settings (`checks` in `core/enhance.mjs`); a slot without a part fails the enhance instead of reaching the model. It gets
+your draft and the last 6 turns of the conversation on stdin, and writes nothing.
 
-- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 12 lookups (6 in fast mode) and no `.env` files
+- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 12 lookups (6 in fast mode, 16 in max) and no `.env` files
   (`core/guard.mjs`); every discovery provider, MCP, memory and other tools are off (`core/overlay.yml`).
 - **Claude Code** (`claude -p`): only `Read`, `Grep` and `Glob`, with the same rules enforced by a `PreToolUse` hook
   (`core/claude-guard.mjs`). No settings files are loaded (`--setting-sources ''`), so no user hooks, plugins or MCP
@@ -217,7 +263,7 @@ its `{{light-checks}}` slot; for max `core/system-max.md`. It gets your draft an
   `--tools`, `--setting-sources`, `--strict-mcp-config` or `--no-session-persistence` flags, the mode's system prompt
   rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and the plugin's `PreToolUse` hook
   (`core/antigravity-guard.mjs`, active only when `PROMPT_ENHANCER_GUARD_COUNTER` is set by `runEnhance`) enforces
-  `view_file`/`grep_search`/`find_by_name`-only lookups inside the repo, no `.env` files, and the 12/6 lookup limit.
+  `view_file`/`grep_search`/`find_by_name`-only lookups inside the repo, no `.env` files, and the mode's 6/12/16 lookup limit.
   Set `PROMPT_ENHANCER_ENGINE=claude` or `omp` if you want strict flag-level isolation of user settings/MCP/sessions.
 
 In omp it runs on an `enhance` model role if you configured one (`modelRoles.enhance` in `config.yml`). Otherwise it uses
@@ -226,7 +272,8 @@ session's model and Claude Code's default effort. In Antigravity CLI it uses `PR
 `PROMPT_ENHANCER_EFFORT`, or the session's model from `transcriptPath`; in Antigravity IDE it uses IDE settings or those
 environment variables.
 
-`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity', mode: 'full' | 'notest' | 'fast' | 'max', … })`.
+`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity', mode: 'full' | 'fast' | 'max', env, … })`,
+where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`; `aliases` maps `notest` to full.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
 up in `hooks/hooks.json`; `commands/enhance*.md` define the slash commands), `antigravity-cli/index.mjs` (Antigravity
 `PreInvocation` hook, wired up in root `hooks.json` with `.antigravity-plugin/plugin.json` and `skills/enhance*/SKILL.md`)
@@ -262,8 +309,8 @@ claude plugin marketplace add /path/to/prompt-enhancer
 claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
-The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::en`, `::ef` or `::em`;
-the `/enhance` hook runs only for `/enhance`, `/enhance-notest`, `/enhance-fast` and `/enhance-max`. Their timeout is 300 s, above the
+The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef`, `::em` or `::en`
+(= `::e`); the `/enhance` hook runs only for `/enhance`, `/enhance-fast`, `/enhance-max` and `/enhance-notest` (= `/enhance`). Their timeout is 300 s, above the
 enhancer's own 270 s limit.
 
 ### Antigravity CLI (`agy`)
@@ -313,13 +360,12 @@ or `claude` runs.
 npm test
 ```
 
-The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core/system.md` is its `ENHANCE_SYSTEM`,
-`core/system-fast.md` with `core/light-checks.md` its `ENHANCE_SYSTEM_FAST` and `ENHANCE_LIGHT_CHECKS`, `core/system-max.md`
-its `ENHANCE_SYSTEM_MAX`; `core/overlay.yml` and `core/guard.mjs` are its `ENHANCE_OVERLAY` and `ENHANCE_GUARD`. Change them
-in both places, or the two drift apart. The local differences: omp-companion's prompts add a sentence for a draft that is
-only images, and `guard.mjs` reads its lookup limit from `PROMPT_ENHANCER_LOOKUP_LIMIT` (set per mode by `runEnhance`). The
-notest mode swaps two passages of `core/system.md` (`FULL_CHECKS`, `FULL_REGRESSION` in `core/enhance.mjs`); if a re-sync
-changes them, the notest enhance fails with `Prompt passage not found` and `npm test` fails, so update the passages there.
+The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
+`core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max, `core/reach.md` its `ENHANCE_REACH`, and
+`checks` in `core/enhance.mjs` its `enhanceChecks`; `core/overlay.yml` and `core/guard.mjs` are its `ENHANCE_OVERLAY` and
+`ENHANCE_GUARD`. Change them in both places, or the two drift apart. The local differences: omp-companion's prompts add a
+sentence for a draft that is only images, and `guard.mjs` reads its lookup limit from `PROMPT_ENHANCER_LOOKUP_LIMIT` (set
+per mode by `runEnhance`). A re-sync that adds a `{{name}}` slot without a part in `modes` fails `npm test`.
 `core/claude-guard.mjs` and `core/antigravity-guard.mjs` apply `core/guard.mjs`'s rules to Claude Code's and
 Antigravity's tools (their limit is the hook command's third argument, or `PROMPT_ENHANCER_LOOKUP_LIMIT` for
 Antigravity); keep them in step.

@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
-	"version": "0.5.0",
-	"description": "Rewrites a prompt into a repo-grounded spec before it is sent: start a prompt with ::e or use /enhance (no new tests or smoke runs: ::en or /enhance-notest; lean and fast: ::ef or /enhance-fast; best-in-class feature set: ::em or /enhance-max).",
+	"version": "0.6.0",
+	"description": "Rewrites a prompt into a repo-grounded spec before it is sent: start a prompt with ::e or use /enhance for the complete spec (lean and fast: ::ef or /enhance-fast; complete plus the best-in-class feature set: ::em or /enhance-max; ::en and /enhance-notest are old names of ::e). No new tests or smoke runs unless PROMPT_ENHANCER_TESTS / PROMPT_ENHANCER_SMOKE or the draft ask for them.",
 	"author": { "name": "ataberkus" },
 	"repository": "https://github.com/ataberkus/prompt-enhancer"
 }

@@ -1,8 +1,9 @@
 // Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
-// Agent sidebar) with the enhancer, Alt+Shift+N with notest, Alt+Shift+E with fast, Alt+Shift+M with max; pressing
-// the shortcut again restores the original draft or cancels a running enhance.
+// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max; Alt+Shift+N, the former
+// no-test mode's key, runs full too. Pressing the shortcut again restores the original draft or cancels a running enhance.
+// The `promptEnhancer.tests` and `promptEnhancer.smoke` settings reach the run as core's CHECK_ENV variables.
 import {
-	appendMissingImages, draftImages as coreDraftImages, engines, findAntigravityBin, modes, runEnhance,
+	CHECK_ENV, aliases, appendMissingImages, checkOptions, draftImages as coreDraftImages, engines, findAntigravityBin, modes, runEnhance,
 } from '../core/enhance.mjs';
 
 export const ENV = {
@@ -23,9 +24,11 @@ export const COMMANDS = {
 	cancel: 'promptEnhancer.cancel',
 };
 
-export const MODES = Object.fromEntries(
-	Object.entries(modes).map(([id, { key, command, verb, what, title }]) => [id, { key, command, verb, what, title, commandId: COMMANDS[id] }]),
-);
+// Per command: the mode it runs (an alias such as `notest` runs its core mode), its key and wording.
+export const MODES = Object.fromEntries([
+	...Object.entries(modes).map(([id, { key, command, verb, what, title }]) => [id, { mode: id, key, command, verb, what, title, commandId: COMMANDS[id] }]),
+	...Object.entries(aliases).map(([id, { mode, key, command }]) => [id, { mode, key, command, verb: modes[mode].verb, what: modes[mode].what, title: modes[mode].title, commandId: COMMANDS[id] }]),
+]);
 
 const KEY_LABEL = {
 	'alt+e': 'Alt+E',
@@ -44,8 +47,14 @@ export function resolveConfig(vscode, env = process.env) {
 	const bin = configuredBin || (rawEngine === 'antigravity' ? findAntigravityBin(env) : undefined);
 	const model = env[ENV.model] || get('model', '') || undefined;
 	const thinking = env[ENV.effort] || get('effort', '') || undefined;
-	const childEnv = rawEngine === 'claude' && env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {};
-	return { engine: rawEngine, bin, model, thinking, env: childEnv };
+	// A CHECK_ENV variable set in the environment wins over the IDE setting, as for the settings above.
+	const flag = k => (String(env[CHECK_ENV[k]] ?? '').trim() ? checkOptions(env)[k] : cfg?.get?.(k, false) === true);
+	const tests = flag('tests'), smoke = flag('smoke');
+	const childEnv = {
+		...(rawEngine === 'claude' && env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {}),
+		[CHECK_ENV.tests]: tests ? '1' : '0', [CHECK_ENV.smoke]: smoke ? '1' : '0',
+	};
+	return { engine: rawEngine, bin, model, thinking, tests, smoke, env: childEnv };
 }
 
 export function formatError(e, { engine = 'antigravity', bin } = {}, env = process.env) {
@@ -129,9 +138,9 @@ export function activateWith(context, vscode, { enhance = runEnhance, env = proc
 		return false;
 	}
 
-	async function runMode(mode) {
+	async function runMode(id) {
 		if (cancelRunning()) return;
-		const M = MODES[mode];
+		const M = MODES[id];
 		const keyHint = KEY_LABEL[M.key] || M.key;
 		const editor = vscode.window.activeTextEditor;
 
@@ -182,7 +191,7 @@ export function activateWith(context, vscode, { enhance = runEnhance, env = proc
 		try {
 			const enhanced = appendMissingImages(await enhance({
 				draft, messages: [], images, cwd,
-				engine: cfg.engine, mode, bin: cfg.bin, env: cfg.env,
+				engine: cfg.engine, mode: M.mode, bin: cfg.bin, env: cfg.env,
 				model: cfg.model, thinking: cfg.thinking,
 				signal: ctl.signal,
 				onStep: s => showStatus(`✨ ${M.verb}: ${s}`),
@@ -239,8 +248,8 @@ export function activateWith(context, vscode, { enhance = runEnhance, env = proc
 		}
 	}
 
-	for (const [mode, M] of Object.entries(MODES)) {
-		const disp = vscode.commands.registerCommand(M.commandId, () => runMode(mode));
+	for (const [id, M] of Object.entries(MODES)) {
+		const disp = vscode.commands.registerCommand(M.commandId, () => runMode(id));
 		context?.subscriptions?.push?.(disp);
 	}
 	const cancelDisp = vscode.commands.registerCommand(COMMANDS.cancel, () => {

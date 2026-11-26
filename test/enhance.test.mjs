@@ -1,43 +1,95 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { branchMessages, cleanEnhanced, enhanceInput, modes } from '../core/enhance.mjs';
+import { CHECK_ENV, aliases, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
 
-// system.md is re-synced from omp-companion; notest must still swap out every passage that asks for new tests.
-test('mode prompts: notest is the full spec up to Done when; notest and fast swap adding tests for light checks', () => {
-	const full = modes.full.prompt(), notest = modes.notest.prompt(), fast = modes.fast.prompt();
-	const head = p => p.slice(0, p.indexOf('5. **Done when**'));
-	assert.ok(full.includes('5. **Done when**') && notest.includes('5. **Done when**'));
-	assert.equal(head(notest), head(full));
-	assert.match(full, /Add tests for the new behaviour/);
-	for (const p of [notest, fast]) {
-		assert.doesNotMatch(p, /Add tests for the new behaviour|regression check in Done when|\{\{/);
-		assert.match(p, /no new tests unless the draft asks for them/);
-		assert.match(p, /no smoke runs/);
+const NO_TESTS = /no new tests unless the draft asks for them, regression tests included/;
+const NO_SMOKE = /no smoke runs unless the draft asks for one/;
+const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression test for a bug fix/;
+const SMOKE = /the agent may run the app once/;
+
+// Every placeholder is filled, whatever the settings; a {{name}} without a part would reach the model as is.
+test('mode prompts: no placeholder is left in any mode with any settings', () => {
+	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max']);
+	for (const [id, m] of Object.entries(modes)) {
+		for (const opts of [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }]) assert.doesNotMatch(m.prompt(opts), /\{\{|\}\}/, `${id} ${JSON.stringify(opts)}`);
 	}
 });
 
-// full and notest add the features the best products of the kind have, as their own section between Inferred requirements and Assumptions.
-test('mode prompts: full and notest have an Added features section, numbered in order and covered by Done when', () => {
-	for (const p of [modes.full.prompt(), modes.notest.prompt()]) {
-		const at = s => p.indexOf(s);
-		assert.ok(at('2. **Inferred requirements**') < at('3. **Added features**') && at('3. **Added features**') < at('4. **Assumptions**') && at('4. **Assumptions**') < at('5. **Done when**'));
-		assert.equal(p.match(/^\d\. \*\*/gm).length, 5);
-		assert.match(p, /then every Inferred requirement and Added feature, with no/);
-		assert.match(p, /use all five sections\./);
-		assert.match(p, /not the symptom\. No Added features\./);
-		assert.match(p, /explicit choices .* win/);
+// The checks are settings shared by every mode: by default existing checks only, no new tests and no smoke runs.
+test('mode prompts: every mode adds no tests and runs no smoke checks by default, and switches with the settings', () => {
+	for (const [id, m] of Object.entries(modes)) {
+		const off = m.prompt({}), on = m.prompt({ tests: true, smoke: true });
+		for (const p of [off, on]) assert.match(p, /the repository's existing automated checks pass/, id);
+		assert.match(off, NO_TESTS, id);
+		assert.match(off, NO_SMOKE, id);
+		assert.doesNotMatch(off, ADD_TESTS, id);
+		assert.doesNotMatch(off, SMOKE, id);
+		assert.match(on, ADD_TESTS, id);
+		assert.match(on, SMOKE, id);
+		assert.doesNotMatch(on, NO_TESTS, id);
+		assert.doesNotMatch(on, NO_SMOKE, id);
+		assert.match(m.prompt({ tests: true }), NO_SMOKE, id);
+		assert.match(m.prompt({ smoke: true }), NO_TESTS, id);
 	}
 });
 
-// max asks for the best-in-class feature set and the repo's existing checks; whether to add tests is left to the agent.
-test('mode prompts: max expands the draft into a best-in-class feature set and leaves testing to the agent', () => {
-	const max = modes.max.prompt();
-	assert.equal(modes.max.lookups, 12);
-	for (const s of ['2. **Feature set**', '**Core**', '**Expected**', '**Standout**', '**Quality**', '**Later**', '5. **Done when**']) assert.ok(max.includes(s), s);
-	assert.match(max, /testing is the agent's call: do not list tests to write/);
-	assert.doesNotMatch(max, /Add tests for|regression check in Done when/);
+test('checkOptions reads the tests and smoke settings from the environment', () => {
+	assert.deepEqual(CHECK_ENV, { tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE' });
+	assert.deepEqual(checkOptions({}), { tests: false, smoke: false });
+	for (const v of ['1', 'true', 'YES', ' on ']) assert.deepEqual(checkOptions({ PROMPT_ENHANCER_TESTS: v, PROMPT_ENHANCER_SMOKE: v }), { tests: true, smoke: true }, v);
+	for (const v of ['0', 'false', 'no', 'off', '']) assert.deepEqual(checkOptions({ PROMPT_ENHANCER_TESTS: v, PROMPT_ENHANCER_SMOKE: v }), { tests: false, smoke: false }, v);
+	assert.deepEqual(checkOptions({ PROMPT_ENHANCER_SMOKE: '1' }), { tests: false, smoke: true });
+});
+
+// fast ⊂ full ⊂ max: each prompt says where it stands on the ladder, and the larger modes get more lookups.
+test('mode prompts: the modes are a ladder with growing lookup limits', () => {
+	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 12, fast: 6, max: 16 });
+	assert.match(modes.fast.prompt({}), /the first step of the ladder fast, full, max/);
+	for (const id of ['full', 'max']) assert.match(modes[id].prompt({}), /The modes form a ladder, each holding everything of the one below it/, id);
+	assert.match(modes.max.prompt({}), /Max is never narrower than full/);
+});
+
+// full and max share the Reach rules and list every place the change belongs as Surfaces; fast keeps the places in Notes.
+test('mode prompts: full and max carry the Reach rules and a Surfaces section; fast names the places it must reach', () => {
+	for (const id of ['full', 'max']) {
+		const p = modes[id].prompt({});
+		assert.ok(p.includes('## Reach: every place it belongs'), id);
+		for (const s of ['**Sibling inventory**', '**No escape hatches**', '**Capacity**', '**Layout by numbers**', '2. **Surfaces**', 'about 360 px', '44 px']) assert.ok(p.includes(s), `${id}: ${s}`);
+	}
+	const fast = modes.fast.prompt({});
+	assert.ok(!fast.includes('## Reach'));
+	assert.match(fast, /Places the change must also reach/);
+	assert.match(fast, /in every place it must reach/);
+});
+
+// full adds the features the best products of the kind have, as their own section between Inferred requirements and Assumptions.
+test('mode prompts: full has Surfaces, Inferred requirements and Added features, numbered in order and covered by Done when', () => {
+	const p = modes.full.prompt({}), at = s => p.indexOf(s);
+	const order = ['1. **Request**', '2. **Surfaces**', '3. **Inferred requirements**', '4. **Added features**', '5. **Assumptions**', '6. **Done when**'];
+	for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) !== -1 && at(order[i - 1]) < at(order[i]), order[i]);
+	assert.equal(p.match(/^\d\. \*\*/gm).length, 6);
+	assert.match(p, /the Request works completely in every Surface, then every Inferred requirement and Added feature, with no/);
+	assert.match(p, /use all six sections\./);
+	assert.match(p, /not the symptom\. No Added features\./);
+	assert.match(p, /explicit choices .* win/);
+});
+
+// max has two goals, complete and beyond the brief, and neither shortens the other.
+test('mode prompts: max is complete everywhere plus the best-in-class feature set', () => {
+	const max = modes.max.prompt({});
+	assert.match(max, /Max has two goals, both required; neither replaces or shortens the other/);
+	assert.ok(max.includes('1. **Complete**') && max.includes('2. **Beyond the brief**'));
+	for (const s of ['2. **Surfaces**', '3. **Inferred requirements**', '4. **Feature set**', '**Core**', '**Expected**', '**Standout**', '**Quality**', '**Later**', '5. **Implementation**', '7. **Done when**']) assert.ok(max.includes(s), s);
+	assert.match(max, /the placements the user did not think of/);
 	assert.match(max, /explicit choices .* win over anything you add/);
-	assert.doesNotMatch(max, /no smoke runs|\{\{/);
+});
+
+// The former notest mode is an alias: its marker, command and key run full.
+test('the notest alias runs the full mode', () => {
+	assert.equal(modes.notest, undefined);
+	assert.deepEqual(aliases.notest, { mode: 'full', key: 'alt+shift+n', command: 'enhance-notest', marker: '::en' });
+	assert.deepEqual(parseDraft('::en fix it'), { mode: 'full', draft: 'fix it' });
+	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-notest fix it'), { mode: 'full', draft: 'fix it' });
 });
 
 test('branchMessages keeps only user and assistant text from an omp branch', () => {

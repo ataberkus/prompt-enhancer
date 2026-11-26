@@ -1,9 +1,9 @@
 // Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p` or `agy -p`) that rewrites a draft into a
 // repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs and antigravity/index.mjs are
 // front ends; others can call runEnhance the same way.
-// system.md, system-fast.md, system-max.md, light-checks.md, overlay.yml and guard.mjs are also in omp-companion
-// (companion/enhance-prompts.mjs ENHANCE_*); keep them in sync. claude-guard.mjs and antigravity-guard.mjs apply guard.mjs's
-// rules to Claude Code's and Antigravity's tools; keep them in step.
+// system.md, system-fast.md, system-max.md, reach.md, `checks`, overlay.yml and guard.mjs are also in omp-companion
+// (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs and antigravity-guard.mjs apply
+// guard.mjs's rules to Claude Code's and Antigravity's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -17,60 +17,70 @@ export const files = {
 	system: path.join(here, 'system.md'),
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
-	lightChecks: path.join(here, 'light-checks.md'),
+	reach: path.join(here, 'reach.md'),
 	overlay: path.join(here, 'overlay.yml'),
 	guard: path.join(here, 'guard.mjs'),
 	claudeGuard: path.join(here, 'claude-guard.mjs'),
 	antigravityGuard: path.join(here, 'antigravity-guard.mjs'),
 };
 
-// A checkout with core.autocrlf has CRLF prompt files; the swaps below match LF.
+// A checkout with core.autocrlf has CRLF prompt files; the placeholders below match LF.
 const text = file => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-// Replaces the literal passage `from` once. A passage that is gone (say, system.md re-synced with new wording) fails the
-// enhance instead of sending a prompt that still asks for tests.
-function swap(prompt, from, to) {
-	const i = prompt.indexOf(from);
-	if (i === -1) throw new Error(`Prompt passage not found: "${from.trim().slice(0, 60)}…"; update the mode swaps in core/enhance.mjs.`);
-	return prompt.slice(0, i) + to + prompt.slice(i + from.length);
+// Fills every {{name}} in a prompt; a placeholder without a part fails the enhance instead of reaching the model.
+function fill(prompt, parts) {
+	return prompt.replace(/\{\{([a-z]+)\}\}/g, (_, k) => {
+		if (!Object.hasOwn(parts, k)) throw new Error(`Unknown prompt placeholder {{${k}}}; update the mode parts in core/enhance.mjs.`);
+		return parts[k];
+	});
 }
-const lightChecks = () => text(files.lightChecks).trimEnd();
-// system.md's Done when checks (they add tests) and its bug-fix regression check, which `notest` replaces.
-const FULL_CHECKS = [
-	'   - the repository\'s own checks pass: a test, build, typecheck or lint command you saw in its scripts, test files or docs. Add tests for the new behaviour where the repo already has a test setup; if it has none, the check is its build or a short script, and the agent does not set up a test framework;',
-	'   - the check runs in a few minutes without a person (never a manual browser, device or network-tab check). Tell the agent to run it before it finishes.',
-].join('\n');
-const FULL_REGRESSION = ', and include a regression check in Done when.';
 
-// Per mode: the system prompt text and the lookup limit.
-// `full`: the complete spec with Added features; its Done when adds tests (system.md, 12 lookups).
-// `notest`: the same spec, Inferred requirements and Added features, with the checks swapped for light-checks.md: the repo's existing
-// automated checks only, no new tests, no smoke runs (12 lookups).
-// `fast`: a lean prompt with the same light checks (system-fast.md, 6 lookups).
-// `max`: the draft as a product brief, expanded into the best-in-class feature set of its kind, with the full mode's checks
-// (system-max.md, 12 lookups).
+// Two settings every mode shares, both off unless the environment turns them on: `tests` (the agent adds tests for the new
+// behaviour) and `smoke` (it may run the app once to look at the result). A draft that asks for either gets it regardless.
+export const CHECK_ENV = { tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE' };
+const on = v => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());
+export function checkOptions(env = process.env) {
+	return { tests: on(env[CHECK_ENV.tests]), smoke: on(env[CHECK_ENV.smoke]) };
+}
+// The checks that end every mode's Done when / Verification list.
+export function checks({ tests = false, smoke = false } = {}) {
+	return [
+		'   - the repository\'s existing automated checks pass: the typecheck, lint, unit-test or build commands you saw in its scripts, test files or docs, named exactly. Tell the agent to run them before it finishes;',
+		tests
+			? '   - the agent adds tests for the new behaviour, and a regression test for a bug fix, where the repository already has a test setup; if it has none, the check is its build, and the agent does not set up a test framework;'
+			: '   - no new tests unless the draft asks for them, regression tests included: the agent only fixes existing tests the change breaks;',
+		smoke
+			? '   - after those checks the agent may run the app once (a dev server, a browser or Playwright, an emulator) to confirm the result renders and holds the layout numbers above, and stops everything it started before it finishes.'
+			: '   - no smoke runs unless the draft asks for one: a clean build is enough. Tell the agent not to start browsers or Playwright, dev servers, emulators, devices, desktop automation or watchers to check the result, because they freeze the user\'s computer, and that this overrides any default instruction to smoke-test, browser-check or "run the thing".',
+	].join('\n');
+}
+
+// Per mode: the system prompt text (filled with the shared reach rules and the checks for `opts`) and the lookup limit.
+// The modes are a ladder, each holding everything of the one below it:
+// `fast`: the request, at most 5 notes the change cannot work without and every place it must reach (system-fast.md, 6 lookups).
+// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements and 3 to 8 Added features (system.md, 12 lookups).
+// `max`: full's content plus the best-in-class feature set, placements included (system-max.md, 16 lookups).
 export const modes = {
 	full: {
 		lookups: 12, key: 'alt+e', command: 'enhance', marker: '::e', verb: 'Enhancing', title: 'Enhance',
-		what: 'a repo-grounded spec',
-		prompt: () => text(files.system),
-	},
-	notest: {
-		lookups: 12, key: 'alt+shift+n', command: 'enhance-notest', marker: '::en', verb: 'Enhancing (no tests)', title: 'Enhance (no tests)',
-		what: 'a repo-grounded spec without new tests or smoke runs',
-		prompt: () => swap(swap(text(files.system), FULL_CHECKS, lightChecks()), FULL_REGRESSION, '; Done when adds no new regression test unless the draft asks for one.'),
+		what: 'a complete repo-grounded spec',
+		prompt: (opts = checkOptions()) => fill(text(files.system), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
 	fast: {
 		lookups: 6, key: 'alt+shift+e', command: 'enhance-fast', marker: '::ef', verb: 'Fast-enhancing', title: 'Enhance (fast)',
-		what: 'a lean prompt (existing checks only, no new tests or smoke runs)',
-		prompt: () => swap(text(files.systemFast), '{{light-checks}}', lightChecks()),
+		what: 'a lean prompt (the request and what it cannot work without)',
+		prompt: (opts = checkOptions()) => fill(text(files.systemFast), { checks: checks(opts) }),
 	},
 	max: {
-		lookups: 12, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
-		what: 'a best-in-class spec (the full feature set of the best products of its kind)',
-		prompt: () => text(files.systemMax),
+		lookups: 16, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
+		what: 'a best-in-class spec (complete everywhere, plus the features the best products of its kind have)',
+		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
 };
-export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
+// The former `notest` mode is `full` now (tests are the `tests` setting); its key, command and marker still run `full`.
+export const aliases = {
+	notest: { mode: 'full', key: 'alt+shift+n', command: 'enhance-notest', marker: '::en' },
+};
+export const MARKERS = Object.fromEntries([...Object.entries(modes), ...Object.entries(aliases).map(([, a]) => [a.mode, a])].map(([id, m]) => [m.marker, id]));
 // guard.mjs runs inside the omp child and antigravity-guard.mjs inside agy, so they get their limit/counter through the environment.
 export const LOOKUP_LIMIT_ENV = 'PROMPT_ENHANCER_LOOKUP_LIMIT';
 export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
@@ -80,24 +90,24 @@ export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
 // overlay turns off every discovery provider and non-lookup tool; the guard (-e loads even under --no-extensions) confines
 // read/grep/glob to the repository and the mode's lookup limit. Images go as `@file` arguments, which omp attaches as
 // image blocks after the stdin text, in argv order.
-export function ompArgs({ model, thinking, images = [], mode = 'full' } = {}) {
+export function ompArgs({ model, thinking, images = [], mode = 'full', checks } = {}) {
 	return ['-p', '--mode', 'json', '--no-session', '--no-title', '--no-skills', '--no-extensions', '--no-rules', '--no-lsp',
 		'--tools=read,grep,glob', '--approval-mode=always-ask', '--max-time=240', `--config=${files.overlay}`, '-e', files.guard,
-		...(model ? [`--model=${model}`] : []), ...(thinking ? [`--thinking=${thinking}`] : []), `--system-prompt=${modes[mode].prompt()}`,
+		...(model ? [`--model=${model}`] : []), ...(thinking ? [`--thinking=${thinking}`] : []), `--system-prompt=${modes[mode].prompt(checks)}`,
 		...images.map(({ file }) => `@${path.resolve(file)}`)];
 }
 
 // --setting-sources '' loads no settings files, so no user hooks, plugins or MCP config; --strict-mcp-config drops the
 // rest of MCP. Only Read/Grep/Glob exist, and claude-guard.mjs (a PreToolUse hook from --settings, which still loads)
 // allows or denies each call, counting lookups in `lookups` against the mode's limit. dontAsk denies anything the guard leaves undecided.
-export function claudeArgs({ model, thinking, lookups, images = [], mode = 'full' } = {}) {
+export function claudeArgs({ model, thinking, lookups, images = [], mode = 'full', checks } = {}) {
 	const q = p => `"${p.replace(/\\/g, '/')}"`; // forward slashes and double quotes work in both Git Bash and PowerShell
 	const { prompt, lookups: limit } = modes[mode];
 	const settings = { hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `node ${q(files.claudeGuard)} ${q(lookups)} ${limit}`, timeout: 30 }] }] } };
 	return ['-p', '--output-format', 'stream-json', '--verbose', '--no-session-persistence', '--setting-sources', '', '--strict-mcp-config',
 		'--disable-slash-commands', '--tools', 'Read,Grep,Glob', '--permission-mode', 'dontAsk', '--settings', JSON.stringify(settings),
 		...(images.length ? ['--input-format', 'stream-json'] : []),
-		...(model ? ['--model', model] : []), ...(thinking ? ['--effort', thinking] : []), '--system-prompt', prompt()];
+		...(model ? ['--model', model] : []), ...(thinking ? ['--effort', thinking] : []), '--system-prompt', prompt(checks)];
 }
 
 export const MEDIA = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
@@ -135,12 +145,12 @@ export function antigravityArgs({ model, thinking } = {}) {
 
 // agy's stream-json input accepts text content blocks only and has no --system-prompt CLI flag, so the mode's system
 // prompt rides at the top of the user message inside <instructions>, and image paths are listed in <images> for view_file.
-export function antigravityInput(text, images = [], mode = 'full') {
+export function antigravityInput(text, images = [], mode = 'full', checks) {
 	for (const { file } of images) imageMedia(file);
 	const imgBlock = images.length
 		? `\n<images>\n${images.map(({ label, file }, i) => `${label}: image ${i + 1} (${path.resolve(file)})`).join('\n')}\n</images>`
 		: '';
-	const content = `<instructions>\n${modes[mode].prompt()}\n</instructions>\n\n${text}${imgBlock}`;
+	const content = `<instructions>\n${modes[mode].prompt(checks)}\n</instructions>\n\n${text}${imgBlock}`;
 	return JSON.stringify({ event: 'user', message: { role: 'user', content } }) + '\n';
 }
 
@@ -248,7 +258,7 @@ export function parseDraft(prompt) {
 	return m ? { mode: MARKERS[m[1]], draft: (m[2] ?? '').trim() } : null;
 }
 
-const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
+const SLASH_COMMANDS = Object.fromEntries([...Object.entries(modes), ...Object.values(aliases).map(a => [a.mode, a])].map(([id, m]) => [m.command, id]));
 // → { mode, draft } for /enhance, /enhance-notest, /enhance-fast, /enhance-max (with optional namespace prefix), or null.
 export function parseSlashCommand(prompt) {
 	const m = String(prompt ?? '').match(/^\s*\/(?:[a-z0-9_-]+:)?(enhance(?:-(?:notest|fast|max))?)(?:\s+([\s\S]*))?$/i);
@@ -326,18 +336,19 @@ export function cleanEnhanced(text) {
 
 // Resolves with the enhanced prompt; rejects with an Error (name 'AbortError' when `signal` aborted it; `api` = { status, code }
 // when the API refused the run). `engine` is a key of `engines`, `mode` a key of `modes`; `bin` overrides its binary; `env` is
-// added to the child's environment.
+// added to the child's environment; it also carries the `tests` and `smoke` settings (CHECK_ENV), over process.env.
 export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'omp', mode = 'full', bin, env, model, thinking, signal, onStep = () => {} }) {
 	return new Promise((resolve, reject) => {
 		const eng = engines[engine];
 		if (!eng) throw new Error(`Unknown enhance engine: ${engine}`);
 		if (!modes[mode]) throw new Error(`Unknown enhance mode: ${mode}`);
 		if (images.length && !eng.input) throw new Error(`The ${engine} engine takes no images.`);
-		const stdin = eng.input ? eng.input(enhanceInput(draft, messages), images, mode) : enhanceInput(draft, messages);
+		const checks = checkOptions({ ...process.env, ...env });
+		const stdin = eng.input ? eng.input(enhanceInput(draft, messages), images, mode, checks) : enhanceInput(draft, messages);
 		const lookups = path.join(os.tmpdir(), `prompt-enhancer-${randomUUID()}.lookups`);
 		const resolvedBin = bin || (engine === 'antigravity' ? findAntigravityBin(env ? { ...process.env, ...env } : process.env) : eng.bin);
 		const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(resolvedBin);
-		const child = spawn(resolvedBin, eng.args({ model, thinking, lookups, images, mode }), {
+		const child = spawn(resolvedBin, eng.args({ model, thinking, lookups, images, mode, checks }), {
 			cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...(useShell ? { shell: true } : {}),
 			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups) },
 		});
