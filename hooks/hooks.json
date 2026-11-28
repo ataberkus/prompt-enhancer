@@ -7,20 +7,20 @@
 						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/claude/index.mjs\"",
 						"timeout": 300,
-						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em; ::en is ::e)…"
+						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em)…"
 					}
 				]
 			}
 		],
 		"UserPromptExpansion": [
 			{
-				"matcher": "^prompt-enhancer:enhance(-notest|-fast|-max)?$",
+				"matcher": "^prompt-enhancer:enhance-(fast|full|max)$",
 				"hooks": [
 					{
 						"type": "command",
 						"command": "node \"${CLAUDE_PLUGIN_ROOT}/claude/index.mjs\"",
 						"timeout": 300,
-						"statusMessage": "✨ Enhancing prompt (/enhance, /enhance-fast or /enhance-max; /enhance-notest is /enhance)…"
+						"statusMessage": "✨ Enhancing prompt (/enhance-fast, /enhance-full or /enhance-max)…"
 					}
 				]
 			}

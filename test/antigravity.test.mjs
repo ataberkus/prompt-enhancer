@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-	aliases, antigravityArgs, antigravityInput, engines, findAntigravityBin, modes, stepLabel,
+	antigravityArgs, antigravityInput, engines, findAntigravityBin, modes, stepLabel,
 } from '../core/enhance.mjs';
 import { decide, refuse } from '../core/antigravity-guard.mjs';
 import {
@@ -97,14 +97,15 @@ test('antigravity guard allows repository lookups only and enforces lookup limit
 
 test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.deepEqual(hookRequest({ lastUserInput: '::e fix login' }), { mode: 'full', draft: 'fix login' });
-	assert.deepEqual(hookRequest({ lastUserInput: '::en fix login' }), { mode: 'full', draft: 'fix login' });
+	assert.equal(hookRequest({ lastUserInput: '::en fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '::ef fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '::em music player' }), { mode: 'max', draft: 'music player' });
-	assert.deepEqual(hookRequest({ lastUserInput: '/enhance fix login' }), { mode: 'full', draft: 'fix login' });
-	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-notest fix login' }), { mode: 'full', draft: 'fix login' });
+	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full fix login' }), { mode: 'full', draft: 'fix login' });
+	assert.equal(hookRequest({ lastUserInput: '/enhance-notest fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-fast fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '/prompt-enhancer:enhance-max music player' }), { mode: 'max', draft: 'music player' });
-	assert.deepEqual(hookRequest({ lastUserInput: '/enhance' }), { mode: 'full', draft: '' });
+	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full' }), { mode: 'full', draft: '' });
+	assert.equal(hookRequest({ lastUserInput: '/enhance fix login' }), null);
 	assert.equal(hookRequest({ lastUserInput: 'normal prompt' }), null);
 
 	const jsonl = [
@@ -152,7 +153,7 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 });
 
 test('antigravity IDE extension: selection replace, restore, cancel, modified guard and InputBox fallback', async () => {
-	assert.deepEqual(Object.keys(MODES), [...Object.keys(modes), ...Object.keys(aliases)]);
+	assert.deepEqual(Object.keys(MODES), Object.keys(modes));
 
 	const registered = new Map();
 	const infos = [], warns = [], errors = [], statusUpdates = [];

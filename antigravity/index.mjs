@@ -1,9 +1,9 @@
 // Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
-// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max; Alt+Shift+N, the former
-// no-test mode's key, runs full too. Pressing the shortcut again restores the original draft or cancels a running enhance.
+// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max.
+// Pressing the shortcut again restores the original draft or cancels a running enhance.
 // The `promptEnhancer.tests` and `promptEnhancer.smoke` settings reach the run as core's CHECK_ENV variables.
 import {
-	CHECK_ENV, aliases, appendMissingImages, checkOptions, draftImages as coreDraftImages, engines, findAntigravityBin, modes, runEnhance,
+	CHECK_ENV, appendMissingImages, checkOptions, draftImages as coreDraftImages, engines, findAntigravityBin, modes, runEnhance,
 } from '../core/enhance.mjs';
 
 export const ENV = {
@@ -18,21 +18,18 @@ export const ENV = {
 
 export const COMMANDS = {
 	full: 'promptEnhancer.enhance',
-	notest: 'promptEnhancer.enhanceNotest',
 	fast: 'promptEnhancer.enhanceFast',
 	max: 'promptEnhancer.enhanceMax',
 	cancel: 'promptEnhancer.cancel',
 };
 
-// Per command: the mode it runs (an alias such as `notest` runs its core mode), its key and wording.
-export const MODES = Object.fromEntries([
-	...Object.entries(modes).map(([id, { key, command, verb, what, title }]) => [id, { mode: id, key, command, verb, what, title, commandId: COMMANDS[id] }]),
-	...Object.entries(aliases).map(([id, { mode, key, command }]) => [id, { mode, key, command, verb: modes[mode].verb, what: modes[mode].what, title: modes[mode].title, commandId: COMMANDS[id] }]),
-]);
+// Per command: the mode it runs, its key and wording.
+export const MODES = Object.fromEntries(
+	Object.entries(modes).map(([id, { key, command, verb, what, title }]) => [id, { mode: id, key, command, verb, what, title, commandId: COMMANDS[id] }]),
+);
 
 const KEY_LABEL = {
 	'alt+e': 'Alt+E',
-	'alt+shift+n': 'Alt+Shift+N',
 	'alt+shift+e': 'Alt+Shift+E',
 	'alt+shift+m': 'Alt+Shift+M',
 };

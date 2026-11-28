@@ -15,12 +15,8 @@ missing from full, and max is never narrower than full; the larger feature set c
 | Mode | omp | Claude Code | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- |
 | fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
-| full | **Alt+E**, `/enhance` | `::e`, `/enhance` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 12 |
+| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 12 |
 | max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, and an Implementation plan | 16 |
-
-The former notest mode is gone: full now adds no new tests and starts no smoke runs by default, which was notest's
-behaviour. Its names still work and run full: **Alt+Shift+N**, `/enhance-notest` and `::en` (in the IDE,
-`Prompt Enhancer: Enhance (old no-test name, same as Enhance)`), so old keys, commands and clients keep working.
 
 ### Checks and settings
 
@@ -101,17 +97,16 @@ Everything else (restore, cancel, images, clipboard, settings) works the same in
 
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
-- `/enhance <prompt>`: same thing for a prompt you type after the command.
+- `/enhance-full <prompt>`: same thing for a prompt you type after the command.
 - **Alt+Shift+E** / `/enhance-fast <prompt>` and **Alt+Shift+M** / `/enhance-max <prompt>`: the [other modes](#modes);
-  the same key again restores or cancels the same way. **Alt+Shift+N** / `/enhance-notest <prompt>`, the former no-test
-  mode's key and command, are the same as **Alt+E** / `/enhance`.
+  the same key again restores or cancels the same way.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 
 Images and videos attached in the composer stay attached: the enhancer sees each as `[Image #N]`, and the result keeps
 its chip (one the enhancer left out is added at the end), so omp sends the original images with the enhanced prompt.
 
-- `/enhance <prompt>` sent with images attached: the enhancer also sees each image, as an image after the prompt, listed by
+- `/enhance-full <prompt>` sent with images attached: the enhancer also sees each image, as an image after the prompt, listed by
   its `[Image #N]`. The send takes the images out of the composer, so the enhanced prompt shows them as `[Image #N, WxH]`
   markers and they are attached again when you send it. Videos reach the enhancer only as markers.
 - **Alt+E**: omp doesn't give extensions the composer's images, so the enhancer reads only the markers; a warning says so.
@@ -123,8 +118,8 @@ Works in omp's terminal UI and in omp inside [Tern](#tern).
 
 ### Claude Code
 
-1. Start your prompt with `::e`, e.g. `::e add rate limiting to the upload endpoint`, or type `/enhance` and pick
-   `/prompt-enhancer:enhance`, then write the prompt after it. Press Enter.
+1. Start your prompt with `::e`, e.g. `::e add rate limiting to the upload endpoint`, or type `/enhance-full` and pick
+   `/prompt-enhancer:enhance-full`, then write the prompt after it. Press Enter.
 2. Claude Code shows `✨ Enhancing prompt…`. Your draft is not sent to Claude.
 3. The enhanced prompt appears as the hook's block message and is copied to the clipboard (`clip` on Windows, `pbcopy`
    on macOS, `wl-copy` or `xclip` on Linux). Paste it into the prompt box with Ctrl+V, edit it if you like, and send it.
@@ -132,12 +127,11 @@ Works in omp's terminal UI and in omp inside [Tern](#tern).
 
 - If the enhance fails or is cancelled, the message says so (`Enhance failed: …` / `Enhance cancelled.`) and shows your
   draft. Nothing is sent to Claude.
-- `::e` or `/enhance` with nothing after it only shows a reminder.
+- `::e` or `/enhance-full` with nothing after it only shows a reminder.
 - `::ef <prompt>` / `/enhance-fast <prompt>` and `::em <prompt>` / `/enhance-max <prompt>` (`/prompt-enhancer:enhance-fast`,
-  `/prompt-enhancer:enhance-max`) run the [other modes](#modes). `::en <prompt>` / `/enhance-notest <prompt>`, the former
-  no-test mode's names, are the same as `::e` / `/enhance`.
+  `/prompt-enhancer:enhance-max`) run the [other modes](#modes).
 - Cloud sessions (an environment other than this computer) don't load locally installed plugins, so neither works there:
-  `::e` goes to Claude as written and `/enhance` only says the hook didn't run.
+  `::e` goes to Claude as written and `/enhance-full` only says the hook didn't run.
 - The enhancer gets the last 6 turns of the Claude Code conversation, read from the session transcript, and runs on the
   session's current model.
 - Each enhance is a separate `claude -p` run, billed to your Claude account like any other request. Claude Code doesn't
@@ -169,8 +163,8 @@ Antigravity IDE (verified on 1.107.0, VS Code-based) loads the extension in `ant
 does not expose a public VS Code extension API to read or write the Agent sidebar's input box or read its active
 conversation transcript, the extension works in two ways:
 
-1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max;
-   **Alt+Shift+N**, the former no-test key, is the same as Alt+E) or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
+1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max)
+   or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
    place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
    replaced.
@@ -181,7 +175,7 @@ conversation transcript, the extension works in two ways:
 - **Same shortcut again**, before editing the result: restores your original draft (in the editor, or back to the
   clipboard for the input-box flow).
 - **Same shortcut (or clicking the status bar)** while running: cancels (`Enhance cancelled.`).
-- **Keybindings**: uses the same keys as omp (`Alt+E`, `Alt+Shift+N`, `Alt+Shift+E`, `Alt+Shift+M`). None conflict with
+- **Keybindings**: uses the same keys as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`). None conflict with
   default editor bindings; on Windows/Linux `Alt+E` overrides the Edit menu mnemonic while focused and can be rebound in
   Keyboard Shortcuts.
 - **Conversation context**: Antigravity IDE does not expose the sidebar chat's active transcript to VS Code extensions,
@@ -196,10 +190,10 @@ conversation transcript, the extension works in two ways:
 ### Antigravity CLI (`agy`)
 
 Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-plugin/plugin.json`, root `hooks.json`
-(`PreInvocation` + `PreToolUse`) and four skills (`skills/enhance*/SKILL.md`; `enhance-notest` is the old name of `enhance`).
+(`PreInvocation` + `PreToolUse`) and three skills (`skills/enhance-*/SKILL.md`).
 
-1. Start your prompt with `::e` (`::ef`, `::em`) or `/enhance` (`/enhance-fast`, `/enhance-max`) followed by your draft,
-   e.g. `::e add rate limiting to the upload endpoint`. `::en` and `/enhance-notest` are the same as `::e` and `/enhance`.
+1. Start your prompt with `::e` (`::ef`, `::em`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`) followed by your draft,
+   e.g. `::e add rate limiting to the upload endpoint`.
 2. The `PreInvocation` hook intercepts the turn before the model runs. Your draft is never sent to the model.
 3. The enhanced prompt is rendered inline (`metadata.user_markdown`, hidden from the model) and copied to the clipboard
    (`clip` on Windows, `pbcopy` on macOS, `wl-copy` or `xclip` on Linux). Paste it with Ctrl+V, edit if you like, and
@@ -207,7 +201,7 @@ Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-p
 
 - On failure or cancel, an error message (`Enhance failed: …` / `Enhance cancelled.`) is shown together with your
   original draft; nothing goes to the model.
-- `::e` or `/enhance` with nothing after it only shows a reminder.
+- `::e` or `/enhance-full` with nothing after it only shows a reminder.
 - **Conversation context & model**: reads the last 6 turns and the session's active model from `transcriptPath` (falling
   back to `modelName` when not `auto`).
 - **Images**: write existing image paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`). `agy`
@@ -234,12 +228,12 @@ omp's composer.
 
 - **omp**: open an agent block (**New agent block**, ⇧⌘A / Ctrl+Shift+A; its command is `omp` unless you changed it) or run
   `omp` in a shell pane. Tern draws omp's composer natively; the keys, slash commands, restore, cancel and attachment chips
-  work as in a terminal. Tern's default keymap binds none of Alt+E, Alt+Shift+N, Alt+Shift+E and Alt+Shift+M, so they reach omp. A key
+  work as in a terminal. Tern's default keymap binds none of Alt+E, Alt+Shift+E and Alt+Shift+M, so they reach omp. A key
   you bind in Tern's `keybinds`, or one another Tern plugin binds, goes to Tern instead; use the slash command then.
 - The enhancer runs with the omp binary of the session it was started from, Tern's managed omp (**Install omp** in the
   palette) included, so it never depends on which `omp` is on `PATH`.
 - Closing an agent block (or Tern stopping it) while an enhance runs cancels the enhance.
-- **Claude Code**: run `claude` in a pane, or set it as the agent command. `::e` and `/enhance` work as in any terminal,
+- **Claude Code**: run `claude` in a pane, or set it as the agent command. `::e` and `/enhance-full` work as in any terminal,
   and the enhanced prompt is copied to the clipboard of the machine `claude` runs on. In a pane on a remote host
   (`tern remote`) that is the remote host's clipboard, so copy the prompt from the hook's message instead.
 
@@ -273,10 +267,10 @@ session's model and Claude Code's default effort. In Antigravity CLI it uses `PR
 environment variables.
 
 `core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity', mode: 'full' | 'fast' | 'max', env, … })`,
-where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`; `aliases` maps `notest` to full.
+where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
-up in `hooks/hooks.json`; `commands/enhance*.md` define the slash commands), `antigravity-cli/index.mjs` (Antigravity
-`PreInvocation` hook, wired up in root `hooks.json` with `.antigravity-plugin/plugin.json` and `skills/enhance*/SKILL.md`)
+up in `hooks/hooks.json`; `commands/enhance-*.md` define the slash commands), `antigravity-cli/index.mjs` (Antigravity
+`PreInvocation` hook, wired up in root `hooks.json` with `.antigravity-plugin/plugin.json` and `skills/enhance-*/SKILL.md`)
 and `antigravity/index.mjs` (`antigravity/extension.cjs`, VS Code-compatible Antigravity IDE extension) are thin front
 ends over it. They are Tern's front ends too, since Tern runs omp and Claude Code as they are. The omp front end passes
 `runEnhance` the binary running the session (`process.execPath`, whatever Tern names its managed omp), and `omp` on
@@ -309,8 +303,8 @@ claude plugin marketplace add /path/to/prompt-enhancer
 claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
-The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef`, `::em` or `::en`
-(= `::e`); the `/enhance` hook runs only for `/enhance`, `/enhance-fast`, `/enhance-max` and `/enhance-notest` (= `/enhance`). Their timeout is 300 s, above the
+The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef` or `::em`;
+the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enhance-max`. Their timeout is 300 s, above the
 enhancer's own 270 s limit.
 
 ### Antigravity CLI (`agy`)

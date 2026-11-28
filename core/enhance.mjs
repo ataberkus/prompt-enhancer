@@ -61,7 +61,7 @@ export function checks({ tests = false, smoke = false } = {}) {
 // `max`: full's content plus the best-in-class feature set, placements included (system-max.md, 16 lookups).
 export const modes = {
 	full: {
-		lookups: 12, key: 'alt+e', command: 'enhance', marker: '::e', verb: 'Enhancing', title: 'Enhance',
+		lookups: 12, key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete repo-grounded spec',
 		prompt: (opts = checkOptions()) => fill(text(files.system), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
@@ -76,11 +76,7 @@ export const modes = {
 		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
 };
-// The former `notest` mode is `full` now (tests are the `tests` setting); its key, command and marker still run `full`.
-export const aliases = {
-	notest: { mode: 'full', key: 'alt+shift+n', command: 'enhance-notest', marker: '::en' },
-};
-export const MARKERS = Object.fromEntries([...Object.entries(modes), ...Object.entries(aliases).map(([, a]) => [a.mode, a])].map(([id, m]) => [m.marker, id]));
+export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
 // guard.mjs runs inside the omp child and antigravity-guard.mjs inside agy, so they get their limit/counter through the environment.
 export const LOOKUP_LIMIT_ENV = 'PROMPT_ENHANCER_LOOKUP_LIMIT';
 export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
@@ -252,16 +248,16 @@ export function antigravityTranscriptModel(jsonl) {
 	return model;
 }
 
-// → { mode, draft } with the draft after a leading ::e / ::en / ::ef / ::em, or null for other prompts.
+// → { mode, draft } with the draft after a leading ::e / ::ef / ::em, or null for other prompts.
 export function parseDraft(prompt) {
-	const m = String(prompt ?? '').match(/^\s*(::e[nfm]?)(?:\s+([\s\S]*))?$/);
+	const m = String(prompt ?? '').match(/^\s*(::e[fm]?)(?:\s+([\s\S]*))?$/);
 	return m ? { mode: MARKERS[m[1]], draft: (m[2] ?? '').trim() } : null;
 }
 
-const SLASH_COMMANDS = Object.fromEntries([...Object.entries(modes), ...Object.values(aliases).map(a => [a.mode, a])].map(([id, m]) => [m.command, id]));
-// → { mode, draft } for /enhance, /enhance-notest, /enhance-fast, /enhance-max (with optional namespace prefix), or null.
+const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
+// → { mode, draft } for /enhance-full, /enhance-fast, /enhance-max (with optional namespace prefix), or null.
 export function parseSlashCommand(prompt) {
-	const m = String(prompt ?? '').match(/^\s*\/(?:[a-z0-9_-]+:)?(enhance(?:-(?:notest|fast|max))?)(?:\s+([\s\S]*))?$/i);
+	const m = String(prompt ?? '').match(/^\s*\/(?:[a-z0-9_-]+:)?(enhance-(?:fast|full|max))(?:\s+([\s\S]*))?$/i);
 	if (!m) return null;
 	const mode = SLASH_COMMANDS[m[1].toLowerCase()];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;

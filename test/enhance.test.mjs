@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHECK_ENV, aliases, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
+import { CHECK_ENV, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
 
 const NO_TESTS = /no new tests unless the draft asks for them, regression tests included/;
 const NO_SMOKE = /no smoke runs unless the draft asks for one/;
@@ -84,12 +84,11 @@ test('mode prompts: max is complete everywhere plus the best-in-class feature se
 	assert.match(max, /explicit choices .* win over anything you add/);
 });
 
-// The former notest mode is an alias: its marker, command and key run full.
-test('the notest alias runs the full mode', () => {
-	assert.equal(modes.notest, undefined);
-	assert.deepEqual(aliases.notest, { mode: 'full', key: 'alt+shift+n', command: 'enhance-notest', marker: '::en' });
-	assert.deepEqual(parseDraft('::en fix it'), { mode: 'full', draft: 'fix it' });
-	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-notest fix it'), { mode: 'full', draft: 'fix it' });
+// Exactly three modes; the former notest names are gone.
+test('there are three modes and no notest names', () => {
+	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max']);
+	assert.equal(parseDraft('::en fix it'), null);
+	assert.equal(parseSlashCommand('/prompt-enhancer:enhance-notest fix it'), null);
 });
 
 test('branchMessages keeps only user and assistant text from an omp branch', () => {

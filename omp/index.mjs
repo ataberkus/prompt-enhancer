@@ -1,19 +1,17 @@
 // omp extension: alt+e rewrites the composer draft with the enhancer (full mode), alt+shift+e with its fast mode,
-// alt+shift+m with its max mode; the same key again restores the draft (or cancels a run). `/enhance`, `/enhance-fast` and
-// `/enhance-max <prompt>` do the same for hosts whose composer the extension cannot read. alt+shift+n and `/enhance-notest`,
-// the former no-test mode's key and command, run the full mode (new tests and smoke runs are the PROMPT_ENHANCER_TESTS and
-// PROMPT_ENHANCER_SMOKE settings, both off by default).
+// alt+shift+m with its max mode; the same key again restores the draft (or cancels a run). `/enhance-full`, `/enhance-fast` and
+// `/enhance-max <prompt>` do the same for hosts whose composer the extension cannot read (new tests and
+// smoke runs are the PROMPT_ENHANCER_TESTS and PROMPT_ENHANCER_SMOKE settings, both off by default).
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { MEDIA, aliases, branchMessages, modes, runEnhance } from '../core/enhance.mjs';
+import { MEDIA, branchMessages, modes, runEnhance } from '../core/enhance.mjs';
 
 const STATUS = 'prompt-enhancer';
-// Per key and command (core/enhance.mjs `modes`, then `aliases`): the mode it runs, its composer key, command and status wording.
-export const MODES = Object.fromEntries([
-	...Object.entries(modes).map(([id, { key, command, verb, what }]) => [id, { mode: id, key, command, verb, what }]),
-	...Object.entries(aliases).map(([id, { mode, key, command }]) => [id, { mode, key, command, verb: modes[mode].verb, what: modes[mode].what, alias: true }]),
-]);
+// Per key and command (core/enhance.mjs `modes`): the mode it runs, its composer key, command and status wording.
+export const MODES = Object.fromEntries(
+	Object.entries(modes).map(([id, { key, command, verb, what }]) => [id, { mode: id, key, command, verb, what }]),
+);
 const COMMAND = new RegExp(`^/(${Object.values(MODES).map(M => M.command).join('|')})(?:\\s|$)`);
 // The omp binary running this extension, whatever its file name: Tern's managed omp runs as `omp(.exe)` in its own data
 // folder and keeps versioned copies (`18.18.0.exe`) and the binary an update replaced (`.omp.exe.old-…`), which sessions
@@ -144,10 +142,8 @@ export default function promptEnhancer(pi) {
 	});
 
 	for (const [id, M] of Object.entries(MODES)) {
-		// An alias says which key it equals, so its old name does not read as a separate no-test mode.
-		const same = M.alias ? ` (an old name of ${MODES[M.mode].key} and /${MODES[M.mode].command}, the same mode)` : '';
 		pi.registerShortcut(M.key, {
-			description: `Enhance the prompt in the composer into ${M.what}${same} (again: restore it, or cancel a running enhance)`,
+			description: `Enhance the prompt in the composer into ${M.what} (again: restore it, or cancel a running enhance)`,
 			handler: ctx => {
 				if (job) return job.abort();
 				if (!ctx.hasUI || !ctx.ui.supportsEditor) return ctx.ui.notify(`This omp host has no editable composer; use /${M.command} <prompt>.`, 'warning');

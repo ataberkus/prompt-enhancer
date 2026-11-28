@@ -1,8 +1,8 @@
 {
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
-  "description": "Rewrites a coding-agent prompt into a repo-grounded spec inside Antigravity IDE: full (Alt+E), fast (Alt+Shift+E) or max (Alt+Shift+M); Alt+Shift+N is an old name of Alt+E.",
-  "version": "0.6.0",
+  "description": "Rewrites a coding-agent prompt into a repo-grounded spec inside Antigravity IDE: full (Alt+E), fast (Alt+Shift+E) or max (Alt+Shift+M).",
+  "version": "0.7.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"
@@ -12,7 +12,6 @@
   ],
   "activationEvents": [
     "onCommand:promptEnhancer.enhance",
-    "onCommand:promptEnhancer.enhanceNotest",
     "onCommand:promptEnhancer.enhanceFast",
     "onCommand:promptEnhancer.enhanceMax",
     "onCommand:promptEnhancer.cancel"
@@ -23,10 +22,6 @@
       {
         "command": "promptEnhancer.enhance",
         "title": "Prompt Enhancer: Enhance"
-      },
-      {
-        "command": "promptEnhancer.enhanceNotest",
-        "title": "Prompt Enhancer: Enhance (old no-test name, same as Enhance)"
       },
       {
         "command": "promptEnhancer.enhanceFast",
@@ -45,10 +40,6 @@
       {
         "command": "promptEnhancer.enhance",
         "key": "alt+e"
-      },
-      {
-        "command": "promptEnhancer.enhanceNotest",
-        "key": "alt+shift+n"
       },
       {
         "command": "promptEnhancer.enhanceFast",

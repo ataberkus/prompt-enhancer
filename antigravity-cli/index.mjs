@@ -1,6 +1,5 @@
 // Antigravity CLI front end: a PreInvocation hook (hooks.json). A prompt starting with `::e` (`::ef` for fast, `::em` for
-// max; `::en`, the former no-test mode's marker, is the same as `::e`), or `/enhance <draft>` (`/enhance-fast`,
-// `/enhance-max`; `/enhance-notest` is the same as `/enhance`), never
+// max), or `/enhance-full <draft>` (`/enhance-fast`, `/enhance-max`), never
 // reaches the model; a separate locked-down `agy -p` (or `claude -p` / `omp -p` via PROMPT_ENHANCER_ENGINE) run rewrites
 // the draft, terminates the turn with the enhanced prompt rendered inline, and copies it to the clipboard.
 import { readFileSync, realpathSync } from 'node:fs';
@@ -62,7 +61,7 @@ export function enhancedOutput(text, images = []) {
 }
 
 export const emptyOutput = () => block(
-	'Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set; ::en is the same as ::e) or /enhance (/enhance-fast, /enhance-max; /enhance-notest is the same as /enhance) first, e.g. `::e fix the login redirect`.',
+	'Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.',
 	{ isError: true },
 );
 
