@@ -1,6 +1,6 @@
 {
 	"name": "prompt-enhancer",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"description": "Rewrites a coding-agent prompt into a repo-grounded spec, in three modes where each holds everything of the one below (fast ⊂ full ⊂ max). omp extension (full: alt+e, /enhance-full; fast: alt+shift+e, /enhance-fast; best-in-class: alt+shift+m, /enhance-max), Claude Code plugin, Antigravity CLI plugin (::e or /enhance-full; ::ef or /enhance-fast; ::em or /enhance-max) and Antigravity IDE extension. New tests and smoke runs are settings, off by default: PROMPT_ENHANCER_TESTS, PROMPT_ENHANCER_SMOKE.",
 	"type": "module",
 	"private": true,

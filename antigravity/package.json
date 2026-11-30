@@ -2,7 +2,7 @@
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
   "description": "Rewrites a coding-agent prompt into a repo-grounded spec inside Antigravity IDE: full (Alt+E), fast (Alt+Shift+E) or max (Alt+Shift+M).",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"
