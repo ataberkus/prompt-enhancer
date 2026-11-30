@@ -84,7 +84,7 @@ test('antigravity guard allows repository lookups only and enforces lookup limit
 	assert.match(refuse('view_file', { AbsolutePath: '~/.ssh/id_rsa' }, root), /only paths inside/);
 	assert.match(refuse('view_file', { AbsolutePath: 'https://example.com' }, root), /only paths inside/);
 
-	for (const [limit, args] of [[12, []], [6, [6]]]) {
+	for (const [limit, args] of [[9, []], [6, [6]]]) {
 		const counter = path.join(os.tmpdir(), `prompt-enhancer-agy-guard-${process.pid}-${limit}.lookups`);
 		t.after(() => fs.rmSync(counter, { force: true }));
 		const call = () => decide({ toolCall: { name: 'find_by_name', args: { SearchDirectory: '.', Pattern: '*' } }, cwd: process.cwd() }, counter, ...args);

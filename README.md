@@ -15,8 +15,8 @@ missing from full, and max is never narrower than full; the larger feature set c
 | Mode | omp | Claude Code | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- |
 | fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
-| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 12 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, and an Implementation plan | 16 |
+| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 9 |
+| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, and an Implementation plan | 12 |
 
 ### Checks and settings
 
@@ -245,7 +245,7 @@ Their `{{reach}}` slot gets `core/reach.md` and their `{{checks}}` slot the chec
 settings (`checks` in `core/enhance.mjs`); a slot without a part fails the enhance instead of reaching the model. It gets
 your draft and the last 6 turns of the conversation on stdin, and writes nothing.
 
-- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 12 lookups (6 in fast mode, 16 in max) and no `.env` files
+- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 9 lookups (6 in fast mode, 12 in max) and no `.env` files
   (`core/guard.mjs`); every discovery provider, MCP, memory and other tools are off (`core/overlay.yml`).
 - **Claude Code** (`claude -p`): only `Read`, `Grep` and `Glob`, with the same rules enforced by a `PreToolUse` hook
   (`core/claude-guard.mjs`). No settings files are loaded (`--setting-sources ''`), so no user hooks, plugins or MCP
@@ -257,7 +257,7 @@ your draft and the last 6 turns of the conversation on stdin, and writes nothing
   `--tools`, `--setting-sources`, `--strict-mcp-config` or `--no-session-persistence` flags, the mode's system prompt
   rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and the plugin's `PreToolUse` hook
   (`core/antigravity-guard.mjs`, active only when `PROMPT_ENHANCER_GUARD_COUNTER` is set by `runEnhance`) enforces
-  `view_file`/`grep_search`/`find_by_name`-only lookups inside the repo, no `.env` files, and the mode's 6/12/16 lookup limit.
+  `view_file`/`grep_search`/`find_by_name`-only lookups inside the repo, no `.env` files, and the mode's 6/9/12 lookup limit.
   Set `PROMPT_ENHANCER_ENGINE=claude` or `omp` if you want strict flag-level isolation of user settings/MCP/sessions.
 
 In omp it runs on an `enhance` model role if you configured one (`modelRoles.enhance` in `config.yml`). Otherwise it uses

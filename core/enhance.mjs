@@ -57,11 +57,11 @@ export function checks({ tests = false, smoke = false } = {}) {
 // Per mode: the system prompt text (filled with the shared reach rules and the checks for `opts`) and the lookup limit.
 // The modes are a ladder, each holding everything of the one below it:
 // `fast`: the request, at most 5 notes the change cannot work without and every place it must reach (system-fast.md, 6 lookups).
-// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements and 3 to 8 Added features (system.md, 12 lookups).
-// `max`: full's content plus the best-in-class feature set, placements included (system-max.md, 16 lookups).
+// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements and 3 to 8 Added features (system.md, 9 lookups).
+// `max`: full's content plus the best-in-class feature set, placements included (system-max.md, 12 lookups).
 export const modes = {
 	full: {
-		lookups: 12, key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
+		lookups: 9, key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete repo-grounded spec',
 		prompt: (opts = checkOptions()) => fill(text(files.system), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
@@ -71,7 +71,7 @@ export const modes = {
 		prompt: (opts = checkOptions()) => fill(text(files.systemFast), { checks: checks(opts) }),
 	},
 	max: {
-		lookups: 16, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
+		lookups: 12, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
 		what: 'a best-in-class spec (complete everywhere, plus the features the best products of its kind have)',
 		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},

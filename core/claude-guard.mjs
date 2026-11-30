@@ -1,5 +1,5 @@
 // PreToolUse hook for the `claude -p` engine: the Claude Code counterpart of guard.mjs, same rules. Read, Grep and Glob
-// only, inside the repository, no .env files, at most `limit` lookups (12 by default). argv[2] is the file that counts this
+// only, inside the repository, no .env files, at most `limit` lookups (9 by default). argv[2] is the file that counts this
 // run's lookups, argv[3] the limit.
 // Every call gets an explicit allow or deny, and anything unexpected denies.
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ export function refuse(tool, input, root) {
 }
 
 // Counts the call in `counter` (one byte per lookup) and returns the PreToolUse decision.
-export function decide(hookInput, counter, limit = 12) {
+export function decide(hookInput, counter, limit = 9) {
 	let why;
 	try {
 		fs.appendFileSync(counter, '.');

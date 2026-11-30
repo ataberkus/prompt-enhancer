@@ -1,5 +1,5 @@
 // PreToolUse hook for the `agy -p` engine: the Antigravity counterpart of guard.mjs and claude-guard.mjs, same rules.
-// Read, grep and glob lookups only, inside the repository, no .env files, at most `limit` lookups (12 by default).
+// Read, grep and glob lookups only, inside the repository, no .env files, at most `limit` lookups (9 by default).
 // argv[2] (or PROMPT_ENHANCER_GUARD_COUNTER) is the file that counts this run's lookups; argv[3] (or
 // PROMPT_ENHANCER_LOOKUP_LIMIT) is the limit. When neither is set (a normal user session), outputs `{}` and exits 0.
 import fs from 'node:fs';
@@ -37,7 +37,7 @@ export function refuse(tool, input, root) {
 }
 
 // Counts the call in `counter` (one byte per lookup) and returns the Antigravity PreToolUse decision.
-export function decide(hookInput, counter, limit = 12) {
+export function decide(hookInput, counter, limit = 9) {
 	let why;
 	try {
 		fs.appendFileSync(counter, '.');

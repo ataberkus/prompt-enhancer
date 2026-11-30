@@ -151,8 +151,8 @@ test('claude guard allows repository lookups only', () => {
 	assert.match(refuse('Read', { file_path: 'https://example.com' }, root), /only paths inside/);
 });
 
-test('claude guard denies every lookup after the limit: 12 by default, the fast mode\'s 6 when given', t => {
-	for (const [limit, args] of [[12, []], [6, [6]]]) {
+test('claude guard denies every lookup after the limit: 9 by default, the fast mode\'s 6 when given', t => {
+	for (const [limit, args] of [[9, []], [6, [6]]]) {
 		const counter = path.join(os.tmpdir(), `prompt-enhancer-test-${process.pid}-${limit}.lookups`);
 		t.after(() => fs.rmSync(counter, { force: true }));
 		const call = () => decide({ tool_name: 'Glob', tool_input: { pattern: '*' }, cwd: process.cwd() }, counter, ...args).hookSpecificOutput;

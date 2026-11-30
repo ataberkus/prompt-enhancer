@@ -43,7 +43,7 @@ test('checkOptions reads the tests and smoke settings from the environment', () 
 
 // fast ⊂ full ⊂ max: each prompt says where it stands on the ladder, and the larger modes get more lookups.
 test('mode prompts: the modes are a ladder with growing lookup limits', () => {
-	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 12, fast: 6, max: 16 });
+	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12 });
 	assert.match(modes.fast.prompt({}), /the first step of the ladder fast, full, max/);
 	for (const id of ['full', 'max']) assert.match(modes[id].prompt({}), /The modes form a ladder, each holding everything of the one below it/, id);
 	assert.match(modes.max.prompt({}), /Max is never narrower than full/);
