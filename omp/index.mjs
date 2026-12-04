@@ -158,7 +158,7 @@ export default function promptEnhancer(pi) {
 		});
 
 		pi.registerCommand(M.command, {
-			description: `Enhance a prompt into ${M.what}${same}: /${M.command} <prompt> (or ${M.key} on the composer)`,
+			description: `Enhance a prompt into ${M.what}: /${M.command} <prompt> (or ${M.key} on the composer)`,
 			handler: async (args, ctx) => {
 				const attached = submitted ?? undefined;
 				submitted = null;
