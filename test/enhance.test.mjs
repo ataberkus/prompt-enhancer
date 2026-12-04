@@ -54,7 +54,7 @@ test('mode prompts: full and max carry the Reach rules and a Surfaces section; f
 	for (const id of ['full', 'max']) {
 		const p = modes[id].prompt({});
 		assert.ok(p.includes('## Reach: every place it belongs'), id);
-		for (const s of ['**Sibling inventory**', '**No escape hatches**', '**Capacity**', '**Layout by numbers**', '2. **Surfaces**', 'about 360 px', '44 px']) assert.ok(p.includes(s), `${id}: ${s}`);
+		for (const s of ['**Sibling inventory**', '**No escape hatches**', '**Capacity**', '**Layout facts**', '2. **Surfaces**', 'about 360 px', '44 px']) assert.ok(p.includes(s), `${id}: ${s}`);
 	}
 	const fast = modes.fast.prompt({});
 	assert.ok(!fast.includes('## Reach'));
@@ -65,7 +65,7 @@ test('mode prompts: full and max carry the Reach rules and a Surfaces section; f
 // full adds the features the best products of the kind have, as their own section between Inferred requirements and Assumptions.
 test('mode prompts: full has Surfaces, Inferred requirements and Added features, numbered in order and covered by Done when', () => {
 	const p = modes.full.prompt({}), at = s => p.indexOf(s);
-	const order = ['1. **Request**', '2. **Surfaces**', '3. **Inferred requirements**', '4. **Added features**', '5. **Assumptions**', '6. **Done when**'];
+	const order = ['1. **Request**', '2. **Surfaces**', '3. **Inferred requirements**', '4. **Added features**', '5. **Open choices**', '6. **Done when**'];
 	for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) !== -1 && at(order[i - 1]) < at(order[i]), order[i]);
 	assert.equal(p.match(/^\d\. \*\*/gm).length, 6);
 	assert.match(p, /the Request works completely in every Surface, then every Inferred requirement and Added feature, with no/);
@@ -79,9 +79,42 @@ test('mode prompts: max is complete everywhere plus the best-in-class feature se
 	const max = modes.max.prompt({});
 	assert.match(max, /Max has two goals, both required; neither replaces or shortens the other/);
 	assert.ok(max.includes('1. **Complete**') && max.includes('2. **Beyond the brief**'));
-	for (const s of ['2. **Surfaces**', '3. **Inferred requirements**', '4. **Feature set**', '**Core**', '**Expected**', '**Standout**', '**Quality**', '**Later**', '5. **Implementation**', '7. **Done when**']) assert.ok(max.includes(s), s);
+	const at = s => max.indexOf(s);
+	const order = ['1. **Request**', '2. **Surfaces**', '3. **Feature set**', '4. **Open choices**', '5. **Done when**'];
+	for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) !== -1 && at(order[i - 1]) < at(order[i]), order[i]);
+	for (const s of ['**Core**', '**Expected**', '**Standout**', '**Quality**', '**Later**']) assert.ok(max.includes(s), s);
+	assert.ok(!max.includes('**Implementation**') && !max.includes('**Inferred requirements**'));
+	assert.match(max, /a few features built well make a better product than many built thin/);
+	assert.match(max, /Leave out what any strong engineer would add unprompted/);
+	assert.match(max, /never how it works in detail or how to build it/);
 	assert.match(max, /the placements the user did not think of/);
 	assert.match(max, /explicit choices .* win over anything you add/);
+});
+
+// Every mode says what and where and leaves the how (steps, files, names, schemas) to the agent.
+test('mode prompts: every mode gives what, not how', () => {
+	for (const [id, m] of Object.entries(modes)) {
+		const p = m.prompt({});
+		assert.ok(p.includes('## What, not how'), id);
+		assert.match(p, /Never write \*\*how\*\*: no implementation steps, build order, file-by-file plan/, id);
+		assert.ok(!p.includes('**Assumptions**') && !p.includes('[NEW]'), id);
+		assert.match(p, /\*\*Open choices\*\*/, id);
+		assert.match(p, /The point of the rewritten prompt is to let the agent think/, id);
+		assert.match(p, /starting with its first heading\. No preamble/, id);
+		assert.match(p, /no line numbers/, id);
+	}
+});
+
+// max and full (for a feature) ask for ambition written for the task, never a generic line; fast and fixes stay focused.
+test('mode prompts: max and full add a task-specific ambition line, fast and fixes do not', () => {
+	const max = modes.max.prompt({}), full = modes.full.prompt({}), fast = modes.fast.prompt({});
+	for (const [id, p] of [['max', max], ['full', full]]) {
+		assert.match(p, /of ambition, written for this task, never a generic "do your best"|of ambition written for this task, never a generic "do your best"/, id);
+		assert.match(p, /bug fix or a question gets no ambition line|no ambition line: a fix stays focused/, id);
+	}
+	assert.match(max, /the Feature set is a floor, not a ceiling/);
+	assert.match(max, /they are the floor: more in the same spirit is welcome within the user's choices/);
+	assert.ok(!/ambition/.test(fast));
 });
 
 // Exactly three modes; the former notest names are gone.

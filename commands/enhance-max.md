@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a spec complete everywhere plus the best-in-class feature set of its kind, placements included, with 12 lookups (same as ::em)
+description: Rewrite a prompt into a brief complete everywhere plus the best-in-class features of its kind, placements included, the how left to the agent, with 12 lookups (same as ::em)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

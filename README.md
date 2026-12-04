@@ -12,11 +12,18 @@ the enhancer with its own CLI: omp with `omp -p`, Claude Code with `claude -p`, 
 The three modes are a ladder, each holding everything of the one below it: fast ⊂ full ⊂ max. Nothing fast would name is
 missing from full, and max is never narrower than full; the larger feature set comes on top.
 
+Every mode says **what and where, not how**: the goal, the places it must reach, the facts from the code the agent would
+otherwise spend turns finding, and the bar the result must meet. Implementation steps, build order, file plans, names to
+create, schemas and exact values you didn't give are left to the agent: the point is to let it think, since it does
+better work reasoning through the design itself than following a script written in advance. Requirements are written as outcomes ("no listener is left after `detach()`"), not fixes, and the only
+decisions put to you are **Open choices** you may want to make before sending (a default, a key binding, a new dependency).
+The shared rules are in `core/principle.md`.
+
 | Mode | omp | Claude Code | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- |
 | fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
 | full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 9 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, and an Implementation plan | 12 |
+| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, each named in one line with no build plan | 12 |
 
 ### Checks and settings
 
@@ -50,17 +57,18 @@ missing or broken in one place, the enhancer
   doesn't have stays out, openly;
 - checks **capacity**: when the change adds to a list, menu, tab bar, grid or table, it counts the entries from the code and
   says whether one more still fits on a phone, or how it scrolls, wraps or groups;
-- gives **layout by numbers**, since the agent can't see the screen: the box a UI renders in (a page, an overlay, a sheet,
-  a sidebar, a modal) with its size, the narrowest phone width (about 360 px), a short height (about 600 px and below),
-  touch targets of at least 44 px, and which rows stay visible while the rest scrolls;
+- gives **layout facts**, since the agent can't see the screen: the box a UI renders in (a page, an overlay, a sheet,
+  a sidebar, a modal) with its size, and the outcome to hold: it works at the narrowest phone width (about 360 px) and a
+  short height (about 600 px), touch targets are at least 44 px, the actions stay visible, nothing overflows. How to lay
+  it out is the agent's call;
 - keeps clients the agent can't build (Swift on Windows, say) as places to write; the agent reports which it didn't compile.
 
 Fast does a lighter version: one grep of the sibling's identifier when the draft says something is missing or broken in
 one place, and the places it must reach listed in its Notes.
 
 Added features (full, section 4 of `core/system.md`): for a feature or something new, the spec also lists the
-features the best products of its kind have that you didn't name, usually 3 to 8, each a checkable behaviour in one line,
-built with the repository's stack. `::e make a music player` gets a seek bar, volume and mute, shuffle and repeat, a queue,
+features the best products of its kind have that you didn't name, usually 3 to 8, each one short line naming the feature
+and what it gives you, not how to build it. `::e make a music player` gets a seek bar, volume and mute, shuffle and repeat, a queue,
 keyboard shortcuts and the like on top of play and pause. Your own choices win; what the repository already has, and what
 needs an account, server, paid API or credentials it doesn't have, is left out. A bug fix or a question gets none. Max mode
 goes further:
@@ -72,16 +80,23 @@ best products of its kind have). `::em make a music player` asks for a player wi
 seek bar with elapsed and remaining time, volume and mute, shuffle and repeat, a queue, keyboard shortcuts, remembered
 volume and position, and empty, loading and error states. Its prompt (`core/system-max.md`) has
 
-- **Surfaces** and **Inferred requirements**: what full would write for the same draft, every Surface required;
-- **Feature set**: every item a checkable behaviour, grouped as Core (what you asked for and what the product can't do
+- **Surfaces**: every place full would list for the same draft, one short line each, every one required. Max leaves
+  the engineering (Inferred requirements in full) for the agent to work out;
+- **Feature set**: usually 8 to 15 features you didn't think of, most valuable first, one short line each naming it
+  and what it gives the user, never how it works or how to build it. What any strong engineer adds unprompted (basic
+  empty, loading and error states, keyboard use) is left out and covered by Done when. Grouped as Core (what you asked for and what the product can't do
   without), Expected (what every leading product of the kind has), Standout (shortcuts, remembered state, smart defaults,
   undo…, plus placements you didn't think of: a world or 3D object, a native-only touch, a link into the repo's leagues,
-  stats or sharing) and Quality (empty, loading, error and edge states, accessibility, the layout numbers, performance,
-  persistence). Surfaces and Inferred requirements widen the work and never shrink the feature set. Features that need an
+  stats or sharing) and Quality (only the product-specific qualities that are easy to miss). Features that need an
   account, server, licence, paid API or credentials the repository doesn't have go on one Later line instead of being stubbed;
-- **Implementation**: where it goes and which of the repository's components, stores and helpers it reuses, from the code
-  the enhancer read; a new dependency only where a feature needs one, listed in Assumptions;
-- **Done when**: every Surface, requirement and feature works, and the [checks](#checks-and-settings);
+- no Implementation plan: where it goes, which components to reuse and how to build it is the agent's call;
+- **Open choices**: only product decisions you may want to make before sending;
+- **Done when**: every Surface and feature works, as polished as the best products of its kind, and the
+  [checks](#checks-and-settings);
+- an **ambition line** in the Request, written for the task, never a generic "do your best": a concrete frame for how
+  good it must be ("make it the piece you would lead your showreel with") and the Feature set as a floor, not a ceiling,
+  so the agent may build more in the same spirit. Full adds one such sentence for a feature or something new; fast, bug
+  fixes and questions get none;
 - your own choices (a library, a layout, an exclusion) win over the features it adds. A bug fix gets the hardening of the
   broken flow, not new features; a question stays a question.
 

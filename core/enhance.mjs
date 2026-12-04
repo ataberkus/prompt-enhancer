@@ -1,7 +1,7 @@
 // Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p` or `agy -p`) that rewrites a draft into a
 // repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs and antigravity/index.mjs are
 // front ends; others can call runEnhance the same way.
-// system.md, system-fast.md, system-max.md, reach.md, `checks`, overlay.yml and guard.mjs are also in omp-companion
+// system.md, system-fast.md, system-max.md, reach.md, principle.md, `checks`, overlay.yml and guard.mjs are also in omp-companion
 // (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs and antigravity-guard.mjs apply
 // guard.mjs's rules to Claude Code's and Antigravity's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
@@ -18,6 +18,7 @@ export const files = {
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
 	reach: path.join(here, 'reach.md'),
+	principle: path.join(here, 'principle.md'),
 	overlay: path.join(here, 'overlay.yml'),
 	guard: path.join(here, 'guard.mjs'),
 	claudeGuard: path.join(here, 'claude-guard.mjs'),
@@ -55,25 +56,25 @@ export function checks({ tests = false, smoke = false } = {}) {
 }
 
 // Per mode: the system prompt text (filled with the shared reach rules and the checks for `opts`) and the lookup limit.
-// The modes are a ladder, each holding everything of the one below it:
+// The modes are a ladder, each holding everything of the one below it, and every one says what and where, leaving the how to the agent:
 // `fast`: the request, at most 5 notes the change cannot work without and every place it must reach (system-fast.md, 6 lookups).
-// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements and 3 to 8 Added features (system.md, 9 lookups).
-// `max`: full's content plus the best-in-class feature set, placements included (system-max.md, 12 lookups).
+// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements as outcomes and 3 to 8 Added features (system.md, 9 lookups).
+// `max`: every place full names plus the best-in-class feature set named one line each, placements included; the engineering is the agent's (system-max.md, 12 lookups).
 export const modes = {
 	full: {
 		lookups: 9, key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete repo-grounded spec',
-		prompt: (opts = checkOptions()) => fill(text(files.system), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
+		prompt: (opts = checkOptions()) => fill(text(files.system), { principle: text(files.principle).trimEnd(), reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
 	fast: {
 		lookups: 6, key: 'alt+shift+e', command: 'enhance-fast', marker: '::ef', verb: 'Fast-enhancing', title: 'Enhance (fast)',
 		what: 'a lean prompt (the request and what it cannot work without)',
-		prompt: (opts = checkOptions()) => fill(text(files.systemFast), { checks: checks(opts) }),
+		prompt: (opts = checkOptions()) => fill(text(files.systemFast), { principle: text(files.principle).trimEnd(), checks: checks(opts) }),
 	},
 	max: {
 		lookups: 12, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
 		what: 'a best-in-class spec (complete everywhere, plus the features the best products of its kind have)',
-		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { reach: text(files.reach).trimEnd(), checks: checks(opts) }),
+		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { principle: text(files.principle).trimEnd(), reach: text(files.reach).trimEnd(), checks: checks(opts) }),
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));

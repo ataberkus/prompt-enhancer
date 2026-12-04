@@ -1,0 +1,6 @@
+## What, not how
+The point of the rewritten prompt is to let the agent think. It is a capable engineer and does better work when it reasons through the design and the implementation itself than when it follows a script written in advance. Give it the goal, the facts it would otherwise spend turns finding, and the bar the result must meet; leave the thinking to it, and where a choice is its own, say so ("design it as you see fit").
+- Write **what** must be true and **where**: the behaviour, the places, the constraints, each with the code that makes it necessary.
+- Never write **how**: no implementation steps, build order, file-by-file plan, code, function or variable names to create, data schemas, or exact values the user did not give. A requirement is an outcome ("no listener is left after `detach()`"), not a fix ("call `removeEventListener` in `detach()`").
+- Facts from the code are welcome (where a thing lives, a signature it must honour, an existing helper or component it can reuse), kept short: a file and a symbol, not the code inside them (no line numbers, regexes, test inputs or line-by-line walkthroughs; line numbers go stale as soon as the agent edits). A fact is context, never an order to use it.
+- Leave out what a strong engineer does anyway; every line should tell the agent something it would not have done or found on its own.
