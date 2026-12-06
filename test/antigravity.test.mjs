@@ -10,7 +10,10 @@ import { decide, refuse } from '../core/antigravity-guard.mjs';
 import {
 	draftImages, emptyOutput, enhancedOutput, failedOutput, hookRequest, resolveEngine, transcriptMessages, transcriptModel,
 } from '../antigravity-cli/index.mjs';
-import { COMMANDS, MODES, activateWith, formatError, resolveConfig } from '../antigravity/index.mjs';
+import { spawnSync } from 'node:child_process';
+import {
+	COMMANDS, MODES, activateWith, formatError, readTranscriptContext, resolveConfig, resolveDraftWithImages,
+} from '../antigravity/index.mjs';
 import { packVsix } from '../antigravity/pack-vsix.mjs';
 
 test('antigravity engine args, input and event parsing', t => {
@@ -25,6 +28,13 @@ test('antigravity engine args, input and event parsing', t => {
 		'--disable-slash-commands', '--print-timeout', '240s',
 		'--model', 'gemini-4-neon-medium', '--effort', 'high', '-p', '',
 	]);
+
+	const guardedArgs = antigravityArgs({ model: 'gemini-4-neon-medium', thinking: 'high', lookups: path.join(cwd, 'a.lookups'), mode: 'max' });
+	const settingsIdx = guardedArgs.indexOf('--settings');
+	assert.ok(settingsIdx >= 0);
+	const settings = JSON.parse(guardedArgs[settingsIdx + 1]);
+	assert.equal(settings.hooks.PreToolUse[0].matcher, '*');
+	assert.match(settings.hooks.PreToolUse[0].hooks[0].command, /antigravity-guard\.mjs".* 12$/);
 
 	const line = antigravityInput('<draft>\nadd auth\n</draft>', [{ label: 'shot.png', file: img }], 'fast');
 	const parsed = JSON.parse(line);
@@ -297,4 +307,115 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 	]) {
 		assert.ok(names.includes(expected), `missing ${expected}`);
 	}
+});
+
+test('antigravity guard blocks gitignore=false and is a {} no-op when counter is unset', () => {
+	const root = fs.realpathSync.native(process.cwd());
+	assert.match(refuse('grep_search', { SearchPath: 'core', Query: 'x', gitignore: false }, root), /ignored files/);
+	assert.match(refuse('grep_search', { SearchPath: 'core', Query: 'x', IncludeIgnored: true }, root), /ignored files/);
+
+	const env = { ...process.env };
+	delete env.PROMPT_ENHANCER_GUARD_COUNTER;
+	delete env.PROMPT_ENHANCER_LOOKUP_LIMIT;
+	const r = spawnSync(process.execPath, ['core/antigravity-guard.mjs'], {
+		input: '{"toolCall":{"name":"run_command"}}',
+		encoding: 'utf8',
+		env,
+	});
+	assert.equal(r.status, 0);
+	assert.equal(r.stdout, '{}');
+});
+
+test('antigravity-cli failedOutput handles timeout and omp/claude/agy auth errors', () => {
+	const to = failedOutput(new Error('Enhance timed out.'), 'draft');
+	assert.match(to.injectSteps[0].errorMessage.userMessage, /fast mode/);
+	const omp401 = failedOutput(Object.assign(new Error('HTTP 401'), { api: { status: 401 } }), 'draft', { PROMPT_ENHANCER_ENGINE: 'omp' });
+	assert.match(omp401.injectSteps[0].errorMessage.userMessage, /omp provider credentials/);
+});
+
+test('antigravity IDE: transcript context, clipboard image capture, smart prefill and quick-pick menu', async t => {
+	const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'prompt-enhancer-ide-'));
+	t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+	const homeDir = path.join(cwd, 'home');
+	const brainSession = path.join(homeDir, '.gemini', 'antigravity', 'brain', 'sess-1');
+	fs.mkdirSync(brainSession, { recursive: true });
+	const jsonlPath = path.join(brainSession, 'transcript.jsonl');
+	fs.writeFileSync(jsonlPath, [
+		JSON.stringify({ type: 'USER_INPUT', source: 'USER_EXPLICIT', content: `Working in ${cwd}` }),
+		JSON.stringify({ type: 'PLANNER_RESPONSE', source: 'MODEL', model: 'gemini-4-neon-medium', content: 'Ready.' }),
+	].join('\n'));
+
+	const ctx = readTranscriptContext(cwd, { homeDir });
+	assert.equal(ctx.model, 'gemini-4-neon-medium');
+	assert.equal(ctx.messages.length, 2);
+	assert.deepEqual(readTranscriptContext(path.join(cwd, 'other'), { homeDir }), { messages: [], model: undefined });
+
+	const clipImg = path.join(cwd, '.prompt-enhancer-tmp', 'clip.png');
+	fs.mkdirSync(path.dirname(clipImg), { recursive: true });
+	fs.writeFileSync(clipImg, 'PNG');
+	const resolved = resolveDraftWithImages('match [Image #1]', cwd, { readClipboardImage: () => clipImg });
+	assert.equal(resolved.images.length, 1);
+	assert.equal(resolved.images[0].file, clipImg);
+	assert.throws(() => resolveDraftWithImages('match [Image #1]', cwd, { readClipboardImage: () => null }), /does not pass pasted images/);
+
+	const registered = new Map();
+	const inputValues = [];
+	let quickPickItems, quickPickChoice;
+	let clipboardText = 'copied sidebar draft';
+	let inputBoxReturn = 'copied sidebar draft';
+	let configUpdates = [];
+	let openedDocs = [];
+
+	const vscode = {
+		StatusBarAlignment: { Left: 1 },
+		commands: { registerCommand: (id, fn) => { registered.set(id, fn); return { dispose() {} }; } },
+		env: { clipboard: { readText: async () => clipboardText, writeText: async txt => { clipboardText = txt; } } },
+		workspace: {
+			workspaceFolders: [{ uri: { fsPath: cwd } }],
+			getConfiguration: () => ({
+				get: (_k, d) => d,
+				update: async (k, v) => { configUpdates.push([k, v]); },
+			}),
+			openTextDocument: async opts => opts,
+		},
+		window: {
+			activeTextEditor: undefined,
+			createStatusBarItem: () => ({ text: '', command: '', tooltip: '', show() {}, hide() {}, dispose() {} }),
+			showInputBox: async opts => { inputValues.push(opts.value); return inputBoxReturn; },
+			showQuickPick: async items => { if (!quickPickItems) quickPickItems = items; return typeof quickPickChoice === 'function' ? quickPickChoice(items) : quickPickChoice; },
+			showInformationMessage: async () => {},
+			showWarningMessage: async () => {},
+			showErrorMessage: async () => {},
+			showTextDocument: async doc => { openedDocs.push(doc); },
+		},
+	};
+
+	let seenMessages, seenModel;
+	const ext = activateWith({ subscriptions: [] }, vscode, {
+		env: {},
+		readTranscript: () => ctx,
+		enhance: async ({ messages, model }) => {
+			seenMessages = messages;
+			seenModel = model;
+			return '# Request\nEnhanced sidebar draft';
+		},
+	});
+
+	await registered.get(COMMANDS.full)();
+	assert.equal(inputValues[0], 'copied sidebar draft');
+	assert.equal(seenMessages.length, 2);
+	assert.equal(seenModel, 'gemini-4-neon-medium');
+	assert.equal(ext.history.length, 1);
+
+	// Quick pick: switch engine
+	quickPickChoice = items => items.find(i => i.action === 'engine') || 'claude';
+	await registered.get(COMMANDS.menu)();
+	assert.ok(quickPickItems.some(i => i.action === 'history'));
+	assert.deepEqual(configUpdates[0], ['engine', 'claude']);
+
+	// Quick pick: replay history
+	quickPickChoice = items => items.find(i => i.action === 'history');
+	clipboardText = '';
+	await registered.get(COMMANDS.menu)();
+	assert.equal(clipboardText, '# Request\nEnhanced sidebar draft');
 });

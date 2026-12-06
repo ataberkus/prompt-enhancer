@@ -22,6 +22,9 @@ export function refuse(tool, input, root) {
 	const name = String(tool || '').toLowerCase();
 	if (!ALLOWED.has(name)) return `Enhance guard: ${tool || 'unknown'} is not available here.`;
 	const a = input || {};
+	if ((name === 'grep' || name === 'grep_search') && (a.gitignore === false || a.IncludeIgnored === true)) {
+		return 'Enhance guard: ignored files are not searched.';
+	}
 	const raw = [
 		a.AbsolutePath, a.Path, a.SearchPath, a.SearchDirectory, a.Directory,
 		a.file_path, a.path,

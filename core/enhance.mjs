@@ -131,13 +131,18 @@ export function ompInput(text, images = []) {
 	return `${text}\n<images>\n${list.join('\n')}\n</images>`;
 }
 
-// agy 1.5.8 reads NDJSON user turns on stdin with `--input-format stream-json --output-format stream-json -p ""`, so the
-// draft never goes in argv. `--disable-slash-commands` prevents recursive slash/skill expansion, and leaving off
-// `--dangerously-skip-permissions` keeps default `request-review` while `antigravity-guard.mjs` (when installed as the
-// plugin's PreToolUse hook) enforces read/grep/glob-only lookups, repo bounds, no .env and the mode's lookup limit.
-export function antigravityArgs({ model, thinking } = {}) {
+// agy reads NDJSON user turns on stdin with `--input-format stream-json --output-format stream-json -p ""`, so the draft
+// never goes in argv. `--disable-slash-commands` prevents recursive slash/skill expansion, `--settings` registers
+// `antigravity-guard.mjs` inline (so the guard runs even when `agy -p` is spawned from omp, Claude Code or Antigravity
+// IDE without the CLI plugin installed), and leaving off `--dangerously-skip-permissions` keeps default `request-review`.
+export function antigravityArgs({ model, thinking, lookups, mode = 'full' } = {}) {
+	const q = p => `"${p.replace(/\\/g, '/')}"`;
+	const limit = modes[mode]?.lookups ?? 9;
+	const settings = lookups
+		? ['--settings', JSON.stringify({ hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `node ${q(files.antigravityGuard)} ${q(lookups)} ${limit}`, timeout: 30 }] }] } })]
+		: [];
 	return ['--input-format', 'stream-json', '--output-format', 'stream-json', '--disable-slash-commands', '--print-timeout', '240s',
-		...(model ? ['--model', model] : []), ...(thinking ? ['--effort', thinking] : []), '-p', ''];
+		...settings, ...(model ? ['--model', model] : []), ...(thinking ? ['--effort', thinking] : []), '-p', ''];
 }
 
 // agy's stream-json input accepts text content blocks only and has no --system-prompt CLI flag, so the mode's system
@@ -187,7 +192,6 @@ export const engines = {
 	},
 	antigravity: {
 		bin: 'agy', args: antigravityArgs, input: antigravityInput,
-		env: ({ lookups }) => ({ [GUARD_COUNTER_ENV]: lookups }),
 		event(f, on) {
 			if (f.event === 'step_update' && f.step_update?.step_type === 'tool' && f.step_update?.state === 'ACTIVE') {
 				const info = f.step_update.tool_info || {};

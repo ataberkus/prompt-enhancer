@@ -193,14 +193,19 @@ conversation transcript, the extension works in two ways:
 - **Keybindings**: uses the same keys as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`). None conflict with
   default editor bindings; on Windows/Linux `Alt+E` overrides the Edit menu mnemonic while focused and can be rebound in
   Keyboard Shortcuts.
-- **Conversation context**: Antigravity IDE does not expose the sidebar chat's active transcript to VS Code extensions,
-  so IDE runs enhance without conversation history.
+- **Conversation context**: reads recent turns and the active model when `PROMPT_ENHANCER_TRANSCRIPT`,
+  `promptEnhancer.transcriptPath`, `.gemini/transcript.jsonl`, or a workspace-matching JSONL transcript under
+  `~/.gemini/antigravity*/brain` is available; falls back cleanly to no history otherwise.
 - **Images**: write image file paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`). Existing files
-  are forwarded to the enhancer and kept in the result. Pasted sidebar image markers (`[Image #1]`) cannot be read by
-  the extension and show a warning asking for a file path.
+  are forwarded to the enhancer and kept in the result. If a draft contains `[Image #N]` and an image is on the
+  clipboard, it is saved to a gitignored `.prompt-enhancer-tmp/` folder in the workspace; otherwise a warning asks for a
+  file path.
+- **Quick Pick & History**: run `Prompt Enhancer: Quick Pick & History` from the Command Palette to launch a mode,
+  switch engine or model, or re-open/copy recent enhanced prompts from the current session.
 - **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`), `promptEnhancer.binary`,
-  `promptEnhancer.model`, `promptEnhancer.effort` and the [checks settings](#checks-and-settings) `promptEnhancer.tests`
-  and `promptEnhancer.smoke` (both off) in IDE Settings, or override them with the environment variables below.
+  `promptEnhancer.model`, `promptEnhancer.effort`, `promptEnhancer.transcriptPath` and the
+  [checks settings](#checks-and-settings) `promptEnhancer.tests` and `promptEnhancer.smoke` (both off) in IDE Settings,
+  or override them with the environment variables below.
 
 ### Antigravity CLI (`agy`)
 
@@ -267,13 +272,14 @@ your draft and the last 6 turns of the conversation on stdin, and writes nothing
   servers; no session is saved; `--permission-mode dontAsk` denies anything not allowed. It inherits the hook's environment
   plus `CLAUDE_CODE_OAUTH_TOKEN` from `PROMPT_ENHANCER_OAUTH_TOKEN` when set; no settings file is needed to sign in.
 
-- **Antigravity** (`agy -p`): runs `agy --input-format stream-json --output-format stream-json --disable-slash-commands --print-timeout 240s -p ""`
-  with the draft and conversation on stdin (never in argv). Because `agy` 1.5.8 does not expose `--system-prompt`,
+- **Antigravity** (`agy -p`): runs `agy --input-format stream-json --output-format stream-json --disable-slash-commands --print-timeout 240s --settings … -p ""`
+  with the draft and conversation on stdin (never in argv). Because `agy` does not expose `--system-prompt`,
   `--tools`, `--setting-sources`, `--strict-mcp-config` or `--no-session-persistence` flags, the mode's system prompt
-  rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and the plugin's `PreToolUse` hook
-  (`core/antigravity-guard.mjs`, active only when `PROMPT_ENHANCER_GUARD_COUNTER` is set by `runEnhance`) enforces
-  `view_file`/`grep_search`/`find_by_name`-only lookups inside the repo, no `.env` files, and the mode's 6/9/12 lookup limit.
-  Set `PROMPT_ENHANCER_ENGINE=claude` or `omp` if you want strict flag-level isolation of user settings/MCP/sessions.
+  rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and `--settings` registers
+  `core/antigravity-guard.mjs` inline as a `PreToolUse` hook (so the guard enforces `view_file`/`grep_search`/`find_by_name`-only
+  lookups inside the repo, no `.env` files, no `gitignore: false` searches, and the mode's 6/9/12 lookup limit even when
+  `agy -p` is spawned from `omp`, Claude Code, or Antigravity IDE). Set `PROMPT_ENHANCER_ENGINE=claude` or `omp` if you
+  want strict flag-level isolation of user settings/MCP/sessions.
 
 In omp it runs on an `enhance` model role if you configured one (`modelRoles.enhance` in `config.yml`). Otherwise it uses
 the session's model and thinking level. In Claude Code it uses `PROMPT_ENHANCER_MODEL`/`PROMPT_ENHANCER_EFFORT`, or the

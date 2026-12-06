@@ -72,12 +72,17 @@ export function failedOutput(e, draft = '', env = process.env) {
 	const binVar = eng === 'claude' ? ENV.claude : eng === 'omp' ? ENV.omp : ENV.antigravity;
 	const binName = eng === 'claude' ? 'claude' : eng === 'omp' ? 'omp' : 'agy';
 	let msg = /^spawn .+ ENOENT$/.test(e?.message) ? `${binName} not found. Set ${binVar} to the ${binName} executable.` : (e?.message || String(e));
+	if (/timed out/i.test(msg)) {
+		msg += '\n\nTry fast mode (`::ef` or `/enhance-fast`) or check your network connection and sign-in.';
+	}
 	if (e?.api?.status === 401 || e?.api?.status === 403) {
 		const why = `(HTTP ${e.api.status}${e.api.code ? ` ${e.api.code}` : ''})`;
 		if (eng === 'claude') {
 			msg += env[ENV.token]
 				? `\n\nThe API refused ${ENV.token} ${why}. Make a new one with \`claude setup-token\`, signing in to the account and organization this session uses.`
 				: `\n\nThe API refused the sign-in of \`${env[ENV.claude] || 'claude'}\` ${why}. Run \`claude setup-token\` and set ${ENV.token}, or sign in with \`claude auth login\`.`;
+		} else if (eng === 'omp') {
+			msg += `\n\nThe API refused the sign-in of \`${env[ENV.omp] || 'omp'}\` ${why}. Check your omp provider credentials and try again.`;
 		} else {
 			msg += `\n\nThe API refused the sign-in of \`${resolveBin('antigravity', env)}\` ${why}. Run \`agy\` interactively to sign in again, or check your Antigravity account permissions.`;
 		}

@@ -14,7 +14,8 @@
     "onCommand:promptEnhancer.enhance",
     "onCommand:promptEnhancer.enhanceFast",
     "onCommand:promptEnhancer.enhanceMax",
-    "onCommand:promptEnhancer.cancel"
+    "onCommand:promptEnhancer.cancel",
+    "onCommand:promptEnhancer.menu"
   ],
   "main": "./extension.cjs",
   "contributes": {
@@ -34,6 +35,11 @@
       {
         "command": "promptEnhancer.cancel",
         "title": "Prompt Enhancer: Cancel"
+      }
+      ,
+      {
+        "command": "promptEnhancer.menu",
+        "title": "Prompt Enhancer: Quick Pick & History"
       }
     ],
     "keybindings": [
@@ -95,6 +101,12 @@
           "type": "boolean",
           "default": false,
           "description": "Every mode's enhanced prompt lets the agent run the app once (a dev server, a browser or Playwright, an emulator) after the checks (overridden by PROMPT_ENHANCER_SMOKE). Off: no smoke runs unless the draft asks for one."
+        }
+        ,
+        "promptEnhancer.transcriptPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to an Antigravity JSONL transcript for conversation context and model detection (overridden by PROMPT_ENHANCER_TRANSCRIPT)."
         }
       }
     }
