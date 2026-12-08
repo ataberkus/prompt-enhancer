@@ -102,6 +102,15 @@ volume and position, and empty, loading and error states. Its prompt (`core/syst
 
 Everything else (restore, cancel, images, clipboard, settings) works the same in every mode.
 
+### Max as a system prompt
+
+[`prompts/max-agent.md`](prompts/max-agent.md) is max mode turned into a system instruction for an agent that has no
+enhancer installed. Paste it at the start of a chat (or set it as the agent's system prompt) and every task you give it
+is understood as if it had arrived already max-enhanced: the agent works out the surfaces and the best-in-class feature
+set silently, builds them, and ends with a short report of what it built, the defaults it chose and what was left for
+later. It scales down on its own for bug fixes, questions and small edits. It is standalone: no placeholders, nothing to
+fill in.
+
 ## Use
 
 ### omp
