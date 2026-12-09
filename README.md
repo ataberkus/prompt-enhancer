@@ -119,13 +119,15 @@ Everything else (restore, cancel, images, clipboard, settings) works the same in
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 
 Images and videos attached in the composer stay attached: the enhancer sees each as `[Image #N]`, and the result keeps
-its chip (one the enhancer left out is added at the end), so omp sends the original images with the enhanced prompt.
+its chip or `<IMG id="N" …/>` tag (one the enhancer left out is added at the end), so omp sends the original images with
+the enhanced prompt.
 
 - `/enhance-full <prompt>` sent with images attached: the enhancer also sees each image, as an image after the prompt, listed by
-  its `[Image #N]`. The send takes the images out of the composer, so the enhanced prompt shows them as `[Image #N, WxH]`
-  markers and they are attached again when you send it. Videos reach the enhancer only as markers.
-- **Alt+E**: omp doesn't give extensions the composer's images, so the enhancer reads only the markers; a warning says so.
-  The images stay in the composer.
+  its `[Image #N]`. The send takes the images out of the composer, so the enhanced prompt shows them as markers or tags
+  and they are attached again when you send it. Videos reach the enhancer only as markers.
+- **Alt+E**: when the composer writes an image as an `<IMG … path="…"/>` tag (newer omp, Tern), the enhancer sees that
+  file; with older chips omp doesn't give extensions the image, so the enhancer reads only the marker and a warning says
+  so. The images stay in the composer.
 - An image the enhancer can't see (a model without image input, or not png, jpg, gif or webp) gets a warning and still
   goes with the prompt you send.
 

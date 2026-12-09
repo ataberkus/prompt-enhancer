@@ -2,7 +2,7 @@
 // alt+shift+m with its max mode; the same key again restores the draft (or cancels a run). `/enhance-full`, `/enhance-fast` and
 // `/enhance-max <prompt>` do the same for hosts whose composer the extension cannot read (new tests and
 // smoke runs are the PROMPT_ENHANCER_TESTS and PROMPT_ENHANCER_SMOKE settings, both off by default).
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MEDIA, branchMessages, modes, runEnhance } from '../core/enhance.mjs';
@@ -18,53 +18,75 @@ const COMMAND = new RegExp(`^/(${Object.values(MODES).map(M => M.command).join('
 // started before the update still run. `omp` on PATH only when omp runs from source under bun or node.
 const OMP = /^(bun|node)(\.exe)?$/i.test(path.basename(process.execPath)) ? 'omp' : process.execPath;
 
-// The composer shows attachments as chips (`<icon> #N`, icon from the theme) that expand to `[Image #N, WxH]` on submit,
-// and omp drops every attachment whose chip or marker the sent text lacks. The enhancer sees `[Image #N]` markers; the
-// result gets each draft chip back, and any reference it left out is appended. `[Image #N]` / `[Video #N]` is entry N-1
-// of the message's images (a video is attached as its preview image).
+// The composer shows attachments as chips (`<icon> #N`, icon from the theme) that expand to `[Image #N, WxH]` on submit;
+// newer omp (and Tern) write them as `<IMG id="N" size="WxH" path="…"/>` / `<VID …/>` tags instead. omp drops every
+// attachment whose chip, marker or tag the sent text lacks. The enhancer sees `[Image #N]` markers; the result gets each
+// draft token back, and any reference it left out is appended. `[Image #N]` / `[Video #N]` is entry N-1 of the message's
+// images (a video is attached as its preview image).
 const MARKER = /\[(Image|Video) #([1-9]\d*)(?:,[^\]\n]*)?\]/g;
+const TAG = /<(IMG|VID)\s+id="([1-9]\d*)"([^>]*)\/>/g;
+const KIND = { IMG: 'Image', VID: 'Video' };
+const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
+const unescape = s => s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e) => ENTITY[e]);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const chipRe = icon => new RegExp(`${esc(icon)} #([1-9]\\d*)(?!\\d)`, 'gu');
 export const chipIcons = theme => Object.fromEntries([['Image', 'chip.image'], ['Video', 'chip.video']]
 	.map(([kind, key]) => [kind, theme?.symbol?.(key)]).filter(([, icon]) => icon));
 
-// → { text: the draft with chips as markers, refs: Map of `Image #N` → the draft's own token for it }
+// → { text: the draft with chips and tags as markers, refs: Map of `Image #N` → the draft's own token for it,
+//     paths: Map of `Image #N` → the image file a tag names }
 export function draftAttachments(draft, icons) {
-	const refs = new Map();
+	const refs = new Map(), paths = new Map();
 	let text = draft;
 	for (const [kind, icon] of Object.entries(icons)) {
 		for (const m of draft.matchAll(chipRe(icon))) refs.set(`${kind} #${m[1]}`, m[0]);
 		text = text.replace(chipRe(icon), `[${kind} #$1]`);
 	}
 	for (const m of draft.matchAll(MARKER)) refs.set(`${m[1]} #${m[2]}`, m[0]);
-	return { text, refs };
+	for (const m of draft.matchAll(TAG)) {
+		const key = `${KIND[m[1]]} #${m[2]}`, file = /\spath="([^"]*)"/.exec(m[3])?.[1];
+		refs.set(key, m[0]);
+		if (file) paths.set(key, unescape(file));
+	}
+	text = text.replace(TAG, (_, kind, n) => `[${KIND[kind]} #${n}]`);
+	return { text, refs, paths };
 }
 
+// The enhancer's markers (and `$$IMGN$$` citations) get the draft's tokens back; a draft token the result lacks is appended.
 export function keepAttachments(text, refs) {
-	const out = text.replace(/\[(Image|Video) #([1-9]\d*)\]/g, (m, kind, n) => refs.get(`${kind} #${n}`) ?? m);
+	const out = text
+		.replace(/\[(Image|Video) #([1-9]\d*)\]/g, (m, kind, n) => refs.get(`${kind} #${n}`) ?? m)
+		.replace(/\$\$(IMG|VID)([1-9]\d*)\$\$/g, (m, kind, n) => refs.get(`${KIND[kind]} #${n}`) ?? m);
 	const missing = [...refs].filter(([key, token]) => !new RegExp(`${esc(token)}(?!\\d)|\\[${key}[,\\]]`, 'u').test(out));
 	return missing.length ? `${out}\n\n${missing.map(([, token]) => token).join(' ')}` : out;
 }
 
 const EXT = Object.fromEntries(Object.entries(MEDIA).map(([ext, mime]) => [mime, ext]));
 // The images the enhancer can see: each `[Image #N]` of `text` in draft order, entry N-1 of `attached` (omp ImageContent,
-// `{ data: base64, mimeType }`) written to `dir`. Videos stay markers. → { images: [{ label, file }], skipped: ['Image #N'] }
-export function enhancerImages(text, attached, dir) {
+// `{ data: base64, mimeType }`) written to `dir`, else the png/jpg/gif/webp file its draft tag names (`paths`). Videos stay
+// markers. → { images: [{ label, file }], skipped: ['Image #N'] }
+export function enhancerImages(text, attached, dir, paths = new Map()) {
 	const images = [], skipped = [], seen = new Set();
 	for (const m of text.matchAll(/\[Image #([1-9]\d*)[,\]]/g)) {
 		if (seen.has(m[1])) continue;
 		seen.add(m[1]);
-		const img = attached[m[1] - 1], ext = EXT[img?.mimeType];
-		if (!ext || !img.data) { skipped.push(`Image #${m[1]}`); continue; }
-		const file = path.join(dir, `image-${m[1]}.${ext}`);
-		writeFileSync(file, Buffer.from(img.data, 'base64'));
-		images.push({ label: `[Image #${m[1]}]`, file });
+		const label = `[Image #${m[1]}]`, img = attached[m[1] - 1], ext = EXT[img?.mimeType];
+		if (ext && img.data) {
+			const file = path.join(dir, `image-${m[1]}.${ext}`);
+			writeFileSync(file, Buffer.from(img.data, 'base64'));
+			images.push({ label, file });
+			continue;
+		}
+		const file = paths.get(`Image #${m[1]}`);
+		if (file && MEDIA[path.extname(file).slice(1).toLowerCase()] && existsSync(file)) images.push({ label, file });
+		else skipped.push(`Image #${m[1]}`);
 	}
 	return { images, skipped };
 }
 
-// True when `text` references one of `count` images (a marker omp would attach entry N-1 for).
-export const refersToImages = (text, count) => [...text.matchAll(MARKER)].some(m => Number(m[2]) <= count);
+// True when `text` references one of `count` images (a marker, tag or citation omp would attach entry N-1 for).
+export const refersToImages = (text, count) =>
+	[...text.matchAll(MARKER), ...text.matchAll(TAG), ...text.matchAll(/\$\$(IMG|VID)([1-9]\d*)\$\$/g)].some(m => Number(m[2]) <= count);
 
 export default function promptEnhancer(pi) {
 	pi.setLabel('Prompt Enhancer');
@@ -96,13 +118,14 @@ export default function promptEnhancer(pi) {
 			let images = [];
 			if ([...att.refs.keys()].some(k => k.startsWith('Image '))) {
 				let warning;
-				if (!attached) warning = `omp does not give extensions the composer's images, so the enhancer sees only their markers; the images stay attached. To let it see them, send /${M.command} <prompt> with the images attached.`;
-				else if (p.vision === false) warning = `${p.label} takes no images, so the enhancer sees only their markers; the images stay attached.`;
+				if (p.vision === false) warning = `${p.label} takes no images, so the enhancer sees only their markers; the images stay attached.`;
 				else {
 					dir = mkdtempSync(path.join(os.tmpdir(), 'prompt-enhancer-'));
-					const r = enhancerImages(att.text, attached, dir);
+					const r = enhancerImages(att.text, attached ?? [], dir, att.paths);
 					images = r.images;
-					if (r.skipped.length) warning = `The enhancer sees only the marker of ${r.skipped.join(', ')} (no png, jpg, gif or webp image to forward); it stays attached.`;
+					if (r.skipped.length) warning = attached
+						? `The enhancer sees only the marker of ${r.skipped.join(', ')} (no png, jpg, gif or webp image to forward); it stays attached.`
+						: `omp does not give extensions the composer's images, so the enhancer sees only the marker of ${r.skipped.join(', ')}; it stays attached. To let it see them, send /${M.command} <prompt> with the images attached.`;
 				}
 				if (warning) ctx.ui.notify(warning, 'warning');
 			}

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chipIcons, draftAttachments, keepAttachments } from '../omp/index.mjs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
 
 test('enhance keeps composer attachments: chips go to the enhancer as markers and come back, dropped ones are appended', () => {
 	const icons = chipIcons({ symbol: k => ({ 'chip.image': '🖼', 'chip.video': '🎞' })[k] });
@@ -13,4 +16,27 @@ test('enhance keeps composer attachments: chips go to the enhancer as markers an
 	assert.equal(keepAttachments('[Image #1, 5x5] [Image #3] [Video #2] 🖼 #12 [Image #9]', refs),
 		'[Image #1, 5x5] [Image #3, 10x20] 🎞 #2 🖼 #12 [Image #9]');
 	assert.equal(keepAttachments('plain', draftAttachments('no attachments', icons).refs), 'plain');
+});
+
+test('enhance keeps omp <IMG>/<VID> tags and shows the enhancer the image file a tag names', () => {
+	const dir = mkdtempSync(path.join(os.tmpdir(), 'pe-test-'));
+	try {
+		const png = path.join(dir, 'a&b.png');
+		writeFileSync(png, 'x');
+		const img = `<IMG id="1" size="963x916" path="${png.replace(/&/g, '&amp;')}"/>`, vid = '<VID id="2" size="10x10"/>';
+		const { text, refs, paths } = draftAttachments(`fix ${img} and ${vid}`, {});
+		assert.equal(text, 'fix [Image #1] and [Video #2]');
+		assert.equal(paths.get('Image #1'), png);
+		// Markers and `$$IMGN$$` citations get the tag back; a tag the result dropped is appended.
+		assert.equal(keepAttachments('See [Image #1].', refs), `See ${img}.\n\n${vid}`);
+		assert.equal(keepAttachments('See $$IMG1$$ and $$VID2$$.', refs), `See ${img} and ${vid}.`);
+		// No attached data (the composer): the tag's file is forwarded as is.
+		assert.deepEqual(enhancerImages(text, [], dir, paths), { images: [{ label: '[Image #1]', file: png }], skipped: [] });
+		assert.deepEqual(enhancerImages('[Image #1]', [], dir, new Map()), { images: [], skipped: ['Image #1'] });
+		assert.equal(refersToImages(`x ${img}`, 1), true);
+		assert.equal(refersToImages('x $$IMG1$$', 1), true);
+		assert.equal(refersToImages('x <IMG id="2"/>', 1), false);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
