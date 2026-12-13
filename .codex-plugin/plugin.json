@@ -1,0 +1,19 @@
+{
+	"name": "prompt-enhancer",
+	"version": "0.10.0",
+	"description": "Rewrites a prompt into a repo-grounded spec before it is sent: start a prompt with ::e or $enhance-full for the complete spec (lean and fast: ::ef or $enhance-fast; complete plus the best-in-class feature set: ::em or $enhance-max). No new tests or smoke runs unless PROMPT_ENHANCER_TESTS / PROMPT_ENHANCER_SMOKE or the draft ask for them.",
+	"author": { "name": "ataberkus" },
+	"repository": "https://github.com/ataberkus/prompt-enhancer",
+	"keywords": ["prompt", "prompt-engineering", "spec", "codex"],
+	"skills": "./codex/skills/",
+	"hooks": "./codex/hooks.json",
+	"interface": {
+		"displayName": "Prompt Enhancer",
+		"shortDescription": "Turn a short draft into a repo-grounded spec before you send it",
+		"longDescription": "::e (or $enhance-full) rewrites your draft into a complete, repo-grounded spec in a separate read-only codex exec run; ::ef is lean and fast, ::em adds the best-in-class feature set. The draft never reaches the model, and the result is shown and copied to the clipboard.",
+		"developerName": "ataberkus",
+		"category": "Coding",
+		"capabilities": ["Read"],
+		"defaultPrompt": ["::e add rate limiting to the upload endpoint"]
+	}
+}

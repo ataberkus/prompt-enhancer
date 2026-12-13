@@ -1,16 +1,19 @@
-// Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p` or `agy -p`) that rewrites a draft into a
-// repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs and antigravity/index.mjs are
-// front ends; others can call runEnhance the same way.
+// Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p`, `agy -p` or `codex exec`) that rewrites a
+// draft into a repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs,
+// antigravity/index.mjs and codex/index.mjs are front ends; others can call runEnhance the same way.
 // system.md, system-fast.md, system-max.md, reach.md, principle.md, `checks`, overlay.yml and guard.mjs are also in omp-companion
-// (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs and antigravity-guard.mjs apply
-// guard.mjs's rules to Claude Code's and Antigravity's tools; keep them in step.
+// (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs, antigravity-guard.mjs and
+// codex-guard.mjs apply guard.mjs's rules to Claude Code's, Antigravity's and Codex's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
+import { describeCommand } from './codex-guard.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const files = {
@@ -23,6 +26,7 @@ export const files = {
 	guard: path.join(here, 'guard.mjs'),
 	claudeGuard: path.join(here, 'claude-guard.mjs'),
 	antigravityGuard: path.join(here, 'antigravity-guard.mjs'),
+	codexGuard: path.join(here, 'codex-guard.mjs'),
 };
 
 // A checkout with core.autocrlf has CRLF prompt files; the placeholders below match LF.
@@ -81,6 +85,8 @@ export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) =>
 // guard.mjs runs inside the omp child and antigravity-guard.mjs inside agy, so they get their limit/counter through the environment.
 export const LOOKUP_LIMIT_ENV = 'PROMPT_ENHANCER_LOOKUP_LIMIT';
 export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
+// Set in every enhancer run's environment: a front-end hook that the run loads anyway (Codex loads the user's hooks) lets it be.
+export const CHILD_ENV = 'PROMPT_ENHANCER_CHILD';
 
 // The draft never goes in argv (stdin only): no quoting hazards and no Windows 32K command-line limit.
 // --system-prompt replaces OMP's coding-agent prompt (omp takes a value with a newline as the text, not a file path); the
@@ -173,7 +179,119 @@ function parseHttpError(msg, statusCode) {
 	return { status, ...(code ? { code } : {}) };
 }
 
-// Per engine: the default binary, its argv, and how one JSON output line reports a lookup, the answer or a failure.
+// The node that runs a guard or a JS launcher: this process when it is node, else node on PATH (an IDE extension host is Electron).
+const nodeCommand = (execPath = process.execPath) => /^node(\.exe)?$/i.test(path.basename(execPath)) ? execPath : 'node';
+
+// `codex exec` reads the draft from stdin (no PROMPT argument) and prints JSONL events (--json). Lockdown: a read-only
+// sandbox and approval_policy "never" (a command that needs more fails instead of asking); --ephemeral saves no session;
+// --ignore-user-config, --ignore-rules and the feature switches leave out config.toml (MCP servers, profiles), execpolicy
+// rules, plugins, apps, memories and subagents, web_search "disabled" the hosted search hooks can't see, and
+// project_doc_max_bytes=0 the repository's AGENTS.md. codex-guard.mjs, a PreToolUse hook from -c (the session-flags layer),
+// allows only read/search/list commands inside the repository and counts them in `lookups` against the mode's limit;
+// --dangerously-bypass-hook-trust lets that hook run without a trust entry, since nothing persists the session-flags layer.
+// The mode's prompt goes in as developer_instructions, images as --image (Codex splits that flag's value at commas).
+export function codexArgs({ model, thinking, lookups, images = [], mode = 'full', checks, cwd } = {}) {
+	const q = p => `"${String(p).replace(/\\/g, '/')}"`;
+	const node = nodeCommand();
+	const guard = lookups ? `${node === 'node' ? node : q(node)} ${q(files.codexGuard)} ${q(lookups)} ${modes[mode].lookups}${cwd ? ` ${q(cwd)}` : ''}` : '';
+	return ['exec', ...images.flatMap(({ file }) => ['--image', path.resolve(file)]),
+		'--json', '--color', 'never', '--ephemeral', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules',
+		'--sandbox', 'read-only', '-c', 'approval_policy="never"', '-c', 'web_search="disabled"', '-c', 'project_doc_max_bytes=0',
+		...['plugins', 'apps', 'memories', 'multi_agent'].flatMap(f => ['--disable', f]),
+		...(guard ? ['--dangerously-bypass-hook-trust', '-c', 'features.hooks=true',
+			'-c', `hooks.PreToolUse=[{matcher="*",hooks=[{type="command",command=${JSON.stringify(guard)},timeout=30}]}]`] : []),
+		// Codex's highest reasoning effort is xhigh; `max` (the other engines' top level) means that.
+		...(model ? ['--model', model] : []), ...(thinking ? ['-c', `model_reasoning_effort=${JSON.stringify(thinking === 'max' ? 'xhigh' : thinking)}`] : []),
+		'-c', `developer_instructions=${JSON.stringify(modes[mode].prompt(checks))}`];
+}
+
+// The draft and conversation on stdin; the attached images (codexArgs) follow it in argv order, listed by label.
+export function codexInput(text, images = []) {
+	for (const { file } of images) {
+		imageMedia(file);
+		if (path.resolve(file).includes(',')) throw new Error(`Codex can't attach an image whose path has a comma (codex exec --image splits at commas): ${file}. Rename or move it, then try again.`);
+	}
+	if (!images.length) return text;
+	const list = images.map(({ label, file }, i) => `${label}: attached image ${i + 1} (${path.resolve(file)})`);
+	return `${text}\n<images>\n${list.join('\n')}\n</images>`;
+}
+
+const CODEX_TARGETS = {
+	'linux-x64': 'x86_64-unknown-linux-musl', 'linux-arm64': 'aarch64-unknown-linux-musl',
+	'darwin-x64': 'x86_64-apple-darwin', 'darwin-arm64': 'aarch64-apple-darwin',
+	'win32-x64': 'x86_64-pc-windows-msvc', 'win32-arm64': 'aarch64-pc-windows-msvc',
+};
+// The native codex inside an npm @openai/codex package (`root`), in its current or older layout, or null.
+export function codexVendorBin(root, { platform = process.platform, arch = process.arch, exists = existsSync } = {}) {
+	const triple = CODEX_TARGETS[`${platform}-${arch}`];
+	if (!root || !triple) return null;
+	const exe = platform === 'win32' ? 'codex.exe' : 'codex', pkg = `codex-${platform}-${arch}`;
+	return [
+		path.join(root, 'node_modules', '@openai', pkg, 'vendor', triple, 'bin', exe),
+		path.join(path.dirname(root), pkg, 'vendor', triple, 'bin', exe),
+		path.join(root, 'vendor', triple, 'bin', exe),
+		path.join(root, 'vendor', triple, 'codex', exe),
+	].find(p => exists(p)) ?? null;
+}
+
+// Finds the Codex CLI: explicit override, the native binary of the codex running this session (its npm launcher exports
+// CODEX_MANAGED_PACKAGE_ROOT to the session and so to hooks), codex(.exe) on PATH, the native binary behind an npm
+// codex.cmd on PATH (Windows), the usual install folders (an IDE started from the desktop may lack them on PATH), or `codex`.
+export function findCodexBin(env = process.env, { homeDir = os.homedir(), platform = process.platform, arch = process.arch, exists = existsSync } = {}) {
+	if (env?.PROMPT_ENHANCER_CODEX) return env.PROMPT_ENHANCER_CODEX;
+	const get = k => env?.[Object.keys(env || {}).find(n => n.toLowerCase() === k.toLowerCase()) ?? k];
+	const vendor = root => codexVendorBin(root, { platform, arch, exists });
+	const managed = vendor(get('CODEX_MANAGED_PACKAGE_ROOT'));
+	if (managed) return managed;
+	const win = platform === 'win32', p = win ? path.win32 : path.posix;
+	const dirs = String(get('PATH') ?? '').split(win ? ';' : ':').filter(Boolean);
+	for (const dir of dirs) {
+		const exe = p.join(dir, win ? 'codex.exe' : 'codex');
+		if (exists(exe)) return exe;
+		const shim = win && vendor(p.join(dir, 'node_modules', '@openai', 'codex'));
+		if (shim && exists(p.join(dir, 'codex.cmd'))) return shim;
+	}
+	const fallbacks = win
+		? [get('APPDATA') && vendor(p.join(get('APPDATA'), 'npm', 'node_modules', '@openai', 'codex'))]
+		: [p.join(homeDir, '.local', 'bin', 'codex'), '/opt/homebrew/bin/codex', '/usr/local/bin/codex', p.join(homeDir, '.npm-global', 'bin', 'codex')];
+	return fallbacks.find(f => f && exists(f)) || 'codex';
+}
+
+// How to start a codex binary without a shell, so the -c values reach it intact: an npm shim (codex.cmd on Windows) becomes
+// the native codex in its package, or node with the package's bin/codex.js; a .js launcher runs under node.
+export function codexLaunch(bin, { platform = process.platform, arch = process.arch, exists = existsSync, execPath = process.execPath } = {}) {
+	if (/\.m?js$/i.test(bin)) return { command: nodeCommand(execPath), args: [bin] };
+	if (platform === 'win32' && /\.(cmd|bat|ps1)$/i.test(bin)) {
+		const pkg = path.win32.join(path.win32.dirname(bin), 'node_modules', '@openai', 'codex');
+		const native = codexVendorBin(pkg, { platform, arch, exists });
+		if (native) return { command: native, args: [] };
+		const js = path.win32.join(pkg, 'bin', 'codex.js');
+		if (exists(js)) return { command: nodeCommand(execPath), args: [js] };
+	}
+	return { command: bin, args: [] };
+}
+
+// A Codex failure that is a refused or missing sign-in → { status, code }: HTTP 401/403 ("unexpected status 401
+// Unauthorized"), "Not logged in", an access token that could not be refreshed, a bad API key.
+export function codexApiError(msg) {
+	const s = String(msg || ''), http = parseHttpError(s);
+	const code = /not logged in/i.test(s) ? 'not_logged_in'
+		: /could not be refreshed|refresh[ _]token|token_expired|sign in again/i.test(s) ? 'token_refresh_failed'
+			: /invalid_api_key|incorrect api key/i.test(s) ? 'invalid_api_key' : undefined;
+	if (http) return { ...http, ...(!http.code && code ? { code } : {}) };
+	return code ? { status: 401, code } : undefined;
+}
+
+// The environment variable that names each engine's binary, and the fix for a refused sign-in, per engine.
+export const BIN_ENV = { omp: 'PROMPT_ENHANCER_OMP', claude: 'PROMPT_ENHANCER_CLAUDE', antigravity: 'PROMPT_ENHANCER_ANTIGRAVITY', codex: 'PROMPT_ENHANCER_CODEX' };
+export function codexAuthHint(bin, api) {
+	const why = `(HTTP ${api?.status ?? 401}${api?.code ? ` ${api.code}` : ''})`;
+	return `The API refused the sign-in of \`${bin || 'codex'}\` ${why}. Sign it in with \`codex login\` (or \`codex login --with-api-key\`, or set CODEX_API_KEY) for the account the enhancer should use; it reads the same CODEX_HOME as your Codex sessions.`;
+}
+
+// Per engine: the default binary (`find` looks for it when no bin is given, `launch` says how to start it), its argv, and
+// how one JSON output line reports a lookup, the answer or a failure. `event` gets a per-run `state` object; `end` sees it
+// once the process is gone and reports a stream that stopped short; `apiError` reads a refused sign-in from any failure text.
 export const engines = {
 	omp: {
 		bin: 'omp', args: ompArgs, input: ompInput,
@@ -191,7 +309,7 @@ export const engines = {
 		},
 	},
 	antigravity: {
-		bin: 'agy', args: antigravityArgs, input: antigravityInput,
+		bin: 'agy', find: findAntigravityBin, args: antigravityArgs, input: antigravityInput,
 		event(f, on) {
 			if (f.event === 'step_update' && f.step_update?.step_type === 'tool' && f.step_update?.state === 'ACTIVE') {
 				const info = f.step_update.tool_info || {};
@@ -204,6 +322,42 @@ export const engines = {
 					on.error(msg, parseHttpError(msg, r.status_code ?? r.api_error_status));
 				}
 			}
+		},
+	},
+	codex: {
+		bin: 'codex', find: findCodexBin, launch: codexLaunch, args: codexArgs, input: codexInput, apiError: codexApiError,
+		// stderr lines that are progress, not the failure: the stdin notice and tracing log lines.
+		noise: /^(reading (prompt|additional input) from stdin|\d{4}-\d\d-\d\dT\S+\s+(TRACE|DEBUG|INFO|WARN)\b)/i,
+		event(f, on, s) {
+			const item = f.item;
+			if (f.type === 'thread.started' || f.type === 'turn.started') s.started = true;
+			else if (f.type === 'item.started' && item) {
+				if (item.type === 'command_execution') on.step('shell', { command: item.command });
+				else if (item.type === 'mcp_tool_call') on.step(item.tool, item.arguments);
+				else if (item.type === 'tool_call') on.step(item.tool, {});
+				else if (item.type === 'web_search') on.step('web_search', { query: item.query });
+			} else if (f.type === 'item.completed' && item?.type === 'agent_message') (s.messages ||= []).push(item);
+			// `error` can be a retry notice; it counts only if the turn never completes.
+			else if (f.type === 'error') s.error = String(f.message || '');
+			else if (f.type === 'turn.failed') {
+				s.ended = true;
+				const msg = String(f.error?.message || s.error || 'Codex failed.');
+				on.error(msg, codexApiError(msg));
+				on.done();
+			} else if (f.type === 'turn.completed') {
+				s.ended = true;
+				// The turn's last answer: phase final_answer when Codex marks phases, never the commentary between lookups.
+				const msgs = s.messages || [];
+				const final = msgs.findLast(m => m.phase === 'final_answer') ?? msgs.findLast(m => m.phase !== 'commentary');
+				on.answer(String(final?.text ?? ''));
+				on.done();
+			}
+		},
+		end(on, s, code) {
+			if (s.ended) return;
+			if (s.error) on.error(s.error, codexApiError(s.error));
+			else if (s.started) on.error('Codex stopped before finishing its turn: its JSON stream ended without turn.completed.');
+			else if (code === 0) on.error('Codex printed no JSON events. Check that `codex exec --json` works with this codex (`codex --version`).');
 		},
 	},
 };
@@ -253,6 +407,69 @@ export function antigravityTranscriptModel(jsonl) {
 	return model;
 }
 
+// Codex wraps context it adds (AGENTS.md, environment, permissions, plugin lists, aborted turns) in user messages; they are not the chat.
+const CODEX_HARNESS = /^(<(environment_context|user_instructions|permissions instructions|recommended_plugins|turn_aborted|user_shell_command|subagent_notification|skill|apps_instructions|collaboration_mode|developer_instructions|hook_prompt|INSTRUCTIONS)\b|# AGENTS\.md instructions)/i;
+const itemText = content => typeof content === 'string' ? content
+	: Array.isArray(content) ? content.filter(c => typeof c?.text === 'string').map(c => c.text).join('\n') : '';
+
+// Codex session rollout (JSONL, `transcript_path` of a hook) → [{role, text}] for enhanceInput. The typed prompts and the
+// replies come as event_msg user_message / agent_message (older rollouts) or item_completed UserMessage / AgentMessage
+// (newer ones); only a rollout with neither falls back to the raw response_item messages, minus Codex's injected context.
+// Commentary between tool calls and earlier enhance triggers are dropped.
+export function codexTranscriptMessages(jsonl) {
+	const events = [], items = [];
+	for (const line of String(jsonl || '').split('\n')) {
+		let e;
+		try { e = JSON.parse(line); } catch { continue; }
+		const p = e?.payload;
+		if (!p || typeof p !== 'object') continue;
+		if (e.type === 'event_msg') {
+			if (p.type === 'user_message') events.push({ role: 'user', text: p.message });
+			else if (p.type === 'agent_message' && p.phase !== 'commentary') events.push({ role: 'assistant', text: p.message });
+			else if (p.type === 'item_completed' && p.item?.type === 'UserMessage') events.push({ role: 'user', text: itemText(p.item.content) });
+			else if (p.type === 'item_completed' && p.item?.type === 'AgentMessage' && p.item.phase !== 'commentary') events.push({ role: 'assistant', text: itemText(p.item.content) });
+		} else if (e.type === 'response_item' && p.type === 'message' && (p.role === 'user' || p.role === 'assistant') && p.phase !== 'commentary') {
+			items.push({ role: p.role, text: itemText(p.content) });
+		}
+	}
+	const out = [];
+	for (const m of events.length ? events : items) {
+		const text = String(m.text ?? '').trim();
+		if (!text || m.role === 'user' && (CODEX_HARNESS.test(text) || parseDraft(text) || parseSlashCommand(text, { sigils: '/$' }))) continue;
+		const prev = out.at(-1);
+		if (prev?.role === m.role && prev.text === text) continue; // one message recorded by both event kinds
+		out.push({ role: m.role, text });
+	}
+	return out;
+}
+
+// The session's current model: the last turn_context's.
+export function codexTranscriptModel(jsonl) {
+	let model;
+	for (const line of String(jsonl || '').split('\n')) {
+		let e;
+		try { e = JSON.parse(line); } catch { continue; }
+		const m = e?.type === 'turn_context' ? e.payload?.model : null;
+		if (typeof m === 'string' && m) model = m;
+	}
+	return model;
+}
+
+// Reads a Codex rollout, plain or zstd-compressed (`.jsonl.zst`, needs node 22.15 or later; '' before that). A live session's
+// file can end in an unfinished frame, so it keeps what decodes.
+export async function readCodexTranscript(file) {
+	const buf = await readFile(file);
+	const zstd = buf.length >= 4 && buf.readUInt32LE(0) === 0xfd2fb528;
+	if (!zstd) return buf.toString('utf8');
+	if (typeof zlib.createZstdDecompress !== 'function') return '';
+	return new Promise(resolve => {
+		const out = [], z = zlib.createZstdDecompress();
+		const done = () => resolve(Buffer.concat(out).toString('utf8'));
+		z.on('data', c => out.push(c)).on('end', done).on('error', done);
+		z.end(buf);
+	});
+}
+
 // → { mode, draft } with the draft after a leading ::e / ::ef / ::em, or null for other prompts.
 export function parseDraft(prompt) {
 	const m = String(prompt ?? '').match(/^\s*(::e[fm]?)(?:\s+([\s\S]*))?$/);
@@ -260,9 +477,11 @@ export function parseDraft(prompt) {
 }
 
 const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
-// → { mode, draft } for /enhance-full, /enhance-fast, /enhance-max (with optional namespace prefix), or null.
-export function parseSlashCommand(prompt) {
-	const m = String(prompt ?? '').match(/^\s*\/(?:[a-z0-9_-]+:)?(enhance-(?:fast|full|max))(?:\s+([\s\S]*))?$/i);
+// → { mode, draft } for /enhance-full, /enhance-fast, /enhance-max (with optional namespace prefix), or null. `sigils` are
+// the characters that may start the command: Codex mentions a skill as `$enhance-full`.
+export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
+	const lead = `[${sigils.replace(/[\\\]^-]/g, '\\$&')}]`;
+	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:[a-z0-9_-]+:)?(enhance-(?:fast|full|max))(?:\\s+([\\s\\S]*))?$`, 'i'));
 	if (!m) return null;
 	const mode = SLASH_COMMANDS[m[1].toLowerCase()];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
@@ -291,6 +510,67 @@ export function appendMissingImages(text, images = []) {
 	return missing.length ? `${text}\n\n${missing.map(i => `Image: ${i.file}`).join('\n')}` : text;
 }
 
+// Saves a PNG image from the system clipboard into a gitignored workspace folder (`.prompt-enhancer-tmp/`), inside the
+// repository so every engine's guard lets the enhancer open it; falls back to `os.tmpdir()` if cwd is not writable.
+export function saveClipboardImage(cwd, { platform = process.platform, spawnSyncFn = spawnSync } = {}) {
+	let dir = path.join(cwd, '.prompt-enhancer-tmp');
+	try {
+		mkdirSync(dir, { recursive: true });
+		const gi = path.join(dir, '.gitignore');
+		try { statSync(gi); } catch { writeFileSync(gi, '*\n', 'utf8'); }
+	} catch {
+		dir = path.join(os.tmpdir(), 'prompt-enhancer-images');
+		mkdirSync(dir, { recursive: true });
+	}
+	const out = path.join(dir, `clipboard-${Date.now()}.png`);
+	if (platform === 'win32') {
+		const ps = [
+			'Add-Type -AssemblyName System.Windows.Forms;',
+			'$img = [System.Windows.Forms.Clipboard]::GetImage();',
+			`if ($img) { $img.Save('${out.replace(/'/g, "''")}', [System.Drawing.Imaging.ImageFormat]::Png); exit 0 } else { exit 1 }`,
+		].join(' ');
+		const r = spawnSyncFn('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 5000 });
+		if (r.status === 0) return out;
+	} else if (platform === 'darwin') {
+		const script = [
+			'try',
+			'set d to the clipboard as «class PNGf»',
+			`set f to open for access POSIX file "${out.replace(/"/g, '\\"')}" with write permission`,
+			'write d to f',
+			'close access f',
+			'on error',
+			'error number 1',
+			'end try',
+		].join('\n');
+		const r = spawnSyncFn('osascript', ['-e', script], { timeout: 5000 });
+		if (r.status === 0) return out;
+	} else {
+		for (const [cmd, args] of [['wl-paste', ['--type', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
+			const r = spawnSyncFn(cmd, args, { timeout: 5000 });
+			if (r.status === 0 && r.stdout?.length) {
+				writeFileSync(out, r.stdout);
+				return out;
+			}
+		}
+	}
+	return null;
+}
+
+// Resolves image file paths in `draft`; a pasted `[Image #N]` marker becomes the image on the clipboard when there is one.
+export function resolveDraftWithImages(draft, cwd, { readClipboardImage = saveClipboardImage, hostName = 'Antigravity IDE', examplePrefix = '' } = {}) {
+	let resolvedDraft = String(draft);
+	if (/\[Image #\d+\]/.test(resolvedDraft)) {
+		const clipFile = readClipboardImage?.(cwd);
+		if (clipFile) {
+			const rel = path.relative(cwd, clipFile).replace(/\\/g, '/');
+			const ref = rel.startsWith('..') ? clipFile : rel;
+			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, ref.includes(' ') ? `"${ref}"` : ref);
+		}
+	}
+	const images = draftImages(resolvedDraft, cwd, { hostName, examplePrefix });
+	return { draft: resolvedDraft, images };
+}
+
 const CLIPBOARD = { win32: [['clip']], darwin: [['pbcopy']], linux: [['wl-copy'], ['xclip', '-selection', 'clipboard']] };
 export function copyToClipboard(text) {
 	// clip.exe takes UTF-16LE (a BOM would be pasted too); anything else it reads in the console code page. pbcopy needs a UTF-8 locale.
@@ -313,9 +593,16 @@ export function enhanceInput(draft, messages) {
 }
 
 // omp's tools are read/grep/glob with `path`; Claude Code's are Read/Grep/Glob with `file_path`; Antigravity's are
-// view_file/read_file/grep_search/find_by_name with `AbsolutePath`/`Path`/`Query`/`Pattern`.
+// view_file/read_file/grep_search/find_by_name with `AbsolutePath`/`Path`/`Query`/`Pattern`; Codex looks things up with
+// shell commands (`shell` with `command`), read here as the lookup they are.
 export function stepLabel(toolName, args, cwd) {
 	const a = args || {}, tool = String(toolName || '').toLowerCase();
+	if ((tool === 'shell' || tool === 'bash') && typeof a.command === 'string') {
+		const lookup = describeCommand(a.command);
+		if (lookup) return stepLabel(lookup.tool, lookup.args, cwd);
+		const s = 'running ' + a.command.replace(/\s+/g, ' ').trim();
+		return s.length > 80 ? s.slice(0, 79) + '…' : s;
+	}
 	const file = a.path ?? a.file_path ?? a.AbsolutePath ?? a.Path;
 	let s;
 	if (tool === 'read' || tool === 'view_file' || tool === 'read_file') s = 'reading ' + (file ? path.relative(cwd, path.resolve(cwd, String(file))).replace(/\\/g, '/') || '.' : 'a file');
@@ -347,13 +634,14 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		const checks = checkOptions({ ...process.env, ...env });
 		const stdin = eng.input ? eng.input(enhanceInput(draft, messages), images, mode, checks) : enhanceInput(draft, messages);
 		const lookups = path.join(os.tmpdir(), `prompt-enhancer-${randomUUID()}.lookups`);
-		const resolvedBin = bin || (engine === 'antigravity' ? findAntigravityBin(env ? { ...process.env, ...env } : process.env) : eng.bin);
-		const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(resolvedBin);
-		const child = spawn(resolvedBin, eng.args({ model, thinking, lookups, images, mode, checks }), {
+		const resolvedBin = bin || (eng.find ? eng.find(env ? { ...process.env, ...env } : process.env) : eng.bin);
+		const launch = eng.launch ? eng.launch(resolvedBin) : { command: resolvedBin, args: [] };
+		const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(launch.command);
+		const child = spawn(launch.command, [...launch.args, ...eng.args({ model, thinking, lookups, images, mode, checks, cwd })], {
 			cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...(useShell ? { shell: true } : {}),
-			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups) },
+			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups), [CHILD_ENV]: '1' },
 		});
-		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false;
+		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, grace;
 		const kill = () => child.kill();
 		const timer = setTimeout(() => { timedOut = true; kill(); }, 270_000);
 		signal?.addEventListener('abort', kill, { once: true });
@@ -361,25 +649,37 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		child.stdin.on('error', () => {});
 		child.stdin.end(stdin, 'utf8');
 		child.stderr.on('data', b => { stderr = (stderr + b).slice(-8000); });
-		const on = { step: (name, args) => onStep(stepLabel(name, args, cwd)), answer: t => { answer = t; }, error: (m, a) => { failure = m; api = a; } };
+		const state = {};
+		const on = {
+			step: (name, args) => onStep(stepLabel(name, args, cwd)), answer: t => { answer = t; }, error: (m, a) => { failure = m; api = a; },
+			// The engine reported the end of its turn: a process that lingers after that is stopped, not waited for.
+			done: () => { if (!settled) { settled = true; grace = setTimeout(kill, 10_000); } },
+		};
 		createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', line => {
 			let f;
 			try { f = JSON.parse(line); } catch { return; }
-			eng.event(f, on);
+			if (f && typeof f === 'object') eng.event(f, on, state);
 		});
 		const finish = (code, err) => {
 			if (done) return;
 			done = true;
 			clearTimeout(timer);
+			clearTimeout(grace);
 			signal?.removeEventListener('abort', kill);
 			rmSync(lookups, { force: true });
-			const out = cleanEnhanced(answer);
+			if (!err && !signal?.aborted && !timedOut) eng.end?.(on, state, code);
+			const out = cleanEnhanced(answer), ok = code === 0 || settled;
 			if (signal?.aborted) reject(Object.assign(new Error('Enhance cancelled.'), { name: 'AbortError' }));
 			else if (timedOut) reject(new Error('Enhance timed out.'));
-			else if (code === 0 && !err && !failure && out) resolve(out);
-			else if (code === 0 && !err && !failure) reject(new Error('The enhancer returned no text.'));
-			// OMP prints the error first and a "Run `omp …`" hint after it; skip warnings (e.g. MCP connect failures).
-			else reject(Object.assign(new Error(err?.message || failure || stderr.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').split(/\r?\n/).map(l => l.trim()).find(l => l && !/^warning:/i.test(l)) || `${engine} exited (${code}).`), !err && failure && api ? { api } : {}));
+			else if (ok && !err && !failure && out) resolve(out);
+			else if (ok && !err && !failure) reject(new Error('The enhancer returned no text.'));
+			else {
+				// OMP prints the error first and a "Run `omp …`" hint after it; skip warnings (e.g. MCP connect failures) and the engine's own noise.
+				const line = stderr.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').split(/\r?\n/).map(l => l.trim()).find(l => l && !/^warning:/i.test(l) && !eng.noise?.test(l));
+				const message = err?.message || failure || line || `${engine} exited (${code}).`;
+				const refused = err ? undefined : failure && api ? api : eng.apiError?.(message);
+				reject(Object.assign(new Error(message), refused ? { api: refused } : {}));
+			}
 		};
 		child.on('error', e => finish(null, e));
 		child.on('close', code => finish(code));
