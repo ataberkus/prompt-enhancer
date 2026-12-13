@@ -1,7 +1,8 @@
 // Zero-dependency VSIX packager for the Antigravity IDE extension (`npm run vsix`).
-import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isEntry } from '../core/entry.mjs';
 import { deflateRawSync } from 'node:zlib';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -151,7 +152,7 @@ export function packVsix(outFile = path.join(repoRoot, 'prompt-enhancer-antigrav
 	return resolved;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (isEntry(import.meta.url)) {
 	const out = packVsix(process.argv[2]);
 	process.stdout.write(`${out}\n`);
 }

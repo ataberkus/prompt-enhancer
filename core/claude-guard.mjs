@@ -4,7 +4,7 @@
 // Every call gets an explicit allow or deny, and anything unexpected denies.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isEntry } from './entry.mjs';
 
 const ALLOWED = new Set(['Read', 'Grep', 'Glob']);
 const OUTSIDE = 'Enhance guard: only paths inside this repository can be looked up; keep the reference as the user wrote it.';
@@ -42,7 +42,7 @@ export function decide(hookInput, counter, limit = 9) {
 	return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: why ? 'deny' : 'allow', permissionDecisionReason: why || 'Enhance guard: lookup allowed.' } };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+if (isEntry(import.meta.url)) {
 	let raw = '';
 	for await (const chunk of process.stdin) raw += chunk;
 	let input = null;

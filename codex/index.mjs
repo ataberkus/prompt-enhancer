@@ -3,8 +3,7 @@
 // `$enhance-max`; `/enhance-*` where Codex lists skills as slash commands) never reaches the model: a separate locked-down
 // `codex exec` run (or `claude -p` / `omp -p` / `agy -p` via PROMPT_ENHANCER_ENGINE) rewrites the draft, and the hook blocks
 // the submit with the enhanced prompt as its message, also copied to the clipboard. Needs only Codex and node.
-import { realpathSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isEntry } from '../core/entry.mjs';
 import {
 	BIN_ENV, CHILD_ENV, MARKERS, appendMissingImages, codexAuthHint, codexTranscriptMessages, codexTranscriptModel, copyToClipboard, engines,
 	findAntigravityBin, findCodexBin, modes, parseDraft, parseSlashCommand, readCodexTranscript, resolveDraftWithImages, runEnhance,
@@ -135,4 +134,4 @@ export async function main() {
 	process.stdout.write(JSON.stringify(out));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main();
+if (isEntry(import.meta.url)) await main();

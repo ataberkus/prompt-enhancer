@@ -4,7 +4,7 @@
 // PROMPT_ENHANCER_LOOKUP_LIMIT) is the limit. When neither is set (a normal user session), outputs `{}` and exits 0.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isEntry } from './entry.mjs';
 
 const ALLOWED = new Set(['view_file', 'read_file', 'grep_search', 'find_by_name', 'read', 'grep', 'glob']);
 const GLOB_TOOLS = new Set(['find_by_name', 'glob']);
@@ -55,7 +55,7 @@ export function decide(hookInput, counter, limit = 9) {
 	return { decision: why ? 'deny' : 'allow', reason: why || 'Enhance guard: lookup allowed.' };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+if (isEntry(import.meta.url)) {
 	const counter = process.argv[2] || process.env.PROMPT_ENHANCER_GUARD_COUNTER;
 	const limit = Number(process.argv[3] || process.env.PROMPT_ENHANCER_LOOKUP_LIMIT) || undefined;
 	if (!counter) {
