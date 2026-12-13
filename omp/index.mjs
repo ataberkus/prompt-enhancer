@@ -1,7 +1,5 @@
-// omp extension: alt+e rewrites the composer draft with the enhancer (full mode), alt+shift+e with its fast mode,
-// alt+shift+m with its max mode; the same key again restores the draft (or cancels a run). `/enhance-full`, `/enhance-fast` and
-// `/enhance-max <prompt>` do the same for hosts whose composer the extension cannot read (new tests and
-// smoke runs are the PROMPT_ENHANCER_TESTS and PROMPT_ENHANCER_SMOKE settings, both off by default).
+// omp extension: each mode in core/enhance.mjs registers a composer shortcut and an /enhance-* command.
+// Press the shortcut again to restore the draft or cancel a running enhance.
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -28,7 +28,7 @@ test('transcriptMessages keeps only user and assistant chat text from a Claude C
 	]);
 });
 
-test('parseDraft takes the text after a leading ::e (full), ::ef (fast) or ::em (max) and ignores other prompts', () => {
+test('parseDraft takes the text after a leading mode marker and ignores other prompts', () => {
 	assert.deepEqual(parseDraft('::e fix the\nlogin bug '), { mode: 'full', draft: 'fix the\nlogin bug' });
 	assert.deepEqual(parseDraft('  ::e\n\nmultiline'), { mode: 'full', draft: 'multiline' });
 	assert.deepEqual(parseDraft('::e'), { mode: 'full', draft: '' });
@@ -56,6 +56,17 @@ test('hookRequest picks the mode from the slash command, or from the marker on a
 	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: '::em music player' }), { mode: 'max', draft: 'music player' });
 	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: '::ef fix it' }), { mode: 'fast', draft: 'fix it' });
 	assert.equal(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: 'fix it' }), null);
+});
+
+test('Claude dispatches the namespaced video command and prefix to the same mode', () => {
+	const name = 'prompt-enhancer:enhance-video';
+	const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));
+	const matches = command => hooks.UserPromptExpansion.some(h => new RegExp(h.matcher).test(command));
+	assert.ok(matches(name));
+	assert.ok(!matches(name + 's'));
+	const expected = { mode: 'video', draft: 'title sequence' };
+	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: ' title sequence' }), expected);
+	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: '::ev title sequence' }), expected);
 });
 
 test('hook outputs always block; only a success hides the draft', () => {

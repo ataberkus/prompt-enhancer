@@ -110,6 +110,9 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.equal(hookRequest({ lastUserInput: '::en fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '::ef fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '::em music player' }), { mode: 'max', draft: 'music player' });
+	for (const command of ['::ev', '/enhance-video', '/prompt-enhancer:enhance-video']) {
+		assert.deepEqual(hookRequest({ lastUserInput: command + ' title sequence' }), { mode: 'video', draft: 'title sequence' });
+	}
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full fix login' }), { mode: 'full', draft: 'fix login' });
 	assert.equal(hookRequest({ lastUserInput: '/enhance-notest fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-fast fix login' }), { mode: 'fast', draft: 'fix login' });
@@ -279,6 +282,23 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	assert.equal(clipboardText, 'build a music player');
 	assert.equal(infos.at(-1), 'Restored your draft to the clipboard.');
 
+	// Both the installed keybinding and the Quick Pick must run the video mode.
+	const { contributes } = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
+	const key = contributes.keybindings.find(b => b.key === 'alt+shift+v');
+	assert.equal(key?.command, 'promptEnhancer.enhanceVideo');
+	assert.ok(contributes.commands.some(c => c.command === key.command));
+	inputBoxValue = 'title sequence';
+	const requests = [];
+	enhanceFn = async ({ mode, draft }) => { requests.push({ mode, draft }); return 'Timed title sequence'; };
+	await registered.get(key.command)();
+	assert.match(infos.at(-1), /Alt\+Shift\+V/);
+	await registered.get(key.command)();
+	assert.equal(clipboardText, inputBoxValue);
+	vscode.window.showQuickPick = items => items.find(item => item.mode === 'video');
+	await registered.get(COMMANDS.menu)();
+	assert.deepEqual(requests, Array(2).fill({ mode: 'video', draft: inputBoxValue }));
+	await registered.get(key.command)();
+
 	// 6. Error handling surfaces Enhance failed
 	inputBoxValue = 'broken';
 	enhanceFn = async () => { throw new Error('The enhancer returned no text.'); };
@@ -314,6 +334,7 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 		'extension/antigravity/extension.cjs',
 		'extension/antigravity/index.mjs',
 		'extension/core/enhance.mjs',
+		'extension/core/system-video.md',
 	]) {
 		assert.ok(names.includes(expected), `missing ${expected}`);
 	}

@@ -4,25 +4,55 @@
 
 ## Modes
 
-The modes set how far to look for useful improvements, not how long the result should be. All three ask what's
+Fast, Full and Max set how far to look for improvements. Video specializes in moving images. All four ask what's
 already clear, what the agent might miss, what would improve the outcome and which decisions to leave open.
 Only the resulting prompt is returned. A self-contained draft that already covers the task, constraints and
 applicable checks can come back exactly as written. If only a check rule is missing, the enhancer can append it
 without exploring the repository. Both paths use a single model run.
 
-The brief says **what and where, not how**. When the request is clear, the enhancer can append just the missing
+The brief leaves implementation to the coding agent. When the request is clear, the enhancer can append just the missing
 outcomes, preserving the original text, code and attachment references verbatim. It can still rewrite a request
 that depends on earlier turns or needs reorganizing. Questions stay questions. Bug reports ask for a root-cause fix.
 
-Lookup counts are ceilings. The enhancer follows uncertain behaviour to a real consumer: for example, what a
-listener sees during an update, not just the final stored value. It checks technical details against the source
-before naming them and groups callers that already share the same implementation.
+Lookup counts are ceilings. The enhancer checks technical details against the source before naming them. For software
+changes it follows uncertain behaviour to a real consumer, such as a listener reading a value during an update.
 
 | Mode | omp | Claude Code | Codex | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- | :- |
 | fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | `::ef`, `$enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Only missing essentials and affected places; no new features | 6 |
 | full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete the main flow, including [Reach](#reach), recovery and useful additions | 9 |
 | max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and the hardest relevant quality constraints | 12 |
+| [video](#video) | **Alt+Shift+V**, `/enhance-video` | `::ev`, `/enhance-video` | `::ev`, `$enhance-video` | **Alt+Shift+V**, `Prompt Enhancer: Enhance (video)` | `::ev`, `/enhance-video` | A creative brief for code-driven film, motion design or animation | 12 |
+
+### Video
+
+Use Video when the result will be watched. It returns a prompt for your coding agent. The enhancer itself never renders a video.
+For a video player feature such as remembering playback position, use Full or Max.
+
+For an open idea, Video picks a visual concept, plans how the action unfolds and gives the audience a moment to remember.
+For example, try this in a CLI with prefix support.
+
+```text
+::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.
+```
+
+One possible direction for those 480 frames is to make quiet visible. Start with a field of vibrating lines. As the
+camera reveals the headphones, the lines settle only inside the earcups. Pull back to show that the world outside is
+still shaking. The contrast carries the idea without a soundtrack.
+
+- **Motion design** — `::ev Make a 6-second seamless loop where the letters in TIDE rise and fall. SVG only.`
+  The brief can describe the wave passing through the letters, reading time and continuity across the loop seam.
+- **Targeted edit** — `::ev Fix only the one-frame flash at the cut at 00:08. Keep the rest intact.`
+  The brief stays focused on the affected frames and preserves the existing direction.
+
+Specify any fixed duration, frame rate, dimensions, text, audio, assets or renderer. Video respects those decisions.
+For code-only work it excludes stock footage and external image or video generation. State any exceptions, such as a
+supplied logo. Existing references stay attached according to [host support](hosts.md). An omp video marker preserves
+the reference without giving the enhancer the clip's contents.
+
+If you ask for a rendered file, the prompt keeps that delivery requirement even with `smoke` off. An additional preview
+needs `smoke` enabled or an explicit request. For visual review, the prompt can ask the agent to check key frames, inspect
+cuts, watch playback at normal speed when possible and correct issues. A source-only request stays source-only.
 
 ### Checks and settings
 
@@ -36,7 +66,7 @@ change the rest:
 | `smoke` | No smoke runs unless your draft asks for one: a clean build is enough. No browser or Playwright runs, dev servers, emulators, devices, desktop automation or watchers, overriding the agent's own default to smoke-test. | After the checks the agent may run the app once (a dev server, a browser or Playwright, an emulator) to confirm the result renders and holds the layout numbers, and stops everything it started. |
 
 Set them with the environment variables `PROMPT_ENHANCER_TESTS` and `PROMPT_ENHANCER_SMOKE` (`1`, `true`, `yes` or `on`;
-anything else is off) in the environment omp, Claude Code or `agy` runs in, or with `promptEnhancer.tests` and
+anything else is off) in the environment omp, Claude Code, Codex or `agy` runs in, or with `promptEnhancer.tests` and
 `promptEnhancer.smoke` in Antigravity IDE's settings (an environment variable that is set wins). A draft that asks for tests
 or a smoke run gets them either way.
 

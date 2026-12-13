@@ -1,7 +1,6 @@
-// Antigravity CLI front end: a PreInvocation hook (hooks.json). A prompt starting with `::e` (`::ef` for fast, `::em` for
-// max), or `/enhance-full <draft>` (`/enhance-fast`, `/enhance-max`), never
-// reaches the model; a separate locked-down `agy -p` (or `claude -p` / `omp -p` / `codex exec` via PROMPT_ENHANCER_ENGINE)
-// run rewrites the draft, terminates the turn with the enhanced prompt rendered inline, and copies it to the clipboard.
+// Antigravity CLI front end: a PreInvocation hook (hooks.json) intercepts mode markers and /enhance-* commands.
+// A separate locked-down run (agy -p by default) rewrites the draft. The hook terminates the turn,
+// shows the result inline and copies it to the clipboard.
 import { readFileSync } from 'node:fs';
 import { isEntry } from '../core/entry.mjs';
 import {
@@ -63,7 +62,7 @@ export function enhancedOutput(text, images = []) {
 }
 
 export const emptyOutput = () => block(
-	'Write a prompt after ::e (::ef: fast, ::em: max) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.',
+	'Write a prompt after ::e (::ef: fast, ::em: max, ::ev: video) or /enhance-full (/enhance-fast, /enhance-max, /enhance-video) first, e.g. `::e fix the login redirect`.',
 	{ isError: true },
 );
 

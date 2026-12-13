@@ -7,8 +7,8 @@ const NO_SMOKE = /no smoke runs unless the draft asks for one/;
 const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression test for a bug fix/;
 const SMOKE = /the agent may run the app once/;
 
-test('only max gets the longer prompt deadline in both CLIs', () => {
-	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480]]) {
+test('max and video get the longer prompt deadline in both CLIs', () => {
+	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480], ['video', 480]]) {
 		assert.ok(ompArgs({ mode }).includes(`--max-time=${seconds}`), mode);
 		const args = antigravityArgs({ mode });
 		assert.equal(args[args.indexOf('--print-timeout') + 1], `${seconds}s`, mode);
@@ -17,7 +17,7 @@ test('only max gets the longer prompt deadline in both CLIs', () => {
 
 // Every placeholder is filled, whatever the settings; a {{name}} without a part would reach the model as is.
 test('mode prompts: no placeholder is left in any mode with any settings', () => {
-	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max']);
+	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max', 'video']);
 	for (const [id, m] of Object.entries(modes)) {
 		for (const opts of [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }]) assert.doesNotMatch(m.prompt(opts), /\{\{|\}\}/, `${id} ${JSON.stringify(opts)}`);
 	}
@@ -50,7 +50,7 @@ test('checkOptions reads the tests and smoke settings from the environment', () 
 });
 
 test('mode prompts: repository lookup budgets agree with the enforced limits', () => {
-	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12 });
+	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12, video: 12 });
 	for (const [id, m] of Object.entries(modes)) {
 		assert.match(m.prompt({}), new RegExp(`at most ${m.lookups} tool calls`), id);
 	}
@@ -89,9 +89,27 @@ test('mode prompts: all modes leave implementation and unresolved choices open',
 	}
 });
 
-// Exactly three modes; the former notest names are gone.
-test('there are three modes and no notest names', () => {
-	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max']);
+test('video uses its own creative brief and keeps common draft controls', () => {
+	const video = modes.video.prompt({});
+	assert.match(video, /signature moment/i);
+	assert.match(video, /code.only/i);
+	assert.match(video, /<keep-draft\/>/);
+	assert.match(video, /<append-to-draft\/>/);
+	assert.doesNotMatch(video, /## Reach|## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total/);
+	for (const id of ['fast', 'full', 'max']) assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
+});
+
+test('only a complete leading video trigger selects the mode', () => {
+	const expected = { mode: 'video', draft: 'Bir film yap.\n[Video #1]' };
+	assert.deepEqual(parseDraft(' ::ev\n Bir film yap.\n[Video #1] '), expected);
+	assert.deepEqual(parseDraft('::ev'), { mode: 'video', draft: '' });
+	assert.deepEqual(parseSlashCommand('/enhance-video Bir film yap.\n[Video #1]'), expected);
+	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-video'), { mode: 'video', draft: '' });
+	for (const s of ['::event', '::evx draft', 'try ::ev now', '::ev: video']) assert.equal(parseDraft(s), null);
+	for (const s of ['/enhance-videos', '/enhance-video-x', '$enhance-video', '/enhance-unknown']) assert.equal(parseSlashCommand(s), null);
+});
+
+test('the former notest triggers stay retired', () => {
 	assert.equal(parseDraft('::en fix it'), null);
 	assert.equal(parseSlashCommand('/prompt-enhancer:enhance-notest fix it'), null);
 });

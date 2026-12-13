@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance (video)"
+  short_description: "Direct code-driven films and motion design (same as ::ev)"
+  default_prompt: "$enhance-video "
+policy:
+  allow_implicit_invocation: false

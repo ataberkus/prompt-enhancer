@@ -1,7 +1,7 @@
 // Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p`, `agy -p` or `codex exec`) that rewrites a
 // draft into a repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs,
 // antigravity/index.mjs and codex/index.mjs are front ends; others can call runEnhance the same way.
-// The mode templates, shared rules, `checks`, overlay.yml and guard.mjs have counterparts in omp-companion
+// The fast/full/max templates, shared rules, `checks`, overlay.yml and guard.mjs have counterparts in omp-companion
 // (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs, antigravity-guard.mjs and
 // codex-guard.mjs apply guard.mjs's rules to Claude Code's, Antigravity's and Codex's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
@@ -20,6 +20,12 @@ export const files = {
 	system: path.join(here, 'system.md'),
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
+	systemVideo: path.join(here, 'system-video.md'),
+	coding: path.join(here, 'coding.md'),
+	creative: path.join(here, 'creative-direction.md'),
+	motion: path.join(here, 'motion.md'),
+	cinematography: path.join(here, 'cinematography.md'),
+	quality: path.join(here, 'video-quality.md'),
 	reach: path.join(here, 'reach.md'),
 	principle: path.join(here, 'principle.md'),
 	product: path.join(here, 'product.md'),
@@ -64,22 +70,31 @@ export function checks({ tests = false, smoke = false } = {}) {
 const KEEP_DRAFT = '<keep-draft/>';
 const APPEND_DRAFT = '<append-to-draft/>';
 
-function promptMode(file, lookups) {
+const productParts = { reach: files.reach, product: files.product };
+const videoParts = { creative: files.creative, motion: files.motion, cinematography: files.cinematography, quality: files.quality };
+
+function promptMode(file, lookups, { parts = {}, seconds = 240 } = {}) {
+	const video = file === files.systemVideo;
 	return {
-		lookups,
+		lookups, seconds,
 		prompt(opts = checkOptions()) {
-			const mode = fill(text(file), file === files.systemFast ? {} : {
-				reach: text(files.reach).trimEnd(),
-				product: text(files.product).trimEnd(),
+			const fragments = Object.fromEntries(Object.entries(parts).map(([name, path]) => [name, text(path).trimEnd()]));
+			const mode = fill(text(file), fragments).trimEnd();
+			return fill(text(files.principle), {
+				goal: video ? 'the viewer’s experience in an open creative brief' : 'an open product',
+				detail: video
+					? 'Give an open piece room for a vivid sequence. Keep targeted edits brief and local.'
+					: "For bounded work lead with the highest-risk omission. Use one short contrast per independent risk, often one to three sentences total. Don't turn edge cases into new features.",
+				guidance: video ? mode : fill(text(files.coding), { mode }).trimEnd(),
+				lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts),
 			});
-			return fill(text(files.principle), { mode: mode.trimEnd(), lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts) });
 		},
 	};
 }
 
 export const modes = {
 	full: {
-		...promptMode(files.system, 9),
+		...promptMode(files.system, 9, { parts: productParts }),
 		key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete brief for the requested flow',
 	},
@@ -89,9 +104,14 @@ export const modes = {
 		what: 'a lean prompt with only essential gaps filled',
 	},
 	max: {
-		...promptMode(files.systemMax, 12),
+		...promptMode(files.systemMax, 12, { parts: productParts, seconds: 480 }),
 		key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
 		what: 'a focused brief with distinctive features where scope allows',
+	},
+	video: {
+		...promptMode(files.systemVideo, 12, { parts: videoParts, seconds: 480 }),
+		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
+		what: 'a creative brief for code-driven video with art direction, motion and timing',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
@@ -102,7 +122,7 @@ export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
 export const CHILD_ENV = 'PROMPT_ENHANCER_CHILD';
 
 // Let the CLI report its own timeout before the parent stops it. Host hooks allow another 30 s.
-const timeoutSeconds = mode => mode === 'max' ? 480 : 240;
+const timeoutSeconds = mode => (modes[mode] ?? modes.full).seconds;
 
 // The draft never goes in argv (stdin only): no quoting hazards and no Windows 32K command-line limit.
 // --system-prompt replaces OMP's coding-agent prompt (omp takes a value with a newline as the text, not a file path); the
@@ -486,18 +506,19 @@ export async function readCodexTranscript(file) {
 	});
 }
 
-// → { mode, draft } with the draft after a leading ::e / ::ef / ::em, or null for other prompts.
+// → { mode, draft } with the draft after a leading mode marker, or null for other prompts.
 export function parseDraft(prompt) {
-	const m = String(prompt ?? '').match(/^\s*(::e[fm]?)(?:\s+([\s\S]*))?$/);
-	return m ? { mode: MARKERS[m[1]], draft: (m[2] ?? '').trim() } : null;
+	const m = String(prompt ?? '').match(/^\s*(::[a-z]+)(?:\s+([\s\S]*))?$/);
+	const mode = m && MARKERS[m[1]];
+	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
 }
 
 const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
-// → { mode, draft } for /enhance-full, /enhance-fast, /enhance-max (with optional namespace prefix), or null. `sigils` are
+// → { mode, draft } for a registered /enhance-* command (optionally namespaced), or null. `sigils` are
 // the characters that may start the command: Codex mentions a skill as `$enhance-full`.
 export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
 	const lead = `[${sigils.replace(/[\\\]^-]/g, '\\$&')}]`;
-	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:[a-z0-9_-]+:)?(enhance-(?:fast|full|max))(?:\\s+([\\s\\S]*))?$`, 'i'));
+	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:[a-z0-9_-]+:)?(enhance-[a-z0-9_-]+)(?:\\s+([\\s\\S]*))?$`, 'i'));
 	if (!m) return null;
 	const mode = SLASH_COMMANDS[m[1].toLowerCase()];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;

@@ -27,13 +27,13 @@ omp plugin link /path/to/prompt-enhancer
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
 - `/enhance-full <prompt>`: same thing for a prompt you type after the command.
-- **Alt+Shift+E** / `/enhance-fast <prompt>` and **Alt+Shift+M** / `/enhance-max <prompt>`: the [other modes](modes.md#modes);
-  the same key again restores or cancels the same way.
+- Try the [other modes](modes.md#modes) with **Alt+Shift+E** (`/enhance-fast`), **Alt+Shift+M** (`/enhance-max`)
+  or **Alt+Shift+V** (`/enhance-video`). Press the same key again to restore or cancel.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 
-Images and videos attached in the composer stay attached: the enhancer sees each as `[Image #N]`, and the result keeps
-its chip or `<IMG id="N" …/>` tag (one the enhancer left out is added at the end), so omp sends the original images with
+Images and videos attached in the composer stay attached: the enhancer sees a marker such as `[Image #N]` or `[Video #N]`, and the result keeps
+its chip or `<IMG>` / `<VID>` tag (one the enhancer left out is added at the end), so omp sends the original images with
 the enhanced prompt.
 
 - `/enhance-full <prompt>` sent with images attached: the enhancer also sees each image, as an image after the prompt, listed by
@@ -60,8 +60,8 @@ claude plugin marketplace add /path/to/prompt-enhancer
 claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
-The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef` or `::em`;
-the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enhance-max`.
+The submit hook exits at once unless the prompt starts with `::e`, `::ef`, `::em` or `::ev`.
+The slash-command hook runs only for `/enhance-fast`, `/enhance-full`, `/enhance-max` and `/enhance-video`.
 
 ### Using Claude Code
 
@@ -75,8 +75,8 @@ the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enha
 - If the enhance fails or is cancelled, the message says so (`Enhance failed: …` / `Enhance cancelled.`) and shows your
   draft. Nothing is sent to Claude.
 - `::e` or `/enhance-full` with nothing after it only shows a reminder.
-- `::ef <prompt>` / `/enhance-fast <prompt>` and `::em <prompt>` / `/enhance-max <prompt>` (`/prompt-enhancer:enhance-fast`,
-  `/prompt-enhancer:enhance-max`) run the [other modes](modes.md#modes).
+- Use `::ef` / `/enhance-fast`, `::em` / `/enhance-max` or `::ev` / `/enhance-video` for the [other modes](modes.md#modes).
+  Claude Code can show the plugin prefix, as in `/prompt-enhancer:enhance-video`.
 - Cloud sessions (an environment other than this computer) don't load locally installed plugins, so neither works there:
   `::e` goes to Claude as written and `/enhance-full` only says the hook didn't run.
 - The enhancer gets the last 6 turns of the Claude Code conversation, read from the session transcript, and runs on the
@@ -128,14 +128,14 @@ codex plugin marketplace add C:\path\to\prompt-enhancer; codex plugin add prompt
 ```
 
 Then start `codex`, open `/hooks` and trust prompt-enhancer's `UserPromptSubmit` hook. It runs on every prompt but exits at
-once unless the prompt starts with `::e`, `::ef`, `::em` or an `enhance-*` skill.
+once unless the prompt starts with `::e`, `::ef`, `::em`, `::ev` or an `enhance-*` skill.
 
 ### Using Codex
 
 The plugin ships `.codex-plugin/plugin.json`, a `UserPromptSubmit` hook (`codex/hooks.json` → `codex/index.mjs`) and
-three skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
+four skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 
-1. Start your prompt with `::e` (`::ef`, `::em`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`) followed by your
+1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`, `$enhance-video`) followed by your
    draft, e.g. `::e add rate limiting to the upload endpoint`. Codex CLI has no plugin slash commands, so the `/enhance-*`
    names are skills, mentioned with `$`; `/enhance-full …` and `$prompt-enhancer:enhance-full …` are accepted too where a
    Codex app lists skills in its slash menu.
@@ -190,9 +190,9 @@ You can also enable it per workspace by adding an entry in `.agents/plugins.json
 ### Using Antigravity CLI
 
 Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-plugin/plugin.json`, root `hooks.json`
-(`PreInvocation` + `PreToolUse`) and three skills (`skills/enhance-*/SKILL.md`).
+(`PreInvocation` + `PreToolUse`) and four skills (`skills/enhance-*/SKILL.md`).
 
-1. Start your prompt with `::e` (`::ef`, `::em`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`) followed by your draft,
+1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`, `/enhance-video`) followed by your draft,
    e.g. `::e add rate limiting to the upload endpoint`.
 2. The `PreInvocation` hook intercepts the turn before the model runs. Only the separate enhancement run receives your draft.
 3. The enhanced prompt is rendered inline (`metadata.user_markdown`, hidden from the model) and copied to the clipboard
@@ -243,7 +243,7 @@ Antigravity IDE (verified on 1.107.0, VS Code-based) loads the extension in `ant
 does not expose a public VS Code extension API to read or write the Agent sidebar's input box or read its active
 conversation transcript, the extension works in two ways:
 
-1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max)
+1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max, **Alt+Shift+V** video)
    or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
    place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
@@ -255,9 +255,8 @@ conversation transcript, the extension works in two ways:
 - **Same shortcut again**, before editing the result: restores your original draft (in the editor, or back to the
   clipboard for the input-box flow).
 - **Same shortcut (or clicking the status bar)** while running: cancels (`Enhance cancelled.`).
-- **Keybindings**: uses the same keys as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`). None conflict with
-  default editor bindings; on Windows/Linux `Alt+E` overrides the Edit menu mnemonic while focused and can be rebound in
-  Keyboard Shortcuts.
+- The IDE uses the same shortcuts as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`, `Alt+Shift+V`). On Windows/Linux
+  `Alt+E` overrides the Edit menu mnemonic while focused. Rebind any conflicts in Keyboard Shortcuts.
 - **Conversation context**: reads recent turns and the active model when `PROMPT_ENHANCER_TRANSCRIPT`,
   `promptEnhancer.transcriptPath`, `.gemini/transcript.jsonl`, or a workspace-matching JSONL transcript under
   `~/.gemini/antigravity*/brain` is available; falls back cleanly to no history otherwise.
@@ -287,8 +286,8 @@ omp's composer.
 
 - **omp**: open an agent block (**New agent block**, ⇧⌘A / Ctrl+Shift+A; its command is `omp` unless you changed it) or run
   `omp` in a shell pane. Tern draws omp's composer natively; the keys, slash commands, restore, cancel and attachment chips
-  work as in a terminal. Tern's default keymap binds none of Alt+E, Alt+Shift+E and Alt+Shift+M, so they reach omp. A key
-  you bind in Tern's `keybinds`, or one another Tern plugin binds, goes to Tern instead; use the slash command then.
+  work as in a terminal. If Tern or another plugin intercepts a shortcut, use the matching slash command.
+  For example, `/enhance-video <prompt>` also works when **Alt+Shift+V** is taken.
 - The enhancer runs with the omp binary of the session it was started from, Tern's managed omp (**Install omp** in the
   palette) included, so it never depends on which `omp` is on `PATH`.
 - Closing an agent block (or Tern stopping it) while an enhance runs cancels the enhance.

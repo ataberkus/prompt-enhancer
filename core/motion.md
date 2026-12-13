@@ -1,0 +1,5 @@
+## Time and motion
+For a given duration, fit the beats to that exact span, accounting for transitions and holds. Use time ranges for a timed sequence. Keep frame counts consistent with any specified FPS. When duration is open, use relative beats. Leave unspecified delivery specs open. A single take can have beats without cuts.
+- Choreograph attention. Describe what moves first, what follows, where the eye lands and when the image has time to breathe. Link shots through action, shape, light or sound. Let pace change for a reason.
+- Give the main motion a character through anticipation, acceleration, weight, settling or subtle follow-through. In kinetic type, let meaning guide movement and hold essential words long enough to read. In loops, carry position and velocity across the seam without a duplicated endpoint.
+- When sound belongs, tie a change in the picture to a specific cue, accent or pause. Let a music visualizer respond to structure as well as individual beats. Never invent timestamps for unheard audio.

@@ -1,8 +1,8 @@
 {
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
-  "description": "Fills gaps in coding prompts and preserves ready drafts in Antigravity IDE: full (Alt+E), fast (Alt+Shift+E) or max (Alt+Shift+M).",
-  "version": "0.10.0",
+  "description": "Fills gaps in coding prompts and preserves ready drafts in Antigravity IDE: full (Alt+E), fast (Alt+Shift+E), max (Alt+Shift+M) or video (Alt+Shift+V).",
+  "version": "0.11.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"
@@ -14,6 +14,7 @@
     "onCommand:promptEnhancer.enhance",
     "onCommand:promptEnhancer.enhanceFast",
     "onCommand:promptEnhancer.enhanceMax",
+    "onCommand:promptEnhancer.enhanceVideo",
     "onCommand:promptEnhancer.cancel",
     "onCommand:promptEnhancer.menu"
   ],
@@ -31,6 +32,10 @@
       {
         "command": "promptEnhancer.enhanceMax",
         "title": "Prompt Enhancer: Enhance (max)"
+      },
+      {
+        "command": "promptEnhancer.enhanceVideo",
+        "title": "Prompt Enhancer: Enhance (video)"
       },
       {
         "command": "promptEnhancer.cancel",
@@ -54,6 +59,10 @@
       {
         "command": "promptEnhancer.enhanceMax",
         "key": "alt+shift+m"
+      },
+      {
+        "command": "promptEnhancer.enhanceVideo",
+        "key": "alt+shift+v"
       }
     ],
     "configuration": {

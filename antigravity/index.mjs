@@ -1,5 +1,5 @@
 // Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
-// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max.
+// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max, Alt+Shift+V with video.
 // Pressing the shortcut again restores the original draft or cancels a running enhance.
 // The `promptEnhancer.tests` and `promptEnhancer.smoke` settings reach the run as core's CHECK_ENV variables.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -36,6 +36,7 @@ export const COMMANDS = {
 	full: 'promptEnhancer.enhance',
 	fast: 'promptEnhancer.enhanceFast',
 	max: 'promptEnhancer.enhanceMax',
+	video: 'promptEnhancer.enhanceVideo',
 	cancel: 'promptEnhancer.cancel',
 	menu: 'promptEnhancer.menu',
 };
@@ -49,6 +50,7 @@ const KEY_LABEL = {
 	'alt+e': 'Alt+E',
 	'alt+shift+e': 'Alt+Shift+E',
 	'alt+shift+m': 'Alt+Shift+M',
+	'alt+shift+v': 'Alt+Shift+V',
 };
 
 export function resolveConfig(vscode, env = process.env, overrides = {}) {
@@ -245,7 +247,7 @@ export function activateWith(context, vscode, {
 		return vscode.window.showInputBox({
 			title: `Prompt Enhancer: ${M.title}`,
 			prompt: `Enter your prompt draft (${M.what}). Result is copied to the clipboard for Antigravity Agent chat.`,
-			placeHolder: 'e.g. add rate limiting to the upload endpoint',
+			placeHolder: M.mode === 'video' ? 'e.g. create a silent 20-second headphone ad using only code' : 'e.g. add rate limiting to the upload endpoint',
 			value: prefill || undefined,
 			ignoreFocusOut: true,
 		});
@@ -379,6 +381,7 @@ export function activateWith(context, vscode, {
 			{ label: '$(sparkle) Enhance (full)', description: 'Alt+E — complete the requested flow', action: 'mode', mode: 'full' },
 			{ label: '$(zap) Enhance (fast)', description: 'Alt+Shift+E — fill essential gaps only', action: 'mode', mode: 'fast' },
 			{ label: '$(star-full) Enhance (max)', description: 'Alt+Shift+M — distinctive features within scope', action: 'mode', mode: 'max' },
+			{ label: '$(play) Enhance (video)', description: 'Alt+Shift+V — art direction, motion and timing', action: 'mode', mode: 'video' },
 			{ label: `$(gear) Switch Engine`, description: `current: ${cfg.engine}`, action: 'engine' },
 			{ label: `$(symbol-property) Set Model Override`, description: `current: ${cfg.model || 'auto'}`, action: 'model' },
 			...history.map((h, i) => ({

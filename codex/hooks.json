@@ -1,5 +1,5 @@
 {
-	"description": "prompt-enhancer: ::e / ::ef / ::em and $enhance-full / $enhance-fast / $enhance-max rewrite the draft before it reaches the model.",
+	"description": "prompt-enhancer: ::e / ::ef / ::em / ::ev and $enhance-full / $enhance-fast / $enhance-max / $enhance-video rewrite the draft before it reaches the model.",
 	"hooks": {
 		"UserPromptSubmit": [
 			{
@@ -8,7 +8,7 @@
 						"type": "command",
 						"command": "node \"${PLUGIN_ROOT}/codex/index.mjs\"",
 						"timeout": 540,
-						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em, $enhance-*)…"
+						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em / ::ev, $enhance-*)…"
 					}
 				]
 			}

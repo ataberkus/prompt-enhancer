@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
+import promptEnhancer, { chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
 
 test('enhance keeps composer attachments: chips go to the enhancer as markers and come back, dropped ones are appended', () => {
 	const icons = chipIcons({ symbol: k => ({ 'chip.image': '🖼', 'chip.video': '🎞' })[k] });
@@ -39,4 +39,16 @@ test('enhance keeps omp <IMG>/<VID> tags and shows the enhancer the image file a
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
+});
+
+test('omp exposes the video shortcut and command together', t => {
+	const shortcuts = new Map(), commands = new Map();
+	promptEnhancer({
+		setLabel() {},
+		on(event, handler) { if (event === 'session_shutdown') t.after(handler); },
+		registerShortcut(key, options) { shortcuts.set(key, options); },
+		registerCommand(name, options) { commands.set(name, options); },
+	});
+	assert.equal(typeof shortcuts.get('alt+shift+v')?.handler, 'function');
+	assert.equal(typeof commands.get('enhance-video')?.handler, 'function');
 });

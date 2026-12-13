@@ -9,6 +9,10 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | Fast | Fill essential gaps without adding features. | **Alt+Shift+E** | `::ef` |
 | Full | Cover the whole workflow, including affected callers and error recovery. | **Alt+E** | `::e` |
 | Max | Go beyond Full with distinctive features and tougher quality checks, within your scope. | **Alt+Shift+M** | `::em` |
+| [Video](docs/modes.md#video) | Develop an idea for a code-driven film or animation into a creative brief with timing and motion. | **Alt+Shift+V** | `::ev` |
+
+Try `::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.`
+Review the proposed concept and sequence before sending the prompt to your coding agent.
 
 ## Install and try it
 
