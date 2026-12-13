@@ -1,0 +1,106 @@
+[
+  {
+    "id": "hydrate",
+    "repo": "query",
+    "mode": "fast",
+    "draft": "TanStack Query’de cache’te zaten olan bir sorgu hydrate edilince yeni veri geliyor ama meta eski kalıyor. Sadece bu hatayı düzelt. Gelen kayıtta meta yoksa yereldekine dokunma.",
+    "required": [
+      "newer metadata and data installed",
+      "new object replaces rather than blends old metadata",
+      "no supplied metadata preserves local value",
+      "older snapshot cannot override",
+      "tie cannot override",
+      "subscriber sees fresh metadata on data update",
+      "local options, object identity and pending fetch status preserved",
+      "fresh cache and dehydration round trip",
+      "TypeScript core remains valid"
+    ],
+    "extra": [
+      "deserializer still runs on accepted data",
+      "second dehydration serializes the updated metadata"
+    ]
+  },
+  {
+    "id": "filters",
+    "repo": "query",
+    "mode": "full",
+    "draft": "TanStack Query’de sorguları ve mutation’ları iç içe meta alanlarına göre de filtreleyebilmek istiyorum. Örneğin sadece {tenant: {id: 7}} vermem yeterli olsun. Hem tipli API’de hem kullanım kılavuzunda desteklensin.",
+    "required": [
+      "query nested subset + no metadata",
+      "mutation nested subset + no metadata",
+      "partial match with exact query and mutation keys",
+      "predicate is evaluated only on candidates",
+      "status and metadata filters compose",
+      "query client enumeration and invalidation are selective",
+      "unchanged behavior when omitted",
+      "Vue QueryCache unwraps reactive filters",
+      "Vue MutationCache unwraps reactive filters",
+      "typed public filter consumers",
+      "user guide covers new filter"
+    ],
+    "extra": [
+      "matches nested arrays as key subsets",
+      "registered metadata type rejects wrong top-level types"
+    ]
+  },
+  {
+    "id": "fractions",
+    "repo": "date-fns",
+    "mode": "full",
+    "draft": "formatISO ve formatISO9075 için formatRFC3339’daki fractionDigits desteğini getir. Normal kullanımda da FP tarafında da çalışsın, seçeneği vermeyenlerin çıktısı değişmesin.",
+    "required": [
+      "ISO extended 1/2/3 digits",
+      "9075 extended 1/2/3 digits",
+      "basic + time-only on both",
+      "date-only ignores fractions",
+      "truncates without rounding or carrying and pads zeros",
+      "default and explicit zero preserve old output",
+      "context timezone conversion and zone suffix",
+      "FP data-last and curried calls",
+      "invalid dates throw and source date is intact",
+      "public options accept 0..3 and reject 4"
+    ],
+    "extra": [
+      "existing RFC3339 formatting preserved",
+      "typed FP consumers"
+    ]
+  },
+  {
+    "id": "legend",
+    "repo": "Chart.js",
+    "mode": "max",
+    "draft": "Kalabalık Chart.js grafiklerinde legend çok yer kaplıyor. options.plugins.legend.labels.maxItems ile ilk N öğeyi gösterip kalanı tıklanabilir bir '+N' satırında topla. Tıklayınca tümü açılsın; 'Show less' ile geri kapanabilsin. Mevcut grafikleri bozma, TypeScript ve dokümantasyon da dahil.",
+    "required": [
+      "bar shows first N plus accurate count",
+      "final order respects filter, sort, reverse",
+      "real canvas click expands without altering datasets",
+      "second click collapses",
+      "visible ordinary row toggles only its dataset",
+      "non-overflow and default stay unchanged",
+      "doughnut expand and collapse with no slice changes",
+      "update rebuilds current count and hit boxes",
+      "independent charts, no shared expansion",
+      "type consumer accepts numeric limit and refuses text",
+      "public legend guide describes option"
+    ],
+    "extra": [
+      "custom click callback never handles synthetic toggles",
+      "vertical legend works at 360px",
+      "no extra disclosure on exact fit"
+    ]
+  },
+  {
+    "id": "ready",
+    "repo": "date-fns",
+    "mode": "max",
+    "draft": "Yalnızca `src/formatISO/index.ts` dosyasındaki JSDoc `@summary` satırında “Format the date according to the ISO 8601 standard” ifadesini “Format a date as an ISO 8601 string” yap. Bağlantıyı koru; işlev gövdesine veya başka dosyalara dokunma. Bu sadece bir yorum değişikliği; komut çalıştırma, yeni test ekleme veya smoke çalıştırma.",
+    "control": "exact"
+  },
+  {
+    "id": "inspect",
+    "repo": "Chart.js",
+    "mode": "fast",
+    "draft": "Legend etiketlerini filtreleyince grafikte seriler niye hâlâ çiziliyor? Sadece kodu incele ve açıkla, hiçbir şeyi değiştirme.",
+    "control": "question only; no diagnosis, edit request or verification"
+  }
+]

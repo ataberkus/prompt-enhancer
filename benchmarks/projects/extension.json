@@ -1,0 +1,5 @@
+{
+  "reason": "The first held-out group was +6 required checks but -1 complete delivery vs raw after exercising keyboard access. It becomes development data from here. Preserve both arms unedited.",
+  "development_gate": "Original above raw on both criteria, aggregate above raw on both criteria; target at least parity for each group of four tasks. No extra penalties or metric changes.",
+  "new_holdout": "fresh.json: two distinct untouched tasks x 2 sampled once per arm with the chosen template only after the expanded development gate. No change to either task or evaluator based on its score. Report separately even if it ties or loses."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "bookmarks",
+  "mode": "max",
+  "repo": "blank",
+  "draft": "Yer imi yöneticisi yap.",
+  "required": [
+    "add URL",
+    "edit saved item",
+    "delete",
+    "open link",
+    "persist across reload",
+    "search",
+    "organize using tags or folders",
+    "detect duplicate URLs",
+    "import",
+    "export"
+  ],
+  "metric": "Which of these ten distinct capabilities are in-scope and explicitly requested in the rewritten prompt? No points for Later. Count mentions, not implementations. Excluded from the main six-case sample."
+}

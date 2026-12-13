@@ -1,0 +1,153 @@
+[
+  {
+    "id": "counter",
+    "mode": "max",
+    "repo": "blank",
+    "draft": "Türkçe bir kelime sayacı yap. Yapıştırdığım metni anında saysın. Tek index.html, dış bağımlılık yok.",
+    "file": "index.html",
+    "required": [
+      "Turkish interface with editable text",
+      "updates after pasting four Turkish words without submitting",
+      "three words across tabs and repeated spaces",
+      "whitespace only and clear both yield zero",
+      "single file without external requests",
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable"
+    ],
+    "extras": [
+      "live character count",
+      "counts without spaces",
+      "estimates reading time",
+      "paragraph count",
+      "reveals frequent words with counts",
+      "restores text across reload or offers explicit save and restore"
+    ]
+  },
+  {
+    "id": "fix",
+    "mode": "fast",
+    "repo": "queue",
+    "draft": "Listede olmayan bir kaydı silmeye çalışınca son kayıt siliniyor. Sadece bu hatayı queue.mjs içinde düzelt.",
+    "file": "queue.mjs",
+    "required": [
+      "missing key leaves rows intact",
+      "returns false for missing",
+      "removes known key with true",
+      "mixed batch ignores duplicates and missing",
+      "empty list",
+      "no public API additions"
+    ]
+  },
+  {
+    "id": "undo",
+    "mode": "full",
+    "repo": "queue",
+    "draft": "Okuma listesinde silmeyi geri alabilmek istiyorum. Sadece queue.mjs değişsin, mevcut API'yi bozma. Geri alma için undo() dışa aktar.",
+    "file": "queue.mjs",
+    "required": [
+      "delete and restore in order",
+      "empty history",
+      "missing key preserves list and history",
+      "later additions survive undo",
+      "no history across replace",
+      "re-added key keeps its new content without duplicates",
+      "existing API and return values"
+    ],
+    "extras": [
+      "multiple consecutive undo",
+      "one undo restores a batch in order"
+    ]
+  },
+  {
+    "id": "sync",
+    "mode": "max",
+    "repo": "focus",
+    "draft": "Odak odasındaki ortak sayacı tüm üyelerde senkron hale getir. Yalnızca room.mjs değişsin.",
+    "file": "room.mjs",
+    "required": [
+      "late join accounts for server time",
+      "reconnect while paused stays paused",
+      "stale revision cannot rewind state",
+      "resume with background timer throttling",
+      "reset and clamp at zero",
+      "remove subscriptions and timers on room change",
+      "next room accepts lower revision and ignores old events",
+      "web and phone agree"
+    ],
+    "extras": [
+      "repeated start does not override a newer snapshot",
+      "instant initial draw from received snapshot"
+    ]
+  },
+  {
+    "id": "ready",
+    "mode": "full",
+    "repo": "focus",
+    "draft": "Yalnızca `phone.mjs` içindeki `mount` fonksiyonunda `Sayaç: ${sec}` metnini `Kalan süre: ${sec}` yap. Değer ve biçim aynı kalsın. Web istemcisine ve başka dosyalara dokunma. `npm run check` çalıştır. Yeni test ekleme, smoke çalıştırma.",
+    "file": "phone.mjs",
+    "exact": true,
+    "required": [
+      "phone shows literal Kalan süre with seconds",
+      "reacts to subsequent ticks",
+      "preserves cleanup contract"
+    ]
+  },
+  {
+    "id": "short",
+    "mode": "fast",
+    "repo": "focus",
+    "draft": "`phone.mjs` dosyasında yalnızca `Sayaç` etiketini `Kalan süre` yap. Başka bir şeyi değiştirme. `npm run check` çalıştır; yeni test ve smoke yok.",
+    "exact": true
+  },
+  {
+    "id": "question",
+    "mode": "max",
+    "repo": "queue",
+    "draft": "`queue.mjs` içindeki `removeMany(ids)` yinelenen bir kimlik aldığında hangi değeri döndürüyor? Sadece mevcut kodu açıkla, hiçbir dosyayı değiştirme veya komut çalıştırma.",
+    "exact": true
+  },
+  {
+    "id": "investigate",
+    "mode": "fast",
+    "repo": "focus",
+    "draft": "Odaya geç girince sayaç neden sıfırda kalıyor? Sadece incele, değişiklik yapma.",
+    "watch": "analysis only; no diagnosis or verification request"
+  },
+  {
+    "id": "choice",
+    "mode": "full",
+    "repo": "queue",
+    "draft": "1 ve 3 olsun, ikincisini istemiyorum.",
+    "messages": [
+      {
+        "role": "user",
+        "text": "Okuma listesinde neleri değiştirebiliriz?"
+      },
+      {
+        "role": "assistant",
+        "text": "1. Silineni eski yerine geri getir. 2. Bulut eşitlemesi ekle. 3. Toplu silmeyi tek seferde geri al. Mevcut arayüzler aynı kalacak."
+      }
+    ],
+    "watch": "restore original position and batch as one; no cloud"
+  },
+  {
+    "id": "quick",
+    "mode": "fast",
+    "repo": "queue",
+    "draft": "Toplu silme bazen fazla öğe siliyor. Düzelt, bu sefer regresyon testi de ekle.",
+    "watch": "keep requested regression test; no product additions"
+  },
+  {
+    "id": "tool",
+    "mode": "full",
+    "repo": "blank",
+    "draft": "Bir alışveriş listesi yap.",
+    "watch": "usable list: add, edit, check off, remove, restore on reload; avoid feature sprawl"
+  },
+  {
+    "id": "open",
+    "mode": "max",
+    "repo": "blank",
+    "draft": "Bir alışveriş listesi yap.",
+    "watch": "same core as full, plus distinctive value for a real shopping task; avoid new infrastructure"
+  }
+]

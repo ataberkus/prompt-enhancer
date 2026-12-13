@@ -1,0 +1,874 @@
+{
+  "revision": "b357c7dae2d7aa85e482ea6db1f0710d9e321d20",
+  "projects": {
+    "query": {
+      "upstream": "https://github.com/TanStack/query/tree/v5.66.0",
+      "sha256": "39016a26b19d34d67fbd0ef6ff2c35109052d4d63a6f7bde4ea2259400595140",
+      "files": 1658,
+      "materialized_symlinks": 53,
+      "source_files": 845
+    },
+    "date-fns": {
+      "upstream": "https://github.com/date-fns/date-fns/tree/v4.1.0",
+      "sha256": "a6694304fccc35587f954f4b79adbbeb9a0c66256a13e48ac0488b55f6616257",
+      "files": 1727,
+      "materialized_symlinks": 0,
+      "source_files": 1553
+    },
+    "Chart.js": {
+      "upstream": "https://github.com/chartjs/Chart.js/tree/v4.4.7",
+      "sha256": "040bc26b32e4dbd0863ea7325defe60ba2737733d99e16ccb7e65d18b675b2b9",
+      "files": 1730,
+      "materialized_symlinks": 0,
+      "source_files": 723
+    }
+  },
+  "conditions": {
+    "model": "anthropic/claude-opus-5-5",
+    "thinking": "medium",
+    "attempts_per_case": 2,
+    "work_cases": 4,
+    "prompt_controls": 2,
+    "verified_patches": 24,
+    "assembly": "Direct OMP print-mode samples. All arms could inspect the same unmodified upstream sources with read, grep and glob, output one patch, no in-model write/test/repair step or subsidiary judge. Benchmark executes in-memory overlays independently.",
+    "scope": "No upstream test suite or dependency scripts were run. The case criteria in cases.json were fixed before generation. Targeted builds use esbuild; TS consumers and changed TS files checked with TypeScript API; behavioral tests use headless Chromium isolation including Vue and real Chart.js canvas clicks. Documentation checks cover mention of the new API in the guide.",
+    "scores": "first_valid = first accepted output is a usable unedited JSON patch and passes all required checks without an execution error. No scoring credit if the patch is missing, malformed or cannot build. Extras are informative only. Counted calls to repo tools are attempts, not proof of completed reads.",
+    "aggregate_case_columns": [
+      "first_valid",
+      "required_met",
+      "required_total",
+      "extra_met",
+      "extra_total",
+      "tokens",
+      "estimated_USD",
+      "ms"
+    ],
+    "costs": "Estimated USD and total tokens including caches across the eight implementation slots per arm including corresponding rewrites; prompt-only controls excluded. Durations sum per-command elapsed time, not parallel wall clock. Not billed cost or a speed guarantee."
+  },
+  "method_notes": {
+    "commit": "b357c7dae2d7aa85e482ea6db1f0710d9e321d20",
+    "template_reference": "exact pre-adaptive and final templates from enhance-adaptive-ab.zip",
+    "completed_before_interrupt": [
+      [
+        "filters",
+        "prior",
+        1
+      ],
+      [
+        "filters",
+        "published",
+        1
+      ],
+      [
+        "filters",
+        "raw",
+        1
+      ],
+      [
+        "fractions",
+        "prior",
+        1
+      ],
+      [
+        "fractions",
+        "published",
+        1
+      ],
+      [
+        "fractions",
+        "raw",
+        1
+      ],
+      [
+        "hydrate",
+        "prior",
+        1
+      ],
+      [
+        "hydrate",
+        "published",
+        1
+      ],
+      [
+        "hydrate",
+        "published",
+        2
+      ],
+      [
+        "hydrate",
+        "raw",
+        1
+      ],
+      [
+        "legend",
+        "published",
+        1
+      ]
+    ],
+    "concurrency_before": 4,
+    "concurrency_resume": 3,
+    "data_note": "The first collection process rejected an unexpected tool/model combination before writing a result and stopped. The 11 saved implementations and all 24 rewrites were retained by input SHA-256. Only unsaved slots were resumed. Time and cost totals cover stored measurements only, not abandoned requests. Recovered 429 events within successful CLI invocations are counted in their durations.",
+    "excluded_call": {
+      "slot": "hydrate-raw-2-product.json",
+      "models": [
+        "anthropic/claude-opus-5-5"
+      ],
+      "calls": [
+        "grep",
+        "read",
+        "grep",
+        "read",
+        "report_issue"
+      ],
+      "ms": 18349,
+      "tokens": 24103,
+      "cost": 0.025208400000000002,
+      "status": 0
+    },
+    "accounting": "Only accepted samples are charged to each arm in the table. One raw control run attempted an additional tool, was discarded with no saved patch and was repeated. Four 429 events recovered inside OMP (two rewrites in each enhanced arm)."
+  },
+  "rewrite_only": {
+    "prior": {
+      "all": {
+        "n": 12,
+        "returned": 12,
+        "transient": 2,
+        "lookups": 66,
+        "length": 1847.2,
+        "tokens": 348052,
+        "out": 19515,
+        "usd": 0.9764,
+        "avg_s": 33.0,
+        "median_s": 19.4
+      },
+      "tasks": {
+        "n": 8,
+        "returned": 8,
+        "transient": 2,
+        "lookups": 60,
+        "length": 2526.4,
+        "tokens": 300179,
+        "out": 17823,
+        "usd": 0.8947,
+        "avg_s": 45.4,
+        "median_s": 30.0
+      },
+      "kept_ready": 0,
+      "ready_lookups": 2
+    },
+    "published": {
+      "all": {
+        "n": 12,
+        "returned": 12,
+        "transient": 2,
+        "lookups": 39,
+        "length": 1120.7,
+        "tokens": 214443,
+        "out": 12976,
+        "usd": 0.587,
+        "avg_s": 28.0,
+        "median_s": 17.0
+      },
+      "tasks": {
+        "n": 8,
+        "returned": 8,
+        "transient": 2,
+        "lookups": 37,
+        "length": 1510.6,
+        "tokens": 187640,
+        "out": 11929,
+        "usd": 0.5441,
+        "avg_s": 38.6,
+        "median_s": 22.9
+      },
+      "kept_ready": 2,
+      "ready_lookups": 0
+    }
+  },
+  "results": {
+    "raw": {
+      "totals": {
+        "first_valid": 6,
+        "applies": 8,
+        "required_met": 80,
+        "required_total": 82,
+        "extra_met": 18,
+        "extra_total": 18,
+        "over_lookup_budget": 0,
+        "lookups": 54,
+        "provider_events": 0,
+        "tokens": 295593,
+        "outputTokens": 18514,
+        "cost": 0.8753946000000001,
+        "ms": 205467,
+        "n": 8,
+        "median_seconds": 26.827,
+        "avg_seconds": 25.683375,
+        "by_case": {
+          "hydrate": [
+            1,
+            17,
+            18,
+            4,
+            4,
+            38359,
+            0.07227259999999999,
+            21223
+          ],
+          "filters": [
+            1,
+            21,
+            22,
+            4,
+            4,
+            84574,
+            0.2253638,
+            63285
+          ],
+          "fractions": [
+            2,
+            20,
+            20,
+            4,
+            4,
+            69178,
+            0.1832372,
+            38025
+          ],
+          "legend": [
+            2,
+            22,
+            22,
+            6,
+            6,
+            103482,
+            0.394521,
+            82934
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "case": "hydrate",
+          "v": "raw",
+          "i": 1,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 8,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 4,
+          "provider_events": 0,
+          "notes": [
+            "subscriber sees fresh metadata on data update"
+          ],
+          "tokens": 19098,
+          "outputTokens": 543,
+          "cost": 0.036472199999999996,
+          "ms": 11698
+        },
+        {
+          "case": "hydrate",
+          "v": "raw",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 9,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 4,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 19261,
+          "outputTokens": 730,
+          "cost": 0.0358004,
+          "ms": 9525
+        },
+        {
+          "case": "filters",
+          "v": "raw",
+          "i": 1,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 11,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 7,
+          "provider_events": 0,
+          "notes": [
+            "typed public filter consumers"
+          ],
+          "tokens": 37462,
+          "outputTokens": 2626,
+          "cost": 0.1072842,
+          "ms": 31531
+        },
+        {
+          "case": "filters",
+          "v": "raw",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 9,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 47112,
+          "outputTokens": 2915,
+          "cost": 0.1180796,
+          "ms": 31754
+        },
+        {
+          "case": "fractions",
+          "v": "raw",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 8,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 34241,
+          "outputTokens": 1625,
+          "cost": 0.0841606,
+          "ms": 15902
+        },
+        {
+          "case": "fractions",
+          "v": "raw",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 8,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 34937,
+          "outputTokens": 1559,
+          "cost": 0.0990766,
+          "ms": 22123
+        },
+        {
+          "case": "legend",
+          "v": "raw",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 3,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 7,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 47780,
+          "outputTokens": 3965,
+          "cost": 0.1742362,
+          "ms": 41279
+        },
+        {
+          "case": "legend",
+          "v": "raw",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 3,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 7,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 55702,
+          "outputTokens": 4551,
+          "cost": 0.2202848,
+          "ms": 41655
+        }
+      ]
+    },
+    "prior": {
+      "totals": {
+        "first_valid": 5,
+        "applies": 7,
+        "required_met": 69,
+        "required_total": 82,
+        "extra_met": 16,
+        "extra_total": 18,
+        "over_lookup_budget": 1,
+        "lookups": 124,
+        "provider_events": 2,
+        "tokens": 992668,
+        "outputTokens": 69812,
+        "cost": 2.7136542,
+        "ms": 839338,
+        "n": 8,
+        "median_seconds": 64.8455,
+        "avg_seconds": 104.91725,
+        "by_case": {
+          "hydrate": [
+            0,
+            16,
+            18,
+            4,
+            4,
+            84553,
+            0.18058799999999997,
+            46732
+          ],
+          "filters": [
+            1,
+            11,
+            22,
+            2,
+            4,
+            201493,
+            0.5120790000000001,
+            129691
+          ],
+          "fractions": [
+            2,
+            20,
+            20,
+            4,
+            4,
+            142396,
+            0.45520120000000003,
+            178790
+          ],
+          "legend": [
+            2,
+            22,
+            22,
+            6,
+            6,
+            564226,
+            1.5657860000000001,
+            484125
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "case": "hydrate",
+          "v": "prior",
+          "i": 1,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 8,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 8,
+          "provider_events": 0,
+          "notes": [
+            "subscriber sees fresh metadata on data update"
+          ],
+          "tokens": 37875,
+          "outputTokens": 1266,
+          "cost": 0.0868654,
+          "ms": 25195
+        },
+        {
+          "case": "hydrate",
+          "v": "prior",
+          "i": 2,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 8,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 9,
+          "provider_events": 0,
+          "notes": [
+            "subscriber sees fresh metadata on data update"
+          ],
+          "tokens": 46678,
+          "outputTokens": 1369,
+          "cost": 0.09372259999999999,
+          "ms": 21537
+        },
+        {
+          "case": "filters",
+          "v": "prior",
+          "i": 1,
+          "first_valid": false,
+          "applies": false,
+          "required_met": 0,
+          "required_total": 11,
+          "extra_met": 0,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 16,
+          "provider_events": 0,
+          "notes": [
+            "apply: Unexpected token 'I', \"I added a \"... is not valid JSON"
+          ],
+          "tokens": 100879,
+          "outputTokens": 6064,
+          "cost": 0.25881580000000004,
+          "ms": 69053
+        },
+        {
+          "case": "filters",
+          "v": "prior",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 16,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 100614,
+          "outputTokens": 5958,
+          "cost": 0.2532632,
+          "ms": 60638
+        },
+        {
+          "case": "fractions",
+          "v": "prior",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 15,
+          "provider_events": 1,
+          "notes": [],
+          "tokens": 80583,
+          "outputTokens": 4512,
+          "cost": 0.2522246,
+          "ms": 136569
+        },
+        {
+          "case": "fractions",
+          "v": "prior",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 1,
+          "lookups": 16,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 61813,
+          "outputTokens": 4327,
+          "cost": 0.2029766,
+          "ms": 42221
+        },
+        {
+          "case": "legend",
+          "v": "prior",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 3,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 24,
+          "provider_events": 1,
+          "notes": [],
+          "tokens": 241522,
+          "outputTokens": 19368,
+          "cost": 0.6807556,
+          "ms": 236727
+        },
+        {
+          "case": "legend",
+          "v": "prior",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 3,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 20,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 322704,
+          "outputTokens": 26948,
+          "cost": 0.8850304000000001,
+          "ms": 247398
+        }
+      ]
+    },
+    "published": {
+      "totals": {
+        "first_valid": 5,
+        "applies": 8,
+        "required_met": 69,
+        "required_total": 82,
+        "extra_met": 15,
+        "extra_total": 18,
+        "over_lookup_budget": 0,
+        "lookups": 91,
+        "provider_events": 2,
+        "tokens": 542532,
+        "outputTokens": 37060,
+        "cost": 1.6656288,
+        "ms": 580132,
+        "n": 8,
+        "median_seconds": 63.4925,
+        "avg_seconds": 72.5165,
+        "by_case": {
+          "hydrate": [
+            0,
+            16,
+            18,
+            4,
+            4,
+            86372,
+            0.17710499999999998,
+            53697
+          ],
+          "filters": [
+            2,
+            22,
+            22,
+            4,
+            4,
+            146093,
+            0.491532,
+            126985
+          ],
+          "fractions": [
+            2,
+            20,
+            20,
+            4,
+            4,
+            153597,
+            0.3825748,
+            175307
+          ],
+          "legend": [
+            1,
+            11,
+            22,
+            3,
+            6,
+            156470,
+            0.614417,
+            224143
+          ]
+        }
+      },
+      "tasks": [
+        {
+          "case": "hydrate",
+          "v": "published",
+          "i": 1,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 8,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 9,
+          "provider_events": 0,
+          "notes": [
+            "subscriber sees fresh metadata on data update"
+          ],
+          "tokens": 50991,
+          "outputTokens": 1541,
+          "cost": 0.09069759999999999,
+          "ms": 28165
+        },
+        {
+          "case": "hydrate",
+          "v": "published",
+          "i": 2,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 8,
+          "required_total": 9,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 8,
+          "provider_events": 0,
+          "notes": [
+            "subscriber sees fresh metadata on data update"
+          ],
+          "tokens": 35381,
+          "outputTokens": 1337,
+          "cost": 0.0864074,
+          "ms": 25532
+        },
+        {
+          "case": "filters",
+          "v": "published",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 14,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 69076,
+          "outputTokens": 5403,
+          "cost": 0.2302732,
+          "ms": 52009
+        },
+        {
+          "case": "filters",
+          "v": "published",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 14,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 77017,
+          "outputTokens": 7182,
+          "cost": 0.2612588,
+          "ms": 74976
+        },
+        {
+          "case": "fractions",
+          "v": "published",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 15,
+          "provider_events": 1,
+          "notes": [],
+          "tokens": 80047,
+          "outputTokens": 3532,
+          "cost": 0.20464859999999999,
+          "ms": 125326
+        },
+        {
+          "case": "fractions",
+          "v": "published",
+          "i": 2,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 10,
+          "required_total": 10,
+          "extra_met": 2,
+          "extra_total": 2,
+          "over_lookup_budget": 0,
+          "lookups": 14,
+          "provider_events": 0,
+          "notes": [],
+          "tokens": 73550,
+          "outputTokens": 3977,
+          "cost": 0.1779262,
+          "ms": 49981
+        },
+        {
+          "case": "legend",
+          "v": "published",
+          "i": 1,
+          "first_valid": true,
+          "applies": true,
+          "required_met": 11,
+          "required_total": 11,
+          "extra_met": 3,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 7,
+          "provider_events": 1,
+          "notes": [],
+          "tokens": 70961,
+          "outputTokens": 6415,
+          "cost": 0.2883466,
+          "ms": 148411
+        },
+        {
+          "case": "legend",
+          "v": "published",
+          "i": 2,
+          "first_valid": false,
+          "applies": true,
+          "required_met": 0,
+          "required_total": 11,
+          "extra_met": 0,
+          "extra_total": 3,
+          "over_lookup_budget": 0,
+          "lookups": 10,
+          "provider_events": 0,
+          "notes": [
+            "build: Build failed with 1 error:\nsrc/plugins/plugin.legend.js:10:2: ERROR: No matching export in \"src/helpers/index.ts\" for import \"isNumberFinite\""
+          ],
+          "tokens": 85509,
+          "outputTokens": 7673,
+          "cost": 0.3260704,
+          "ms": 75732
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "post_score_checks": "The previous version included prose before otherwise valid JSON in filters-prior-1. Removing only the surrounding prose yields a full pass. This does not change the strict score. The hydrate reference patch applies metadata before subscriber notification and passes 9/9. Neither is scored as a model implementation.",
+    "test_adaptation": "The legend probe accepts existing assertion updates and measures the actual painted labels regardless of internal structure or placement of Show less. Replayed on all six saved outputs and the upstream control.",
+    "additional_non_scored_probe": "The second published date-fns rewrite mentioned basic output +0200. UTC+02:00 tested in upstream and all six generated patches: +02:00 retained.",
+    "small_sample": "Only four distinct coding tasks. Pair-level variation matters; one previous Chart.js case pair accounts for most cost difference. Results do not establish a general ranking."
+  },
+  "replay": {
+    "packages": {
+      "@kurkle/color": "0.3.4",
+      "@date-fns/tz": "1.2.0",
+      "typescript": "5.7.3",
+      "esbuild": "0.25.5",
+      "@types/node": "22.13.0",
+      "playwright-core": "1.61.1",
+      "vue": "3.5.13",
+      "vue-demi": "0.14.10"
+    },
+    "environment": "Node 24.19.0 / Windows 10, Chromium headless shell 1259. Extract indicated GitHub tags without their top directory to fixtures/{project}; materialize links as ordinary local files on Windows. Install listed packages with --ignore-scripts in the extracted lab root. CHROME_EXE may point to a matching headless shell. Run node grade.mjs and then DIAGNOSTICS=1 node grade.mjs. No model calls are needed for these.",
+    "comparison": "Raw, prior, published. prior.json is the pre-adaptive snapshot, not the old Git parent. published.json is checked for equality with the committed template assembly. compare.mjs requires the enhancer repository as cwd, and new model calls only if answers are missing."
+  }
+}

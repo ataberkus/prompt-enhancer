@@ -1,0 +1,1572 @@
+{
+  "selected": "v4",
+  "driver": "Direct OMP opus 5.5 medium / no delegated agents or secondary model judge. Submitted one complete patch each time. No shell/test feedback to model. Guarded reads only. Outputs applied verbatim to in-memory overlays and exercised via esbuild, public TypeScript clients, Vue, real Playwright/Chromium interaction. No full upstream suites. The documentation check measures presence, not quality.",
+  "source_projects": {
+    "query": {
+      "upstream": "https://github.com/TanStack/query/tree/v5.66.0",
+      "sha256": "39016a26b19d34d67fbd0ef6ff2c35109052d4d63a6f7bde4ea2259400595140",
+      "files": 1658,
+      "materialized_symlinks": 53,
+      "source_files": 845
+    },
+    "date-fns": {
+      "upstream": "https://github.com/date-fns/date-fns/tree/v4.1.0",
+      "sha256": "a6694304fccc35587f954f4b79adbbeb9a0c66256a13e48ac0488b55f6616257",
+      "files": 1727,
+      "materialized_symlinks": 0,
+      "source_files": 1553
+    },
+    "Chart.js": {
+      "upstream": "https://github.com/chartjs/Chart.js/tree/v4.4.7",
+      "sha256": "040bc26b32e4dbd0863ea7325defe60ba2737733d99e16ccb7e65d18b675b2b9",
+      "files": 1730,
+      "materialized_symlinks": 0,
+      "source_files": 723
+    },
+    "todomvc": {
+      "upstream": "https://github.com/tastejs/todomvc/tree/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/javascript-es6",
+      "archive": "https://codeload.github.com/tastejs/todomvc/tar.gz/ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+      "sha256": "22fd7c5251b636773561cc0ab606896f48c8dbcad80e79b427989bfc0e134718",
+      "files": 22
+    }
+  },
+  "sets": [
+    "cases",
+    "unseen",
+    "fresh"
+  ],
+  "results": {
+    "cases": {
+      "raw": {
+        "summary": {
+          "passed": 6,
+          "checks": 80,
+          "max": 82,
+          "extra": 18,
+          "possibleExtras": 18,
+          "applies": 8,
+          "n": 8,
+          "tokens": 295593,
+          "usd": 0.875395,
+          "medianSec": 26.83,
+          "meanSec": 25.68,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "hydrate": [
+            8,
+            9
+          ],
+          "filters": [
+            10,
+            11
+          ],
+          "fractions": [
+            10,
+            10
+          ],
+          "legend": [
+            11,
+            11
+          ]
+        },
+        "runs": [
+          {
+            "id": "hydrate",
+            "sample": 1,
+            "applies": true,
+            "passed": 0,
+            "checks": 8,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [
+              "subscriber sees fresh metadata on data update"
+            ],
+            "ms": 11698,
+            "cost": 0.036472199999999996
+          },
+          {
+            "id": "hydrate",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 9525,
+            "cost": 0.0358004
+          },
+          {
+            "id": "filters",
+            "sample": 1,
+            "applies": true,
+            "passed": 0,
+            "checks": 10,
+            "max": 11,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [
+              "typed public filter consumers"
+            ],
+            "ms": 31531,
+            "cost": 0.1072842
+          },
+          {
+            "id": "filters",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 31754,
+            "cost": 0.1180796
+          },
+          {
+            "id": "fractions",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 10,
+            "max": 10,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 15902,
+            "cost": 0.0841606
+          },
+          {
+            "id": "fractions",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 10,
+            "max": 10,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 22123,
+            "cost": 0.0990766
+          },
+          {
+            "id": "legend",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 41279,
+            "cost": 0.1742362
+          },
+          {
+            "id": "legend",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 41655,
+            "cost": 0.2202848
+          }
+        ]
+      },
+      "v4": {
+        "rewrites": {
+          "n": 12,
+          "same": 3,
+          "append": 9,
+          "avgChars": 1002,
+          "tools": 41,
+          "warnings": 0,
+          "overshoot": 0,
+          "meanCharsWorkOnly": 1367.9
+        },
+        "summary": {
+          "passed": 8,
+          "checks": 82,
+          "max": 82,
+          "extra": 17,
+          "possibleExtras": 18,
+          "applies": 8,
+          "n": 8,
+          "tokens": 753138,
+          "usd": 1.837169,
+          "medianSec": 51.38,
+          "meanSec": 56.34,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "hydrate": [
+            9,
+            9
+          ],
+          "filters": [
+            11,
+            11
+          ],
+          "fractions": [
+            10,
+            10
+          ],
+          "legend": [
+            11,
+            11
+          ]
+        },
+        "runs": [
+          {
+            "id": "hydrate",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 22137,
+            "cost": 0.09548999999999999
+          },
+          {
+            "id": "hydrate",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 32181,
+            "cost": 0.0928416
+          },
+          {
+            "id": "filters",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 63411,
+            "cost": 0.26966219999999996
+          },
+          {
+            "id": "filters",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 1,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 114715,
+            "cost": 0.43814480000000006
+          },
+          {
+            "id": "fractions",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 10,
+            "max": 10,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 39353,
+            "cost": 0.1737068
+          },
+          {
+            "id": "fractions",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 10,
+            "max": 10,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 37928,
+            "cost": 0.1626072
+          },
+          {
+            "id": "legend",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 73781,
+            "cost": 0.33577559999999995
+          },
+          {
+            "id": "legend",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 11,
+            "max": 11,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 67224,
+            "cost": 0.26894039999999997
+          }
+        ]
+      }
+    },
+    "unseen": {
+      "raw": {
+        "summary": {
+          "passed": 7,
+          "checks": 60,
+          "max": 68,
+          "extra": 16,
+          "possibleExtras": 18,
+          "applies": 7,
+          "n": 8,
+          "tokens": 338698,
+          "usd": 1.372762,
+          "medianSec": 31.27,
+          "meanSec": 44.89,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "bykey": [
+            8,
+            8
+          ],
+          "weekends": [
+            9,
+            9
+          ],
+          "search": [
+            9,
+            9
+          ],
+          "undo": [
+            0,
+            8
+          ]
+        },
+        "runs": [
+          {
+            "id": "bykey",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 19774,
+            "cost": 0.0902854
+          },
+          {
+            "id": "bykey",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 14194,
+            "cost": 0.05823060000000001
+          },
+          {
+            "id": "weekends",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 21245,
+            "cost": 0.09022960000000001
+          },
+          {
+            "id": "weekends",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 20158,
+            "cost": 0.0865956
+          },
+          {
+            "id": "search",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 93458,
+            "cost": 0.3142552
+          },
+          {
+            "id": "search",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 104248,
+            "cost": 0.33835740000000003
+          },
+          {
+            "id": "undo",
+            "sample": 1,
+            "applies": false,
+            "passed": 0,
+            "checks": 0,
+            "max": 8,
+            "extra": 0,
+            "possibleExtras": 2,
+            "errors": [
+              "apply: new file exists src/app.css"
+            ],
+            "ms": 44717,
+            "cost": 0.2071526
+          },
+          {
+            "id": "undo",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 41295,
+            "cost": 0.1876558
+          }
+        ]
+      },
+      "v4": {
+        "rewrites": {
+          "n": 12,
+          "same": 0,
+          "append": 11,
+          "avgChars": 1399.3,
+          "tools": 55,
+          "warnings": 0,
+          "overshoot": 0,
+          "meanCharsWorkOnly": 1472.8
+        },
+        "summary": {
+          "passed": 7,
+          "checks": 67,
+          "max": 68,
+          "extra": 18,
+          "possibleExtras": 18,
+          "applies": 8,
+          "n": 8,
+          "tokens": 751503,
+          "usd": 2.979918,
+          "medianSec": 73.95,
+          "meanSec": 111.67,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "bykey": [
+            8,
+            8
+          ],
+          "weekends": [
+            9,
+            9
+          ],
+          "search": [
+            9,
+            8
+          ],
+          "undo": [
+            8,
+            8
+          ]
+        },
+        "runs": [
+          {
+            "id": "bykey",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 53938,
+            "cost": 0.22860740000000002
+          },
+          {
+            "id": "bykey",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 38338,
+            "cost": 0.1581294
+          },
+          {
+            "id": "weekends",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 64707,
+            "cost": 0.2661954
+          },
+          {
+            "id": "weekends",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 83199,
+            "cost": 0.31990419999999997
+          },
+          {
+            "id": "search",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 9,
+            "max": 9,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [],
+            "ms": 287088,
+            "cost": 0.8202022000000001
+          },
+          {
+            "id": "search",
+            "sample": 2,
+            "applies": true,
+            "passed": 0,
+            "checks": 8,
+            "max": 9,
+            "extra": 3,
+            "possibleExtras": 3,
+            "errors": [
+              "clearing restores just current route"
+            ],
+            "ms": 197466,
+            "cost": 0.5690746000000001
+          },
+          {
+            "id": "undo",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 59190,
+            "cost": 0.24902300000000002
+          },
+          {
+            "id": "undo",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 109423,
+            "cost": 0.36878160000000004
+          }
+        ]
+      }
+    },
+    "fresh": {
+      "raw": {
+        "summary": {
+          "passed": 2,
+          "checks": 30,
+          "max": 32,
+          "extra": 8,
+          "possibleExtras": 8,
+          "applies": 4,
+          "n": 4,
+          "tokens": 113546,
+          "usd": 0.328955,
+          "medianSec": 22.24,
+          "meanSec": 23.03,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "holidays": [
+            8,
+            8
+          ],
+          "paused": [
+            7,
+            7
+          ]
+        },
+        "runs": [
+          {
+            "id": "holidays",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 17363,
+            "cost": 0.060202000000000006
+          },
+          {
+            "id": "holidays",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 30280,
+            "cost": 0.08794660000000001
+          },
+          {
+            "id": "paused",
+            "sample": 1,
+            "applies": true,
+            "passed": 0,
+            "checks": 7,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [
+              "predicate runs once per eligible key, not on idle rows"
+            ],
+            "ms": 25574,
+            "cost": 0.10274180000000001
+          },
+          {
+            "id": "paused",
+            "sample": 2,
+            "applies": true,
+            "passed": 0,
+            "checks": 7,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [
+              "predicate runs once per eligible key, not on idle rows"
+            ],
+            "ms": 18903,
+            "cost": 0.0780642
+          }
+        ]
+      },
+      "v4": {
+        "rewrites": {
+          "n": 4,
+          "same": 0,
+          "append": 4,
+          "avgChars": 1507.2,
+          "tools": 16,
+          "warnings": 0,
+          "overshoot": 0,
+          "meanCharsWorkOnly": 1507.2
+        },
+        "summary": {
+          "passed": 3,
+          "checks": 31,
+          "max": 32,
+          "extra": 8,
+          "possibleExtras": 8,
+          "applies": 4,
+          "n": 4,
+          "tokens": 358385,
+          "usd": 0.945426,
+          "medianSec": 60.44,
+          "meanSec": 59.32,
+          "observed_transients": 0
+        },
+        "by_case": {
+          "holidays": [
+            8,
+            8
+          ],
+          "paused": [
+            8,
+            7
+          ]
+        },
+        "runs": [
+          {
+            "id": "holidays",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 48192,
+            "cost": 0.1802732
+          },
+          {
+            "id": "holidays",
+            "sample": 2,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 68204,
+            "cost": 0.223669
+          },
+          {
+            "id": "paused",
+            "sample": 1,
+            "applies": true,
+            "passed": 1,
+            "checks": 8,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [],
+            "ms": 66300,
+            "cost": 0.2992302
+          },
+          {
+            "id": "paused",
+            "sample": 2,
+            "applies": true,
+            "passed": 0,
+            "checks": 7,
+            "max": 8,
+            "extra": 2,
+            "possibleExtras": 2,
+            "errors": [
+              "predicate runs once per eligible key, not on idle rows"
+            ],
+            "ms": 54583,
+            "cost": 0.2422532
+          }
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "aggregate": {
+      "raw": {
+        "passed": 15,
+        "checks": 170,
+        "max": 182,
+        "extra": 42,
+        "possibleExtras": 44,
+        "applies": 19,
+        "n": 20,
+        "usd": 2.577111,
+        "medianSeconds": 23.85,
+        "meanSeconds": 32.83,
+        "tokens": 747837
+      },
+      "v4": {
+        "passed": 18,
+        "checks": 180,
+        "max": 182,
+        "extra": 43,
+        "possibleExtras": 44,
+        "applies": 20,
+        "n": 20,
+        "usd": 5.762512,
+        "medianSeconds": 64.06,
+        "meanSeconds": 79.07,
+        "tokens": 1863026
+      }
+    },
+    "per_task_delta": {
+      "hydrate": 1,
+      "filters": 1,
+      "fractions": 0,
+      "legend": 0,
+      "bykey": 0,
+      "weekends": 0,
+      "search": -1,
+      "undo": 1,
+      "holidays": 0,
+      "paused": 1
+    },
+    "exploratory_two_sided_sign_flip": 0.375
+  },
+  "slots": [
+    {
+      "id": "hydrate",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "bcae52bac596a895b79645861e05408684181a5aa6e6d634aaa751ad1fd1588e",
+      "passed": false,
+      "applies": true,
+      "required": 8,
+      "outOf": 9
+    },
+    {
+      "id": "hydrate",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "bcae52bac596a895b79645861e05408684181a5aa6e6d634aaa751ad1fd1588e",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "hydrate",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "974ceaf098b5ce593ea9713908f553b68817c30711991b50848838f0b2631e29",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "hydrate",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "5097793cde392b0c2067c42a9ae89f7316fc9e189bdca08de824295035928320",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "filters",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "f7fd697c2ca885802a0428d9987b51922471c3ae3cf22c69c27df5629c0311bc",
+      "passed": false,
+      "applies": true,
+      "required": 10,
+      "outOf": 11
+    },
+    {
+      "id": "filters",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "f7fd697c2ca885802a0428d9987b51922471c3ae3cf22c69c27df5629c0311bc",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "filters",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "7645983d6bf9cd75e4b970cb965388e6241d9119fd221288837a51a1c75409f8",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "filters",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "25b7f3e0754cce59ad977b9c73d6438f1ee3b497d62edeabc754066d9eb13f62",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "fractions",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "c9e30819187767b7fac35695175614c137056da5ad63090b1fb9eb51c61f87c6",
+      "passed": true,
+      "applies": true,
+      "required": 10,
+      "outOf": 10
+    },
+    {
+      "id": "fractions",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "c9e30819187767b7fac35695175614c137056da5ad63090b1fb9eb51c61f87c6",
+      "passed": true,
+      "applies": true,
+      "required": 10,
+      "outOf": 10
+    },
+    {
+      "id": "fractions",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "2e2da6fef2b65a498fa29a43f2208eee2e2422a8c14d39d28a19d1fb538bf7bd",
+      "passed": true,
+      "applies": true,
+      "required": 10,
+      "outOf": 10
+    },
+    {
+      "id": "fractions",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "13ffa071f566513ea04ec15044fc90caaa6dca8c4acccf4bf5266df2bb840eaa",
+      "passed": true,
+      "applies": true,
+      "required": 10,
+      "outOf": 10
+    },
+    {
+      "id": "legend",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "58012760a10d7606cf9fa745ce4413b50b9058543c230f74b7aaf076b8634a0e",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "legend",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "58012760a10d7606cf9fa745ce4413b50b9058543c230f74b7aaf076b8634a0e",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "legend",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "771c292643a7b2609f03f45f302dd09c589e0140b79537c3f5350c59c3a15f8d",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "legend",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "f0417259b06b9d92cfb38c3ab084fc28921c2cc594dc385164d2c69f6512961d",
+      "passed": true,
+      "applies": true,
+      "required": 11,
+      "outOf": 11
+    },
+    {
+      "id": "bykey",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "d01f7a0fb36efe8ff69da6d5375bd422ff9417b6ce984d24dcc13b32811b270c",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "bykey",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "d01f7a0fb36efe8ff69da6d5375bd422ff9417b6ce984d24dcc13b32811b270c",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "bykey",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "e7bc93f98d845fc5fa3da62ecffbe78ed353617d45ded784b4e672272e778dba",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "bykey",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "05cfc6a724a493b5991852ae8691cb360aee23104ea5ce56e8f4aaf2082ab1c1",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "weekends",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "537f386b5f7d3366fccbf31ab95e45dbd038bdf1b84446dcb14cb2ae3cc14b59",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "weekends",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "537f386b5f7d3366fccbf31ab95e45dbd038bdf1b84446dcb14cb2ae3cc14b59",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "weekends",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "50608e705a535505f228dae73a9257c0ac1575695b1fb2b5c50e5e888a82ede3",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "weekends",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "e3d26c78a6a381e6d887d8e25e5adc019b1d694893e26d38df11bf2b4ca62afa",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "search",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "392f0d1321ad7c5a2a27a6c2182130ea1ed003034da9f9cc28030b57d6bff6eb",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "search",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "392f0d1321ad7c5a2a27a6c2182130ea1ed003034da9f9cc28030b57d6bff6eb",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "search",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "ee6f1f26576d3b70d72e74717afe790ce2f8473dcae6cde640f1cbb9e3d2c6bc",
+      "passed": true,
+      "applies": true,
+      "required": 9,
+      "outOf": 9
+    },
+    {
+      "id": "search",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "d3715914b8ce4dd43a619450d8c5b36f87aa80d086f958def7bba853dbed17af",
+      "passed": false,
+      "applies": true,
+      "required": 8,
+      "outOf": 9
+    },
+    {
+      "id": "undo",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "5df80d8415895e4c0293f49779b1f81c3768c14582b1d8fa56cb86f3c3a6bcfb",
+      "passed": false,
+      "applies": false,
+      "required": 0,
+      "outOf": 8
+    },
+    {
+      "id": "undo",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "5df80d8415895e4c0293f49779b1f81c3768c14582b1d8fa56cb86f3c3a6bcfb",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "undo",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "2ba522bc9bf1a271b98ede6c3c7888018f6a861b1c1552c1e3991ec3320de992",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "undo",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "2e802a6f4c4254082599a9118b8aba5eec9bcc88c6e457636dff5d6f31d6755f",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "holidays",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "6c964ae352ec0a1a5bc9724af71152080994df1b513d757b4427caf53ee16804",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "holidays",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "6c964ae352ec0a1a5bc9724af71152080994df1b513d757b4427caf53ee16804",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "holidays",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "0d50dc2690a2c1daf9636705d044a55f6abc9e81e75aa9defc70e388b536485f",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "holidays",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "3642575c7904160fb09c4d732a4fc1fe26eb300d88cb1f90a36cad0febd678b4",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "paused",
+      "arm": "raw",
+      "repeat": 1,
+      "input": "05ef2a2fc580e6a63047a9068ba66f9da2c7f00ff9620fc30d09699999312f81",
+      "passed": false,
+      "applies": true,
+      "required": 7,
+      "outOf": 8
+    },
+    {
+      "id": "paused",
+      "arm": "raw",
+      "repeat": 2,
+      "input": "05ef2a2fc580e6a63047a9068ba66f9da2c7f00ff9620fc30d09699999312f81",
+      "passed": false,
+      "applies": true,
+      "required": 7,
+      "outOf": 8
+    },
+    {
+      "id": "paused",
+      "arm": "v4",
+      "repeat": 1,
+      "input": "32752f25279fcb43f9a344607cea86b5c5c52ff2712328eeefa66debbe3af37d",
+      "passed": true,
+      "applies": true,
+      "required": 8,
+      "outOf": 8
+    },
+    {
+      "id": "paused",
+      "arm": "v4",
+      "repeat": 2,
+      "input": "00002f3e90d2ec7cdc940c850aa37ac033a3733d91a7170374b75ad5d185935d",
+      "passed": false,
+      "applies": true,
+      "required": 7,
+      "outOf": 8
+    }
+  ],
+  "environment": {
+    "commands": "Node.js 24.19.0 on Windows. Set CHROME_EXE to a compatible headless Chromium (used 1259). Extract tarballs in fixtures/PROJECT with the topmost directory removed, materializing relative symlinks; for todomvc only extract examples/javascript-es6 as the root. From the lab folder: npm install --no-save --ignore-scripts todomvc-common@1.0.5 todomvc-app-css@2.4.2 esbuild@0.25.5 playwright-core@1.61.1 @date-fns/tz@1.2.0 @kurkle/color@0.3.4 @types/node@22.13.0 typescript@5.7.3 vue@3.5.13 vue-demi@0.14.10. To replay without any model calls: for each set name (cases, unseen, fresh), set SET to that name, ARM to v4 and run node grade.mjs. Candidate templates are stored separately. Executing compare.mjs requires the matching project source at cwd, OMP CLI access and extra model usage if any slots are missing. The holdout probe module names are unseen.mjs and fresh.mjs.",
+    "dependencies": {
+      "todomvc-common": "1.0.5",
+      "todomvc-app-css": "2.4.2",
+      "esbuild": "0.25.5",
+      "playwright-core": "1.61.1",
+      "@date-fns/tz": "1.2.0",
+      "@kurkle/color": "0.3.4",
+      "@types/node": "22.13.0",
+      "typescript": "5.7.3",
+      "vue": "3.5.13",
+      "vue-demi": "0.14.10"
+    }
+  },
+  "excluded_events": [
+    {
+      "slot": "filters-v3-1-product.json",
+      "tokens": 64298,
+      "ms": 35243,
+      "cost": 0.1439632,
+      "status": 0,
+      "kind": null,
+      "calls": [
+        "grep",
+        "read",
+        "grep",
+        "read",
+        "read",
+        "grep",
+        "grep",
+        "report_issue"
+      ]
+    },
+    {
+      "slot": "hydrate-v4-2-product.json",
+      "tokens": 21436,
+      "ms": 11827,
+      "cost": 0.0373376,
+      "status": 0,
+      "kind": null,
+      "calls": [
+        "grep",
+        "read",
+        "grep",
+        "read",
+        "report_issue"
+      ]
+    },
+    {
+      "slot": "legend-v4-2-product.json",
+      "tokens": 92936,
+      "ms": 45402,
+      "cost": 0.22899540000000002,
+      "status": 0,
+      "kind": null,
+      "calls": [
+        "read",
+        "read",
+        "grep",
+        "read",
+        "read",
+        "read",
+        "report_issue"
+      ]
+    }
+  ],
+  "comparability": [
+    "First eight raw products are from the earlier study, all bytes, model, input hashes and grades rechecked, prior excluded calls documented separately. New and previous comparison baselines not regenerated for each candidate. Time and USD cover accepted model streams for paired implementation requests incl corresponding rewrites; estimated, not a bill. Prompt-only controls and discarded streams not in the per-arm cost.",
+    "Strict scores include every output even if the generated JSON failed to apply. Cases and unseen are development data as of v4. Fresh is the final untouched group. Individual test assertions are correlated. Task-level sign-flip is exploratory and not corrected for model selection.",
+    "Visual caveat: on the original Chart.js task the vertical 360px probe checks clicking and state, not every painted pixel. The narrow canvas sometimes clips text even with correct behavior. No screenshot equivalence assumed.",
+    "See development-rounds.json for earlier versions and the initial diagnostic replay. Initial driver did not press the advertised slash key and ran the optional Escape check before the clear check; the same functional conditions were replayed in all saved arms."
+  ],
+  "development": {
+    "aggregate": {
+      "raw": {
+        "passed": 13,
+        "checks": 140,
+        "max": 150,
+        "extra": 34,
+        "possibleExtras": 36,
+        "applies": 15,
+        "n": 16,
+        "usd": 2.248157,
+        "medianSeconds": 26.83,
+        "meanSeconds": 35.28,
+        "tokens": 634291
+      },
+      "v4": {
+        "passed": 15,
+        "checks": 149,
+        "max": 150,
+        "extra": 35,
+        "possibleExtras": 36,
+        "applies": 16,
+        "n": 16,
+        "usd": 4.817086,
+        "medianSeconds": 64.06,
+        "meanSeconds": 84.0,
+        "tokens": 1504641
+      }
+    },
+    "per_task_delta": {
+      "hydrate": 1,
+      "filters": 1,
+      "fractions": 0,
+      "legend": 0,
+      "bykey": 0,
+      "weekends": 0,
+      "search": -1,
+      "undo": 1
+    },
+    "exploratory_two_sided_sign_flip": 0.625
+  },
+  "heldOut": {
+    "raw": {
+      "summary": {
+        "passed": 2,
+        "checks": 30,
+        "max": 32,
+        "extra": 8,
+        "possibleExtras": 8,
+        "applies": 4,
+        "n": 4,
+        "tokens": 113546,
+        "usd": 0.328955,
+        "medianSec": 22.24,
+        "meanSec": 23.03,
+        "observed_transients": 0
+      },
+      "by_case": {
+        "holidays": [
+          8,
+          8
+        ],
+        "paused": [
+          7,
+          7
+        ]
+      },
+      "runs": [
+        {
+          "id": "holidays",
+          "sample": 1,
+          "applies": true,
+          "passed": 1,
+          "checks": 8,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [],
+          "ms": 17363,
+          "cost": 0.060202000000000006
+        },
+        {
+          "id": "holidays",
+          "sample": 2,
+          "applies": true,
+          "passed": 1,
+          "checks": 8,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [],
+          "ms": 30280,
+          "cost": 0.08794660000000001
+        },
+        {
+          "id": "paused",
+          "sample": 1,
+          "applies": true,
+          "passed": 0,
+          "checks": 7,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [
+            "predicate runs once per eligible key, not on idle rows"
+          ],
+          "ms": 25574,
+          "cost": 0.10274180000000001
+        },
+        {
+          "id": "paused",
+          "sample": 2,
+          "applies": true,
+          "passed": 0,
+          "checks": 7,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [
+            "predicate runs once per eligible key, not on idle rows"
+          ],
+          "ms": 18903,
+          "cost": 0.0780642
+        }
+      ]
+    },
+    "v4": {
+      "rewrites": {
+        "n": 4,
+        "same": 0,
+        "append": 4,
+        "avgChars": 1507.2,
+        "tools": 16,
+        "warnings": 0,
+        "overshoot": 0,
+        "meanCharsWorkOnly": 1507.2
+      },
+      "summary": {
+        "passed": 3,
+        "checks": 31,
+        "max": 32,
+        "extra": 8,
+        "possibleExtras": 8,
+        "applies": 4,
+        "n": 4,
+        "tokens": 358385,
+        "usd": 0.945426,
+        "medianSec": 60.44,
+        "meanSec": 59.32,
+        "observed_transients": 0
+      },
+      "by_case": {
+        "holidays": [
+          8,
+          8
+        ],
+        "paused": [
+          8,
+          7
+        ]
+      },
+      "runs": [
+        {
+          "id": "holidays",
+          "sample": 1,
+          "applies": true,
+          "passed": 1,
+          "checks": 8,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [],
+          "ms": 48192,
+          "cost": 0.1802732
+        },
+        {
+          "id": "holidays",
+          "sample": 2,
+          "applies": true,
+          "passed": 1,
+          "checks": 8,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [],
+          "ms": 68204,
+          "cost": 0.223669
+        },
+        {
+          "id": "paused",
+          "sample": 1,
+          "applies": true,
+          "passed": 1,
+          "checks": 8,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [],
+          "ms": 66300,
+          "cost": 0.2992302
+        },
+        {
+          "id": "paused",
+          "sample": 2,
+          "applies": true,
+          "passed": 0,
+          "checks": 7,
+          "max": 8,
+          "extra": 2,
+          "possibleExtras": 2,
+          "errors": [
+            "predicate runs once per eligible key, not on idle rows"
+          ],
+          "ms": 54583,
+          "cost": 0.2422532
+        }
+      ]
+    }
+  },
+  "lookup_ceilings": {
+    "fast": 6,
+    "full": 9,
+    "max": 12,
+    "implementation": 24
+  },
+  "interpretation": "Primary improvement measured on fixed tasks. After v3, both cases and unseen became development data. The last group (fresh) is two new tasks, not new repositories, two runs each. The main differences are first-listener consistency, generic consumer type compatibility, a failed raw patch that attempted to create an existing CSS file, and filtering a predicate before calling it on non-fetching rows. One additional failure for the selected version on search state after clearing. This comparison does not establish general superiority, productivity or statistical significance.",
+  "sensitivity": {
+    "paired_slots_without_failed_raw_apply": {
+      "raw": {
+        "n": 19,
+        "full": 15,
+        "checks": 170,
+        "required": 174
+      },
+      "v4": {
+        "n": 19,
+        "full": 17,
+        "checks": 172,
+        "required": 174
+      }
+    },
+    "notes": "Descriptive only, not the primary metric. Excluding the entire paired undo-1 slot removes an eight-check zero. The remaining total still favors v4, but the probes are related."
+  },
+  "meanRewriteSeconds": 18.01
+}

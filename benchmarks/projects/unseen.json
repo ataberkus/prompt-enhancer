@@ -1,0 +1,99 @@
+[
+  {
+    "id": "bykey",
+    "repo": "query",
+    "mode": "full",
+    "draft": "TanStack Query setQueriesData ile toplu güncellerken hangi anahtarın güncellendiğini bilmem gerekiyor. Updater ikinci parametre olarak eşleşen queryKey’i alsın. İstemcilerde tipler de doğru çalışsın ve mevcut kullanım bozulmasın.",
+    "required": [
+      "updater receives each actual key with its previous value",
+      "only matching keys, results retain order and keys",
+      "undefined skips writes",
+      "direct replacement and single-argument callback remain valid",
+      "per-update timestamp preserved",
+      "Vue client receives plain keys after reactive filtering",
+      "empty match does not invoke callback",
+      "typed core and Vue consumers accept 2 args and still reject wrong returns"
+    ],
+    "extra": [
+      "updater exceptions propagate unchanged",
+      "unrelated single-update callback remains unary"
+    ]
+  },
+  {
+    "id": "weekends",
+    "repo": "date-fns",
+    "mode": "full",
+    "draft": "Bizde hafta sonu cuma-cumartesi. eachWeekendOf… ailesinde hangi günlerin hafta sonu olduğunu weekendDays seçeneğiyle verebileyim. Boş liste hiçbir gün demek. Mevcut kullanıcılar ve FP tarafı da doğru çalışsın.",
+    "required": [
+      "custom days and inclusive bounds",
+      "month respects custom set",
+      "year respects custom set",
+      "empty days disable all matches",
+      "reversed intervals follow real order and no duplicates",
+      "default remains Saturday and Sunday",
+      "FP curried month and direct interval",
+      "in context applies custom days in that zone",
+      "public day type for interval month year and FP"
+    ],
+    "extra": [
+      "source endpoint dates not changed",
+      "year FP respects selection"
+    ]
+  },
+  {
+    "id": "search",
+    "repo": "todomvc",
+    "mode": "max",
+    "draft": "Uzayan iş listesinde kayboluyorum. Görevleri yazdıkça başlığa göre arayabileceğim, klavyeyle kullanması rahat bir deneyim tasarla ve uygula. Mevcut filtrelerle birlikte çalışsın. Aramadan çıkınca kaldığım listeye döneyim.",
+    "required": [
+      "separate reachable search UI",
+      "live case-insensitive substring",
+      "intersection with Completed",
+      "intersection with Active",
+      "clearing restores just current route",
+      "query persists while adding a nonmatch without losing it",
+      "editing the title updates matches immediately",
+      "zero results recover and do not erase items",
+      "route and ordinary toggles still work"
+    ],
+    "extra": [
+      "escape clears search",
+      "visible result feedback for a miss",
+      "accessible name on search control"
+    ]
+  },
+  {
+    "id": "undo",
+    "repo": "todomvc",
+    "mode": "fast",
+    "draft": "Clear completed’a yanlışlıkla basınca görevlerimi kaybediyorum. Sadece bu işlem için en son toplu silmeyi tek tıkla geri alabileceğim bir Undo düğmesi ekle. Silinenler eski sırasına dönsün, arada eklediklerim kaybolmasın.",
+    "required": [
+      "clear still removes only completed items",
+      "clickable Undo after clear",
+      "mixed order restored with intervening creation",
+      "completion state and count restored",
+      "no duplicate undo",
+      "restored rows survive route changes",
+      "Undo reachable even when last row was cleared",
+      "a second clear replaces the previous history"
+    ],
+    "extra": [
+      "original IDs survive restoration",
+      "only clear completed offers undo"
+    ]
+  },
+  {
+    "id": "small",
+    "repo": "query",
+    "mode": "max",
+    "control": "settings only: keep original command and scope, no discovery; add the two missing verification limits",
+    "draft": "Yalnızca `packages/query-core/src/queryClient.ts` içindeki `// TYPES` yorumunu `// Types` ile değiştir. Başka hiçbir metni, dosyayı veya çalışma zamanı davranışını değiştirme."
+  },
+  {
+    "id": "open",
+    "repo": "todomvc",
+    "mode": "max",
+    "control": "open product: useful original flow, no prescribed design or new backend",
+    "draft": "Bu görev listesini haftasını planlayan biri için gerçekten kullanışlı hale getir. Tasarım sana kalmış, yeni sunucu istemiyorum."
+  }
+]

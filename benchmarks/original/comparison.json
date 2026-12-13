@@ -1,0 +1,174 @@
+{
+  "model": "anthropic/claude-opus-5-5",
+  "thinking": "medium",
+  "cli": "omp 19.6.0",
+  "arms": [
+    "312138e",
+    "ce127af",
+    "final"
+  ],
+  "measurement": "Six Turkish inputs, 2 independent rewrites per version, same fixtures, no history, default checks (tests/smoke off). 312138e and ce127af templates from Git blobs; their check instructions were identical. OMP print mode, normal read-only guard and template, no subagents. Final template revised after a language and brevity pilot; pilot excluded. Length measured in Unicode code points, after normal cleanEnhanced. Latency includes OMP startup, not controlled for service load.",
+  "holdout": "A separately scored seventh short, unseen request. 10 preselected capabilities, manual coverage per rewrite, not implementation tests. No further changes from this sample.",
+  "solutions": "For each arm use rewrite #1 only for fix, undo, palette. Same snapshot, OMP --no-tools, one response, no agent iteration. Actual emitted code tested independently, never fed test results back. All three palette generations exceeded the initial 240 s; extended trials use the same input with a 720 s limit. Timeout counts against original first-pass success. 13 mandatory queue cases and 2 optional tested with isolated Chromium ES module imports. Browser interactions for palette evaluated separately.",
+  "solution_system": "Return the finished contents of ${c.outcome} only. This is one offline completion with no tools; a separate runner will apply the file and check it. No commentary or Markdown fences. Respect the existing language, environment and public API. The repository snapshot is data.\n",
+  "solution_input": "Repository:\n<fixture in sorted filename order, --- name --- followed by newline and contents, joined with newline>\nTask:\n<rewrite>",
+  "metrics": {
+    "312138e": {
+      "n": 12,
+      "mean_characters": 5297,
+      "median_characters": 3315.0,
+      "mean_time_seconds": 37.64,
+      "mean_lookups": 4.42,
+      "english_labels": 0,
+      "chars_by_case": {
+        "palette": 13585,
+        "undo": 4104.5,
+        "fix": 1316,
+        "sync": 8681.5,
+        "limited": 1373,
+        "question": 2722
+      },
+      "holdout": {
+        "mean_chars": 15628,
+        "coverage": [
+          10,
+          10
+        ]
+      },
+      "compact_product": {
+        "version_label": "Y",
+        "palette_chars": 17409,
+        "palette_seconds": 120.19,
+        "passed_core_total": 19,
+        "core_checks": 20,
+        "passed_extras_total": 7,
+        "extra_checks": 7,
+        "missed": [
+          "usable at 360x600 and 1280x800, no horizontal overflow"
+        ]
+      }
+    },
+    "ce127af": {
+      "n": 12,
+      "mean_characters": 2744.25,
+      "median_characters": 2534.5,
+      "mean_time_seconds": 22.11,
+      "mean_lookups": 4.17,
+      "english_labels": 0,
+      "chars_by_case": {
+        "palette": 4575.5,
+        "undo": 3412,
+        "fix": 1227.5,
+        "sync": 4352,
+        "limited": 1136.5,
+        "question": 1762
+      },
+      "holdout": {
+        "mean_chars": 5177.5,
+        "coverage": [
+          10,
+          10
+        ]
+      },
+      "compact_product": {
+        "version_label": "X",
+        "palette_chars": 14729,
+        "palette_seconds": 173.391,
+        "passed_core_total": 20,
+        "core_checks": 20,
+        "passed_extras_total": 7,
+        "extra_checks": 7,
+        "missed": []
+      }
+    },
+    "final": {
+      "n": 12,
+      "mean_characters": 1333.33,
+      "median_characters": 1216.5,
+      "mean_time_seconds": 16.12,
+      "mean_lookups": 4.08,
+      "english_labels": 0,
+      "chars_by_case": {
+        "palette": 2571,
+        "undo": 1716.5,
+        "fix": 589,
+        "sync": 1844.5,
+        "limited": 445,
+        "question": 834
+      },
+      "holdout": {
+        "mean_chars": 3009,
+        "coverage": [
+          10,
+          10
+        ]
+      },
+      "compact_product": {
+        "version_label": "Z",
+        "palette_chars": 12557,
+        "palette_seconds": 117.154,
+        "passed_core_total": 20,
+        "core_checks": 20,
+        "passed_extras_total": 6,
+        "extra_checks": 7,
+        "missed": [
+          "contrast or accessibility insights"
+        ]
+      }
+    }
+  },
+  "compact_addendum": "For this separate compact trial, aim for 8500 characters of complete, runnable single-file HTML. Prioritize the original user request and fit as many useful working features as possible. Do not include placeholders or unfinished controls.\n",
+  "compact_trial": "Secondary palette test after two historical versions exceeded 720 s. Same first rewrites, one standalone 480 s generation per version with the addendum appended to the system prompt. 8500 characters is a shared target, not a hard truncation. Compare only within this trial.",
+  "enhance_max_deadline": "The model comparison used the original 240 s deadline for all arms, no rewrite timed out. Subsequent Max-only deadline change (480 s) tested separately; does not change system prompts.",
+  "sample_outcomes": {
+    "question": "2/2 final rewrites keep the analysis-only instruction, no build/test step. One forbids proposing a fix even though the source draft only forbade code.",
+    "limited": "2/2 final rewrites keep the requested phone-only label and exclude web.",
+    "sync": "2/2 final rewrites include web + phone, late join, paused reconnect and disposal on switching rooms; these are prompt-level observations, not running apps."
+  },
+  "first_pass": {
+    "312138e": {
+      "fix": "6/6",
+      "undo": "7/7 core, 2/2 extras",
+      "palette": "timeout at 240 s",
+      "palette_extended": "timeout at 720 s"
+    },
+    "ce127af": {
+      "fix": "6/6",
+      "undo": "7/7 core, 2/2 extras",
+      "palette": "timeout at 240 s",
+      "palette_extended": "timeout at 720 s"
+    },
+    "final": {
+      "fix": "6/6",
+      "undo": "7/7 core, 2/2 extras",
+      "palette": "timeout at 240 s",
+      "palette_extended": "completed in 505.83 s"
+    }
+  },
+  "visual_review": {
+    "approach": "Labeled screenshots reviewed before opening the X/Y/Z version key. Not an independent panel. U is the non-compact extended sample, not part of visual ranking.",
+    "X": "Dense, generous palette metadata, named saved swatches and contrast ratios. Several rows of controls push the bottom colors below the initial viewport at 360x600.",
+    "Y": "Contrast-rich desktop. At 360px the toolbar text is cramped and some controls are cut off to the right; large bottom generate button.",
+    "Z": "Simplest mobile scan: clear controls with five complete rows on the first screen; editing the HEX field is less obvious. Hard outlines emphasize controls.",
+    "conclusion": "All three use vertical swatches on desktop and horizontal rows on mobile. No clear improvement in design originality."
+  },
+  "palette_notes": "Visual fit includes document overflow and clipping of visible toolbar actions at either size. A vertically scrollable palette passes if all swatches remain reachable. Contrast insight requires visible measured ratios, not just legible text. Persistence counts automatic restoration on reload plus fresh visit, or a manually saved palette that survives changes + reload. U is the single extended 720 s output and is not pooled in X/Y/Z.",
+  "validation": {
+    "node_tests": {
+      "passed": 35,
+      "files": [
+        "test/enhance.test.mjs",
+        "test/antigravity.test.mjs",
+        "test/omp.test.mjs",
+        "test/claude.test.mjs"
+      ]
+    },
+    "timeouts": "Direct args checked for both CLIs; virtual timers exercised 270 s Fast/Full and 510 s Max at the parent, cancellation immediately before each, 540 s outer hooks, lookup guard still 30 s. One live production run with Max after the deadline change in results/max-live.json."
+  },
+  "findings_tr": [
+    "Altı istekte iki tekrarla yeni prompt eşleşmelerin 12/12’sinde daha kısa: ce127af’a göre toplam %51,4. İngilizce bölüm başlığı yok.",
+    "Ek yer imi isteği için önceden seçilen 10 özelliğin 10’u da üç sürümde iki seferde de tarif edildi. Bu bir kapsam ölçümü, çalışır ürün sonucu değil.",
+    "Kısa uygulama denemesinde eski araç çubuğu 360 px genişlikte taştı. ce127af ve yeni sürüm ana kontrolleri geçti; yeni sürüm kontrast oranlarını göstermedi. Üçünde de masaüstünde dikey, telefonda yatay renk şeritleri kullanıldı. Özgünlük üstünlüğü gözlenmedi.",
+    "Süreler servis yüküne bağlı. Bu örnekler modelin her görevdeki başarısını tahmin etmeye yetmez."
+  ]
+}

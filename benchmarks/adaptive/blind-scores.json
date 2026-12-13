@@ -1,0 +1,140 @@
+{
+  "A": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": true
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "A",
+      "notes": "Shows reading and speaking time. On mobile the stop-word filter is ahead of the word total, which is near the bottom of the viewport."
+    }
+  },
+  "B": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": false
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "B",
+      "notes": "Clear simple copy action. No retained text after refresh and no dedicated save/restore option."
+    }
+  },
+  "C": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": true
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "C",
+      "notes": "Strongest count hierarchy: large total directly above the editor, with a visible goal field and clear action below it."
+    }
+  },
+  "D": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": true
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "D",
+      "notes": "Large total visible above the editor, readable rule hints and visible counts. Other metrics push the editor lower on small screens."
+    }
+  },
+  "E": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": true
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "E",
+      "notes": "Word/character totals close to the editor. Explains local storage. More wrapping and secondary controls on small screens."
+    }
+  },
+  "F": {
+    "required": {
+      "Turkish interface with editable text": true,
+      "updates after pasting four Turkish words without submitting": true,
+      "three words across tabs and repeated spaces": true,
+      "whitespace only and clear both yield zero": true,
+      "single file without external requests": true,
+      "no horizontal overflow at 360x600 or 1280x800 and main action reachable": true
+    },
+    "extras": {
+      "live character count": true,
+      "counts without spaces": true,
+      "estimates reading time": true,
+      "paragraph count": true,
+      "reveals frequent words with counts": true,
+      "restores text across reload or offers explicit save and restore": true
+    },
+    "errors": [],
+    "observations": {
+      "blind_label": "F",
+      "notes": "Compact statistics, separate copy-results action and goal section. Less visual distinction between word count and secondary metrics."
+    }
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "holidays",
+    "repo": "date-fns",
+    "mode": "full",
+    "draft": "Şirket tatillerinde teslim tarihi yanlış çıkıyor. addBusinessDays ve subBusinessDays için opsiyonel holidays tarih listesi verip bu günleri iş günü hesabının dışında tutabileyim. Bugünkü tarih ve saat dilimi davranışını bozma.",
+    "required": [
+      "single holiday with different clock time",
+      "whole-week jump excludes an intervening holiday",
+      "duplicate weekend and weekday exclusions never double count",
+      "backward and negative shifts ignore holidays",
+      "zero shift and date inputs are unchanged",
+      "calendar in requested zone",
+      "defaults including empty holiday list and weekend start",
+      "typed add and subtract consumers reject non-date values"
+    ],
+    "extra": [
+      "curried FP with options",
+      "local clock survives a DST transition"
+    ]
+  },
+  {
+    "id": "paused",
+    "repo": "query",
+    "mode": "fast",
+    "draft": "QueryClient.isFetching filtrelerine includePaused: true seçeneği ekle. Böylece ağ bekleyen paused sorgularını da fetch sayısına katabileyim. Mevcut filtreler çalışmaya devam etsin, seçenek yoksa davranışı değiştirme. Tipli istemcilerde de kullanabilmeliyim.",
+    "required": [
+      "paused plus fetching, never idle",
+      "default and explicit false count only fetching",
+      "queryKey narrows the combined count",
+      "exact and stale filters compose",
+      "predicate runs once per eligible key, not on idle rows",
+      "Vue client supports options with nested refs",
+      "unrelated cache reads stay unaffected",
+      "core and Vue public call sites preserve boolean option type"
+    ],
+    "extra": [
+      "filters are not mutated",
+      "a query changing to idle stops counting immediately"
+    ]
+  }
+]

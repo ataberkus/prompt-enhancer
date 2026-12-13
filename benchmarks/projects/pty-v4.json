@@ -1,0 +1,18 @@
+{
+  "model": "anthropic/claude-opus-5-5",
+  "effort": "medium",
+  "draft": "Yalnızca `packages/query-core/src/queryClient.ts` içindeki `// TYPES` yorumunu `// Types` ile değiştir. Başka hiçbir metni, dosyayı veya çalışma zamanı davranışını değiştirme.",
+  "enhanced": [
+    "Prompt enhanced. Press alt+e to restore your draft.",
+    "╰─ Yalnızca `packages/query-core/src/queryClient.ts` içindeki `// TYPES` yorumunu `// Types` ile değiştir. Başka hiçbir metni, dosyayı veya",
+    "çalışma zamanı davranışını değiştirme.",
+    "Kontroller: depodaki ilgili mevcut otomatik kontroller geçmeli. Yeni test ekleme ve hiçbir smoke run yapma, normalde gerekse bile."
+  ],
+  "restored": [
+    "Restored your draft.",
+    "╰─ Yalnızca `packages/query-core/src/queryClient.ts` içindeki `// TYPES` yorumunu `// Types` ile değiştir. Başka hiçbir metni, dosyayı veya",
+    "çalışma zamanı davranışını değiştirme."
+  ],
+  "markupPresent": false,
+  "submitted": false
+}

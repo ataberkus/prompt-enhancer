@@ -1,0 +1,29 @@
+{
+  "query": {
+    "upstream": "https://github.com/TanStack/query/tree/v5.66.0",
+    "sha256": "39016a26b19d34d67fbd0ef6ff2c35109052d4d63a6f7bde4ea2259400595140",
+    "files": 1658,
+    "materialized_symlinks": 53,
+    "source_files": 845
+  },
+  "date-fns": {
+    "upstream": "https://github.com/date-fns/date-fns/tree/v4.1.0",
+    "sha256": "a6694304fccc35587f954f4b79adbbeb9a0c66256a13e48ac0488b55f6616257",
+    "files": 1727,
+    "materialized_symlinks": 0,
+    "source_files": 1553
+  },
+  "Chart.js": {
+    "upstream": "https://github.com/chartjs/Chart.js/tree/v4.4.7",
+    "sha256": "040bc26b32e4dbd0863ea7325defe60ba2737733d99e16ccb7e65d18b675b2b9",
+    "files": 1730,
+    "materialized_symlinks": 0,
+    "source_files": 723
+  },
+  "todomvc": {
+    "upstream": "https://github.com/tastejs/todomvc/tree/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/javascript-es6",
+    "archive": "https://codeload.github.com/tastejs/todomvc/tar.gz/ff43b02e59dfa604386bb382034b2cd07c2bcd8a",
+    "sha256": "22fd7c5251b636773561cc0ab606896f48c8dbcad80e79b427989bfc0e134718",
+    "files": 22
+  }
+}

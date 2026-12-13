@@ -1,0 +1,64 @@
+{
+  "tests": {
+    "command": "node --test --test-reporter=spec test/enhance.test.mjs test/omp.test.mjs test/antigravity.test.mjs test/claude.test.mjs",
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0
+  },
+  "prompt_parity": "Live prompt output matched archive v4 across 4 hosts x 3 modes x 4 settings combinations (48).",
+  "pty": "pty-v4.json",
+  "controls": {
+    "ready": [
+      {
+        "style": "keep",
+        "lookups": 0,
+        "chars": 333
+      },
+      {
+        "style": "keep",
+        "lookups": 0,
+        "chars": 333
+      }
+    ],
+    "inspect": [
+      {
+        "style": "keep",
+        "lookups": 0,
+        "chars": 125
+      },
+      {
+        "style": "append",
+        "lookups": 1,
+        "chars": 290
+      }
+    ],
+    "small": [
+      {
+        "style": "append",
+        "lookups": 0,
+        "chars": 300
+      },
+      {
+        "style": "append",
+        "lookups": 0,
+        "chars": 342
+      }
+    ],
+    "open": [
+      {
+        "style": "append",
+        "lookups": 8,
+        "chars": 1928
+      },
+      {
+        "style": "rewrite",
+        "lookups": 6,
+        "chars": 2440
+      }
+    ]
+  },
+  "qualitative_review": "Both ready drafts stayed identical with no tool calls. Narrow change kept its exact text and added only verification guidance, no lookups in either run. Both question-only outcomes remained questions. Both weekly planner prompts offered a user benefit without dictating a design or new server. These four control pairs are excluded from overall patch scores.",
+  "layout": "In both v4 snapshots of the vertical narrow case Show less is legible at 360px whereas both raw snapshots clip the last word (also v3). Visual review only; no extra points.",
+  "remaining_issue": "search-v4-2 cleared an intentionally selected filter after clearing the search field. Counted as a failed case even though it matches one plausible interpretation of returning to the prior list.",
+  "additional_miss": "paused-v4-2 had correct counts but called the predicate on an idle row, matching both raw cases. Neither solution was hand-corrected."
+}

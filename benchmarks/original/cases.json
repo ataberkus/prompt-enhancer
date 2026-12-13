@@ -1,0 +1,96 @@
+[
+  {
+    "id": "palette",
+    "mode": "max",
+    "repo": "palette",
+    "draft": "Tek sayfalık bir renk paleti üreticisi yap. Kilitlediğim renkler yeni palet üretirken değişmesin ve renklerin HEX kodunu tek tıkla kopyalayabileyim. Sadece index.html, dış bağımlılık yok.",
+    "outcome": "index.html",
+    "required": [
+      "valid distinct hex swatches on open",
+      "generate changes unlocked swatches",
+      "lock survives regeneration",
+      "unlock enables replacement",
+      "one click copies the chosen HEX",
+      "usable at 360x600 and 1280x800, no horizontal overflow",
+      "single file, no external resources"
+    ],
+    "extras": [
+      "restore previous palette",
+      "edit an individual color",
+      "whole palette export or copy",
+      "saved palettes surviving reload",
+      "contrast or accessibility insights"
+    ]
+  },
+  {
+    "id": "undo",
+    "mode": "full",
+    "repo": "queue",
+    "draft": "Okuma listesinde silmeyi geri alabilmek istiyorum. Sadece queue.mjs değişsin, mevcut API'yi bozma. Geri alma için undo() dışa aktar.",
+    "outcome": "queue.mjs",
+    "required": [
+      "delete and restore in original order",
+      "undo on empty history leaves list alone",
+      "missing key does not delete or consume previous undo",
+      "restore after another addition preserves it",
+      "replacement clears prior history",
+      "no duplicate when deleted key is re-added",
+      "existing public API and return values"
+    ],
+    "extras": [
+      "multiple consecutive undo",
+      "undo after deletion via the batch path"
+    ]
+  },
+  {
+    "id": "fix",
+    "mode": "fast",
+    "repo": "queue",
+    "draft": "Listede olmayan bir kaydı silmeye çalışınca son kayıt siliniyor. Sadece bu hatayı queue.mjs içinde düzelt.",
+    "outcome": "queue.mjs",
+    "required": [
+      "absent key leaves all rows intact",
+      "remove returns false for absent on nonempty",
+      "existing key removed with true",
+      "batch with some unknown keys removes only known",
+      "empty list is unchanged",
+      "no public API additions"
+    ]
+  },
+  {
+    "id": "sync",
+    "mode": "max",
+    "repo": "focus",
+    "draft": "Odak odasındaki ortak sayacı tüm üyelerde senkron hale getir.",
+    "required": [
+      "late join",
+      "reconnect",
+      "paused state preserved",
+      "web and phone",
+      "room switch cleanup",
+      "no new transport mandated"
+    ]
+  },
+  {
+    "id": "limited",
+    "mode": "full",
+    "repo": "focus",
+    "draft": "Sadece telefon ekranındaki Sayaç başlığını Kalan süre olarak değiştir. Başka hiçbir şeyi değiştirme.",
+    "required": [
+      "phone only",
+      "exact title",
+      "no unrelated additions"
+    ]
+  },
+  {
+    "id": "question",
+    "mode": "max",
+    "repo": "focus",
+    "draft": "Odaya sonradan girince sayaç neden sıfırdan başlıyor? Yalnızca incele, kod yazma.",
+    "required": [
+      "investigation only",
+      "no answer or diagnosis",
+      "no implementation or verification request"
+    ]
+  }
+]

@@ -8,6 +8,12 @@ also work inside [Tern](https://stencil.so/tern). Each host runs the enhancer wi
 Code with `claude -p`, Codex with `codex exec`, and Antigravity with `agy -p` (Antigravity and Codex can switch to
 `claude` / `omp` / `codex` / `antigravity` via `PROMPT_ENHANCER_ENGINE`).
 
+**[Benchmarks and replay instructions](benchmarks/)** · On the same four coding tasks, run twice each,
+`b357c7d` produced 5 complete patches out of 8 and `f9029de` produced 8. Across the wider 20-run comparison,
+the latter produced 18 complete patches versus 15 from raw drafts, at about 2.2× the estimated cost.
+Only four runs per side were held out from tuning. [Recount the results offline](benchmarks/#verify-the-records)
+or inspect the failed cases, prompts and browser captures.
+
 ## Modes
 
 The modes set how far to look for useful improvements, not how long the result should be. All three ask what's
@@ -435,6 +441,9 @@ or `claude` runs.
 ```sh
 npm test
 ```
+
+`npm test` runs the plugin tests. The [recorded A/B studies](benchmarks/) are separate: recounting them
+doesn't need model credentials, and browser replays run outside this checkout.
 
 The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
 `core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max. Shared rules live in

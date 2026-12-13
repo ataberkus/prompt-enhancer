@@ -1,0 +1,11 @@
+{
+  "trials": 2,
+  "sets": {
+    "original": "cases.json",
+    "holdout": "unseen.json"
+  },
+  "primary": "Fixed original 4 tasks x 2 repeats. Improve both complete delivery > 6/8 and required checks > 80/82 versus the eight unedited original raw artifacts; same system, source versions and probes. No changing the prompts supplied to the implementing model after generation. Store and report all candidates.",
+  "secondary": "4 additional task pairs x 2, fresh raw and unchanged candidate, evaluated only after passing the original. Also compare aggregate complete and required totals. Never claim a holdout win on a tie. Any subsequent tuning on a task is development, not fresh validation. Control prompts outside pass counts.",
+  "ties": "Report failures including mechanical patch failures. Track elapsed time and tokens separately. No cherry-picking slots. Invalid model, tool-scope, and empty transport failures are not results and may be rerun with logged interruptions. Nonempty broken responses always count.",
+  "implementation": "OMP anthropic/claude-opus-5-5 medium, 24 read-only calls, no editing or repair during generation. Verify frozen patch on real project behind isolated browser. Controls in cases and unseen. Strict unique exact replacement; typed clients compiled separately. Same checks across every arm."
+}
