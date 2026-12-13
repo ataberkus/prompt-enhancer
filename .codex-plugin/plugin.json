@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
 	"version": "0.10.0",
-	"description": "Rewrites a prompt into a repo-grounded spec before it is sent: start a prompt with ::e or $enhance-full for the complete spec (lean and fast: ::ef or $enhance-fast; complete plus the best-in-class feature set: ::em or $enhance-max). No new tests or smoke runs unless PROMPT_ENHANCER_TESTS / PROMPT_ENHANCER_SMOKE or the draft ask for them.",
+	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::ef or $enhance-fast for essentials, ::e or $enhance-full for the complete flow, ::em or $enhance-max for distinctive features within scope. No new tests or smoke runs unless the settings or draft ask for them.",
 	"author": { "name": "ataberkus" },
 	"repository": "https://github.com/ataberkus/prompt-enhancer",
 	"keywords": ["prompt", "prompt-engineering", "spec", "codex"],
@@ -9,8 +9,8 @@
 	"hooks": "./codex/hooks.json",
 	"interface": {
 		"displayName": "Prompt Enhancer",
-		"shortDescription": "Turn a short draft into a repo-grounded spec before you send it",
-		"longDescription": "::e (or $enhance-full) rewrites your draft into a complete, repo-grounded spec in a separate read-only codex exec run; ::ef is lean and fast, ::em adds the best-in-class feature set. The draft never reaches the model, and the result is shown and copied to the clipboard.",
+		"shortDescription": "Fill gaps in coding prompts and preserve complete drafts",
+		"longDescription": "::e (or $enhance-full) completes the requested flow in a separate read-only codex exec run; ::ef fills only essential gaps, ::em adds distinctive features within scope. The draft is not submitted to the coding session. The result is shown and copied to the clipboard.",
 		"developerName": "ataberkus",
 		"category": "Coding",
 		"capabilities": ["Read"],

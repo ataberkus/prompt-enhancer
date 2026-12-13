@@ -7,7 +7,7 @@
 					{
 						"type": "command",
 						"command": "node \"${PLUGIN_ROOT}/codex/index.mjs\"",
-						"timeout": 300,
+						"timeout": 540,
 						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em, $enhance-*)…"
 					}
 				]

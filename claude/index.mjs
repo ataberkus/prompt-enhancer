@@ -64,7 +64,7 @@ const block = (reason, keepDraft) => ({ decision: 'block', reason, hookSpecificO
 export function enhancedOutput(text, images = []) {
 	return block(appendMissingImages(text, images), false);
 }
-export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.', true);
+export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.', true);
 export function failedOutput(e, env = process.env) {
 	if (e?.name === 'AbortError') return block('Enhance cancelled.', true);
 	// spawn without a shell finds claude.exe but not an npm claude.cmd shim on Windows, and reports only `spawn claude ENOENT`.

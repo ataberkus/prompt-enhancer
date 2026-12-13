@@ -25,7 +25,7 @@ test('antigravity engine args, input and event parsing', t => {
 	const args = antigravityArgs({ model: 'gemini-4-neon-medium', thinking: 'high', mode: 'max' });
 	assert.deepEqual(args, [
 		'--input-format', 'stream-json', '--output-format', 'stream-json',
-		'--disable-slash-commands', '--print-timeout', '240s',
+		'--disable-slash-commands', '--print-timeout', '480s',
 		'--model', 'gemini-4-neon-medium', '--effort', 'high', '-p', '',
 	]);
 
@@ -231,6 +231,16 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	await registered.get(COMMANDS.full)();
 	assert.equal(editorText, 'add dark mode');
 	assert.equal(infos.at(-1), 'Restored your draft.');
+
+	// A ready selection must not create a no-op restore that swallows the next shortcut.
+	enhanceFn = async ({ draft }) => draft;
+	await registered.get(COMMANDS.max)();
+	assert.equal(clipboardText, editorText);
+	enhanceFn = async () => 'Change the accessible theme';
+	await registered.get(COMMANDS.fast)();
+	assert.equal(editorText, 'Change the accessible theme');
+	await registered.get(COMMANDS.fast)();
+	assert.equal(editorText, 'add dark mode');
 
 	// 3. Pressing shortcut while running cancels with AbortError
 	let aborted = false, started;

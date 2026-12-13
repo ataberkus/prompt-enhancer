@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a lean repo-grounded prompt with the request, what it cannot work without and every place it must reach (same as ::ef)
+description: Fill only essential gaps in a coding request, without adding features (same as ::ef)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

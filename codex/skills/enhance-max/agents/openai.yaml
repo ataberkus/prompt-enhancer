@@ -1,6 +1,6 @@
 interface:
   display_name: "Enhance (max)"
-  short_description: "Rewrite a draft into a best-in-class brief (same as ::em)"
+  short_description: "Add distinctive value within the requested scope (same as ::em)"
   default_prompt: "$enhance-max "
 policy:
   allow_implicit_invocation: false

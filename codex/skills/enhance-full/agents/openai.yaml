@@ -1,6 +1,6 @@
 interface:
   display_name: "Enhance (full)"
-  short_description: "Rewrite a draft into a complete repo-grounded spec (same as ::e)"
+  short_description: "Complete the main flow with relevant repo facts (same as ::e)"
   default_prompt: "$enhance-full "
 policy:
   allow_implicit_invocation: false

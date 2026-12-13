@@ -1,6 +1,6 @@
 # prompt-enhancer
 
-Turns a short coding-agent prompt into a complete, repo-grounded spec before you send it. It's the ✨ Enhance from
+Fills gaps in coding prompts before you send them, leaving complete drafts alone. It's the ✨ Enhance from
 [omp-companion](../omp-companion), packaged as an [oh-my-pi](https://github.com/can1357/oh-my-pi) extension, a
 [Claude Code](https://code.claude.com) plugin, a [Google Antigravity](https://antigravity.google) IDE extension, an
 Antigravity CLI (`agy`) plugin and an [OpenAI Codex](https://developers.openai.com/codex) CLI plugin; omp and Claude Code
@@ -10,26 +10,25 @@ Code with `claude -p`, Codex with `codex exec`, and Antigravity with `agy -p` (A
 
 ## Modes
 
-The three modes are a ladder, each holding everything of the one below it: fast ⊂ full ⊂ max. Nothing fast would name is
-missing from full, and max is never narrower than full; the larger feature set comes on top.
+The modes set how far to look for useful improvements, not how long the result should be. All three ask what's
+already clear, what the agent might miss, what would improve the outcome and which decisions to leave open.
+Only the resulting prompt is returned. A self-contained draft that already covers the task, constraints and
+applicable checks can come back exactly as written, without a repository lookup or a second model call.
 
-Every mode says **what and where, not how**: the goal, the places it must reach, the facts from the code the agent would
-otherwise spend turns finding, and the bar the result must meet. Implementation steps, build order, file plans, names to
-create, schemas and exact values you didn't give are left to the agent: the point is to let it think, since it does
-better work reasoning through the design itself than following a script written in advance. Requirements are written as outcomes ("no listener is left after `detach()`"), not fixes, and the only
-decisions put to you are **Open choices** you may want to make before sending (a default, a key binding, a new dependency).
-The shared rules are in `core/principle.md`.
+The brief says **what and where, not how**. It keeps your wording, exclusions and existing contracts. A small
+gap gets a small edit, even in max. Larger briefs group outcomes only where helpful. Questions stay questions;
+bug reports ask for a root-cause fix without new features. No implementation plan unless you supplied one.
 
 | Mode | omp | Claude Code | Codex | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- | :- |
-| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | `::ef`, `$enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
-| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 9 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, each named in one line with no build plan | 12 |
+| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | `::ef`, `$enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Only missing essentials and affected places; no new features | 6 |
+| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete the main flow, including [Reach](#reach), recovery and useful additions | 9 |
+| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and the hardest relevant quality constraints | 12 |
 
 ### Checks and settings
 
-Every mode ends its "Done when" (fast: "Verification") with the same checks: the agent runs the repo's existing
-typecheck, lint, unit-test or build commands, named exactly. Two settings, shared by all modes and both off by default,
+For code changes, every mode keeps checks already covered and adds missing ones in one short line.
+The agent runs applicable existing automated checks. Two settings, shared by all modes and both off by default,
 change the rest:
 
 | Setting | Off (default) | On |
@@ -45,63 +44,39 @@ or a smoke run gets them either way.
 ### Reach
 
 Full and max share the Reach rules (`core/reach.md`): a complete change works everywhere the repository makes it
-reachable, not only in the file the draft names. For a feature, something new, a redesign, or a report that something is
-missing or broken in one place, the enhancer
+reachable, within your limits. When adding a peer or filling a gap that may affect several places, the enhancer
 
 - takes a **sibling inventory**: it finds the closest existing thing of the same kind (another game, page, provider,
   command, setting, endpoint) and greps its identifier across the whole repository, native and platform folders included
   (`ios/`, `android/`, `native/`, `src-tauri/`, `desktop/`). Every place that lists, maps, switches on or registers the
-  sibling becomes a line of **Surfaces**, with the file that wires it, because a typecheck does not catch a missing
+  sibling within your scope is included with the file that wires it, because a typecheck does not catch a missing
   string-keyed entry;
-- allows **no escape hatches**: never "or skip it" or "if it does not fit, leave it out"; it says how a place fits (a
-  smaller variant, a scroll, another layout). Only what needs an account, server, licence, paid API or credentials the repo
-  doesn't have stays out, openly;
-- checks **capacity**: when the change adds to a list, menu, tab bar, grid or table, it counts the entries from the code and
-  says whether one more still fits on a phone, or how it scrolls, wraps or groups;
-- gives **layout facts**, since the agent can't see the screen: the box a UI renders in (a page, an overlay, a sheet,
+- keeps each such place required, leaving how it fits to the agent. A missing account, server, licence, paid API or
+  credentials is called out as a blocker;
+- checks **capacity** if adding an entry might crowd a list, grid or toolbar;
+- gives relevant **layout facts**: the box a UI renders in (a page, an overlay, a sheet,
   a sidebar, a modal) with its size, and the outcome to hold: it works at the narrowest phone width (about 360 px) and a
   short height (about 600 px), touch targets are at least 44 px, the actions stay visible, nothing overflows. How to lay
   it out is the agent's call;
 - keeps clients the agent can't build (Swift on Windows, say) as places to write; the agent reports which it didn't compile.
 
 Fast does a lighter version: one grep of the sibling's identifier when the draft says something is missing or broken in
-one place, and the places it must reach listed in its Notes.
+one place, with any other required locations inline.
 
-Added features (full, section 4 of `core/system.md`): for a feature or something new, the spec also lists the
-features the best products of its kind have that you didn't name, usually 3 to 8, each one short line naming the feature
-and what it gives you, not how to build it. `::e make a music player` gets a seek bar, volume and mute, shuffle and repeat, a queue,
-keyboard shortcuts and the like on top of play and pause. Your own choices win; what the repository already has, and what
-needs an account, server, paid API or credentials it doesn't have, is left out. A bug fix or a question gets none. Max mode
-goes further:
+### Product features
 
-The max mode is for building something, not for a precise change. It has two goals, both required, and neither replaces
-or shortens the other: **complete** (it works in every place and on every client the repository reaches, nothing
-half-done, deferred or skipped) and **beyond the brief** (the features and placements you didn't name or think of but the
-best products of its kind have). `::em make a music player` asks for a player with play and pause, previous and next, a
-seek bar with elapsed and remaining time, volume and mute, shuffle and repeat, a queue, keyboard shortcuts, remembered
-volume and position, and empty, loading and error states. Its prompt (`core/system-max.md`) has
+For open product work, full and max look for points where people get stuck, lose work or repeat effort.
+They name a checkable result for each useful addition, such as “Unmuting restores the previous volume.”
+There is no feature quota. The list is a floor within your scope, never permission to expand a closed request.
 
-- **Surfaces**: every place full would list for the same draft, one short line each, every one required. Max leaves
-  the engineering (Inferred requirements in full) for the agent to work out;
-- **Feature set**: usually 8 to 15 features you didn't think of, most valuable first, one short line each naming it
-  and what it gives the user, never how it works or how to build it. What any strong engineer adds unprompted (basic
-  empty, loading and error states, keyboard use) is left out and covered by Done when. Grouped as Core (what you asked for and what the product can't do
-  without), Expected (what every leading product of the kind has), Standout (shortcuts, remembered state, smart defaults,
-  undo…, plus placements you didn't think of: a world or 3D object, a native-only touch, a link into the repo's leagues,
-  stats or sharing) and Quality (only the product-specific qualities that are easy to miss). Features that need an
-  account, server, licence, paid API or credentials the repository doesn't have go on one Later line instead of being stubbed;
-- no Implementation plan: where it goes, which components to reuse and how to build it is the agent's call;
-- **Open choices**: only product decisions you may want to make before sending;
-- **Done when**: every Surface and feature works, as polished as the best products of its kind, and the
-  [checks](#checks-and-settings);
-- an **ambition line** in the Request, written for the task, never a generic "do your best": a concrete frame for how
-  good it must be ("make it the piece you would lead your showreel with") and the Feature set as a floor, not a ceiling,
-  so the agent may build more in the same spirit. Full adds one such sentence for a feature or something new; fast, bug
-  fixes and questions get none;
-- your own choices (a library, a layout, an exclusion) win over the features it adds. A bug fix gets the hardening of the
-  broken flow, not new features; a question stays a question.
+- **Full** distinguishes code-backed requirements from additions that make the main flow useful day to day.
+- **Max** also looks for a reason to choose this product over alternatives. For example, a shopping list could
+  help two shoppers avoid buying the same item. It prioritizes a coherent experience over more features.
+  Quality still matters for bounded work: a shared player must handle joining late and reconnecting while paused.
+  Core, Expected, Standout, Quality and Later are prompts for thought, not required headings.
 
-Everything else (restore, cancel, images, clipboard, settings) works the same in every mode.
+When a draft needs no changes, the composer or editor doesn't create a restore step. Commands that deliver a
+result to the clipboard still copy the original prompt.
 
 ## Use
 
@@ -303,9 +278,13 @@ omp's composer.
 
 Each enhance is one separate, locked-down agent run in the session's folder. It gets the mode's system prompt as text
 (`modes` in `core/enhance.mjs`): `core/system-fast.md` for fast, `core/system.md` for full, `core/system-max.md` for max.
-Their `{{reach}}` slot gets `core/reach.md` and their `{{checks}}` slot the check lines for the `tests` and `smoke`
-settings (`checks` in `core/enhance.mjs`); a slot without a part fails the enhance instead of reaching the model. It gets
-your draft and the last 6 turns of the conversation on stdin, and writes nothing.
+`core/principle.md` wraps the mode with shared instructions and the effective check settings. Full and max
+also use `core/reach.md` and `core/product.md`. Unresolved slots fail the run. The enhancer gets your draft
+and the last 6 turns of the conversation on stdin, and writes nothing.
+
+Max allows 480 s for prompt generation. Fast and full allow 240 s. The omp and Antigravity CLIs receive these limits
+directly. For every engine the parent stops the run after a further 30 s (510 s in max, 270 s otherwise). Shared host
+hooks allow 540 s so they don't cut max short.
 
 - **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 9 lookups (6 in fast mode, 12 in max) and no `.env` files
   (`core/guard.mjs`); every discovery provider, MCP, memory and other tools are off (`core/overlay.yml`).
@@ -314,7 +293,7 @@ your draft and the last 6 turns of the conversation on stdin, and writes nothing
   servers; no session is saved; `--permission-mode dontAsk` denies anything not allowed. It inherits the hook's environment
   plus `CLAUDE_CODE_OAUTH_TOKEN` from `PROMPT_ENHANCER_OAUTH_TOKEN` when set; no settings file is needed to sign in.
 
-- **Antigravity** (`agy -p`): runs `agy --input-format stream-json --output-format stream-json --disable-slash-commands --print-timeout 240s --settings … -p ""`
+- **Antigravity** (`agy -p`): runs `agy --input-format stream-json --output-format stream-json --disable-slash-commands --print-timeout <duration> --settings … -p ""`
   with the draft and conversation on stdin (never in argv). Because `agy` does not expose `--system-prompt`,
   `--tools`, `--setting-sources`, `--strict-mcp-config` or `--no-session-persistence` flags, the mode's system prompt
   rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and `--settings` registers
@@ -386,8 +365,7 @@ claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
 The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef` or `::em`;
-the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enhance-max`. Their timeout is 300 s, above the
-enhancer's own 270 s limit.
+the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enhance-max`.
 
 ### Antigravity CLI (`agy`)
 
@@ -406,8 +384,7 @@ agy plugin validate /path/to/prompt-enhancer
 ```
 
 You can also enable it per workspace by adding an entry in `.agents/plugins.json` pointing to this checkout. The
-`PreInvocation` hook timeout is 300 s (above the enhancer's 270 s limit), and `PreToolUse` (`core/antigravity-guard.mjs`)
-is a no-op outside enhancer runs.
+`PreInvocation` hook handles prompt rewrites. `PreToolUse` (`core/antigravity-guard.mjs`) is a no-op outside enhancer runs.
 
 ### Antigravity IDE
 
@@ -439,8 +416,7 @@ codex plugin marketplace add C:\path\to\prompt-enhancer; codex plugin add prompt
 ```
 
 Then start `codex`, open `/hooks` and trust prompt-enhancer's `UserPromptSubmit` hook. It runs on every prompt but exits at
-once unless the prompt starts with `::e`, `::ef`, `::em` or an `enhance-*` skill; its timeout is 300 s, above the
-enhancer's own 270 s limit.
+once unless the prompt starts with `::e`, `::ef`, `::em` or an `enhance-*` skill.
 
 ### Tern
 
@@ -456,8 +432,9 @@ npm test
 ```
 
 The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
-`core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max, `core/reach.md` its `ENHANCE_REACH`, and
-`checks` in `core/enhance.mjs` its `enhanceChecks`; `core/overlay.yml` and `core/guard.mjs` are its `ENHANCE_OVERLAY` and
+`core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max. Shared rules live in
+`core/principle.md` (all modes), `core/reach.md` and `core/product.md` (full and max). `checks` in `core/enhance.mjs`
+corresponds to `enhanceChecks`; `core/overlay.yml` and `core/guard.mjs` are its `ENHANCE_OVERLAY` and
 `ENHANCE_GUARD`. Change them in both places, or the two drift apart. The local differences: omp-companion's prompts add a
 sentence for a draft that is only images, and `guard.mjs` reads its lookup limit from `PROMPT_ENHANCER_LOOKUP_LIMIT` (set
 per mode by `runEnhance`). A re-sync that adds a `{{name}}` slot without a part in `modes` fails `npm test`.

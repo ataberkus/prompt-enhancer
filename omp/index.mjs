@@ -129,18 +129,26 @@ export default function promptEnhancer(pi) {
 				}
 				if (warning) ctx.ui.notify(warning, 'warning');
 			}
-			const text = keepAttachments(await runEnhance({
+			const result = await runEnhance({
 				draft: att.text, messages: branchMessages(ctx.sessionManager.getBranch()), images, cwd: ctx.cwd, bin: OMP, mode: M.mode, model: p.model, thinking: p.thinking,
 				signal: ctl.signal, onStep: s => ctx.ui.setStatus(STATUS, `✨ ${M.verb}: ${s}`),
-			}), att.refs);
+			});
+			const text = result === att.text ? draft : keepAttachments(result, att.refs);
+			const unchanged = text === draft;
+			const kept = 'Your draft is already complete. Kept as written.';
+			if (unchanged && !attached) {
+				last = null;
+				return ctx.ui.notify(kept, 'info');
+			}
 			// Never drop words typed while the enhancer ran.
 			const now = ctx.ui.getEditorText();
 			if (now.trim() && now !== draft && !(await ctx.ui.confirm('Replace your prompt?', 'You changed the prompt while it was being enhanced. Replace it with the enhanced version?'))) return;
-			ctx.ui.setEditorText(text);
-			last = { draft, text };
+			if (text !== now) ctx.ui.setEditorText(text);
+			last = unchanged ? null : { draft, text };
 			// The command's submit took its images out of the composer; the next send gets them back.
 			held = attached?.length ? attached : null;
-			ctx.ui.notify(`Prompt enhanced. Press ${M.key} to restore your draft.${held ? ' Its images are attached again when you send it.' : ''}`, 'info');
+			const message = unchanged ? kept : `Prompt enhanced. Press ${M.key} to restore your draft.`;
+			ctx.ui.notify(message + (held ? ' Its images are attached again when you send it.' : ''), 'info');
 		} catch (e) {
 			ctx.ui.notify(e.name === 'AbortError' ? 'Enhance cancelled.' : `Enhance failed: ${e.message}`, e.name === 'AbortError' ? 'info' : 'error');
 		} finally {

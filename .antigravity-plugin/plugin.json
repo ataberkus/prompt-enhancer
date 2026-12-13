@@ -2,5 +2,5 @@
   "name": "prompt-enhancer",
   "displayName": "Prompt Enhancer",
   "version": "0.10.0",
-  "description": "Rewrites a coding-agent prompt into a repo-grounded spec before you send it (::e / /enhance-full, ::ef / /enhance-fast, ::em / /enhance-max)."
+  "description": "Fills gaps in coding prompts and preserves ready drafts (::e / /enhance-full, ::ef / /enhance-fast, ::em / /enhance-max)."
 }

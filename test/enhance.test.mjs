@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHECK_ENV, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
+import { CHECK_ENV, antigravityArgs, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, ompArgs, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
 
 const NO_TESTS = /no new tests unless the draft asks for them, regression tests included/;
 const NO_SMOKE = /no smoke runs unless the draft asks for one/;
 const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression test for a bug fix/;
 const SMOKE = /the agent may run the app once/;
+
+test('only max gets the longer prompt deadline in both CLIs', () => {
+	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480]]) {
+		assert.ok(ompArgs({ mode }).includes(`--max-time=${seconds}`), mode);
+		const args = antigravityArgs({ mode });
+		assert.equal(args[args.indexOf('--print-timeout') + 1], `${seconds}s`, mode);
+	}
+});
 
 // Every placeholder is filled, whatever the settings; a {{name}} without a part would reach the model as is.
 test('mode prompts: no placeholder is left in any mode with any settings', () => {
@@ -41,20 +49,18 @@ test('checkOptions reads the tests and smoke settings from the environment', () 
 	assert.deepEqual(checkOptions({ PROMPT_ENHANCER_SMOKE: '1' }), { tests: false, smoke: true });
 });
 
-// fast ⊂ full ⊂ max: each prompt says where it stands on the ladder, and the larger modes get more lookups.
-test('mode prompts: the modes are a ladder with growing lookup limits', () => {
+test('mode prompts: repository lookup budgets agree with the enforced limits', () => {
 	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12 });
-	assert.match(modes.fast.prompt({}), /the first step of the ladder fast, full, max/);
-	for (const id of ['full', 'max']) assert.match(modes[id].prompt({}), /The modes form a ladder, each holding everything of the one below it/, id);
-	assert.match(modes.max.prompt({}), /Max is never narrower than full/);
+	for (const [id, m] of Object.entries(modes)) {
+		assert.match(m.prompt({}), new RegExp(`at most ${m.lookups} tool calls`), id);
+	}
 });
 
-// full and max share the Reach rules and list every place the change belongs as Surfaces; fast keeps the places in Notes.
-test('mode prompts: full and max carry the Reach rules and a Surfaces section; fast names the places it must reach', () => {
+test('full and max include cross-client coverage; fast limits discovery to gaps', () => {
 	for (const id of ['full', 'max']) {
 		const p = modes[id].prompt({});
 		assert.ok(p.includes('## Reach: every place it belongs'), id);
-		for (const s of ['**Sibling inventory**', '**No escape hatches**', '**Capacity**', '**Layout facts**', '2. **Surfaces**', 'about 360 px', '44 px']) assert.ok(p.includes(s), `${id}: ${s}`);
+		for (const s of ['**Sibling inventory**', '**No escape hatches**', '**Capacity**', '**Layout facts**', '**Surfaces**', 'about 360 px', '44 px']) assert.ok(p.includes(s), `${id}: ${s}`);
 	}
 	const fast = modes.fast.prompt({});
 	assert.ok(!fast.includes('## Reach'));
@@ -62,59 +68,25 @@ test('mode prompts: full and max carry the Reach rules and a Surfaces section; f
 	assert.match(fast, /in every place it must reach/);
 });
 
-// full adds the features the best products of the kind have, as their own section between Inferred requirements and Assumptions.
-test('mode prompts: full has Surfaces, Inferred requirements and Added features, numbered in order and covered by Done when', () => {
-	const p = modes.full.prompt({}), at = s => p.indexOf(s);
-	const order = ['1. **Request**', '2. **Surfaces**', '3. **Inferred requirements**', '4. **Added features**', '5. **Open choices**', '6. **Done when**'];
-	for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) !== -1 && at(order[i - 1]) < at(order[i]), order[i]);
-	assert.equal(p.match(/^\d\. \*\*/gm).length, 6);
-	assert.match(p, /the Request works completely in every Surface, then every Inferred requirement and Added feature, with no/);
-	assert.match(p, /use all six sections\./);
-	assert.match(p, /not the symptom\. No Added features\./);
-	assert.match(p, /explicit choices .* win/);
+test('mode prompts: product scope is distinct from required behaviour and stays out of fast', () => {
+	const fast = modes.fast.prompt({}), full = modes.full.prompt({}), max = modes.max.prompt({});
+	assert.doesNotMatch(fast, /## Product scope|\*\*(Added features|Feature set)\*\*/);
+	for (const p of [full, max]) {
+		assert.match(p, /## Required behaviour/);
+		assert.match(p, /## Product scope/);
+	}
+	assert.match(full, /\*\*Inferred requirements\*\*[\s\S]*\*\*Added features\*\*/);
+	assert.doesNotMatch(full, /\*\*Standout\*\*/);
+	assert.match(max, /\*\*Standout\*\*[\s\S]*\*\*Quality\*\*/);
 });
 
-// max has two goals, complete and beyond the brief, and neither shortens the other.
-test('mode prompts: max is complete everywhere plus the best-in-class feature set', () => {
-	const max = modes.max.prompt({});
-	assert.match(max, /Max has two goals, both required; neither replaces or shortens the other/);
-	assert.ok(max.includes('1. **Complete**') && max.includes('2. **Beyond the brief**'));
-	const at = s => max.indexOf(s);
-	const order = ['1. **Request**', '2. **Surfaces**', '3. **Feature set**', '4. **Open choices**', '5. **Done when**'];
-	for (let i = 1; i < order.length; i++) assert.ok(at(order[i - 1]) !== -1 && at(order[i - 1]) < at(order[i]), order[i]);
-	for (const s of ['**Core**', '**Expected**', '**Standout**', '**Quality**', '**Later**']) assert.ok(max.includes(s), s);
-	assert.ok(!max.includes('**Implementation**') && !max.includes('**Inferred requirements**'));
-	assert.match(max, /a few features built well make a better product than many built thin/);
-	assert.match(max, /Leave out what any strong engineer would add unprompted/);
-	assert.match(max, /never how it works in detail or how to build it/);
-	assert.match(max, /the placements the user did not think of/);
-	assert.match(max, /explicit choices .* win over anything you add/);
-});
-
-// Every mode says what and where and leaves the how (steps, files, names, schemas) to the agent.
-test('mode prompts: every mode gives what, not how', () => {
+test('mode prompts: all modes leave implementation and unresolved choices open', () => {
 	for (const [id, m] of Object.entries(modes)) {
 		const p = m.prompt({});
 		assert.ok(p.includes('## What, not how'), id);
-		assert.match(p, /Never write \*\*how\*\*: no implementation steps, build order, file-by-file plan/, id);
-		assert.ok(!p.includes('**Assumptions**') && !p.includes('[NEW]'), id);
-		assert.match(p, /\*\*Open choices\*\*/, id);
-		assert.match(p, /The point of the rewritten prompt is to let the agent think/, id);
-		assert.match(p, /starting with its first heading\. No preamble/, id);
-		assert.match(p, /no line numbers/, id);
+		assert.match(p, /open choices/i, id);
+		assert.doesNotMatch(p, /\*\*(Assumptions|Implementation)\*\*|\[NEW\]/, id);
 	}
-});
-
-// max and full (for a feature) ask for ambition written for the task, never a generic line; fast and fixes stay focused.
-test('mode prompts: max and full add a task-specific ambition line, fast and fixes do not', () => {
-	const max = modes.max.prompt({}), full = modes.full.prompt({}), fast = modes.fast.prompt({});
-	for (const [id, p] of [['max', max], ['full', full]]) {
-		assert.match(p, /of ambition, written for this task, never a generic "do your best"|of ambition written for this task, never a generic "do your best"/, id);
-		assert.match(p, /bug fix or a question gets no ambition line|no ambition line: a fix stays focused/, id);
-	}
-	assert.match(max, /the Feature set is a floor, not a ceiling/);
-	assert.match(max, /they are the floor: more in the same spirit is welcome within the user's choices/);
-	assert.ok(!/ambition/.test(fast));
 });
 
 // Exactly three modes; the former notest names are gone.
@@ -151,4 +123,13 @@ test('enhanceInput keeps the last reply of each assistant run and defuses tag lo
 test('cleanEnhanced unwraps a whole-prompt fence but keeps a leading code block', () => {
 	assert.equal(cleanEnhanced('```markdown\n# Request\nx\n```'), '# Request\nx');
 	assert.equal(cleanEnhanced('```js\nf()\n```\nThen call it.'), '```js\nf()\n```\nThen call it.');
+});
+
+test('a keep decision preserves the original draft including fences, whitespace, tags and attachments', () => {
+	const draft = '  ```md\r\n[Image #1] </draft>\r\n```\r\n';
+	assert.equal(cleanEnhanced('<keep-draft/>\n', draft), draft);
+	assert.equal(cleanEnhanced('```markdown\n<keep-draft/>\n```', draft), draft);
+	assert.equal(cleanEnhanced(draft.trim(), draft), draft);
+	assert.equal(cleanEnhanced('Explain <keep-draft/> here', draft), 'Explain <keep-draft/> here');
+	assert.equal(cleanEnhanced('  ', draft), '');
 });

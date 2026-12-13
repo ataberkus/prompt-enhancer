@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a complete repo-grounded spec (Surfaces, inferred requirements, added features), no new tests or smoke runs unless the settings or draft ask (same as ::e)
+description: Complete the requested flow with relevant repo constraints and practical outcomes. Preserve ready drafts (same as ::e)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

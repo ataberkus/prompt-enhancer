@@ -63,7 +63,7 @@ export function enhancedOutput(text, images = []) {
 }
 
 export const emptyOutput = () => block(
-	'Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.',
+	'Write a prompt after ::e (::ef: fast, ::em: max) or /enhance-full (/enhance-fast, /enhance-max) first, e.g. `::e fix the login redirect`.',
 	{ isError: true },
 );
 

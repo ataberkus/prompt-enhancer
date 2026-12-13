@@ -68,7 +68,7 @@ export function enhancedOutput(text, images = [], { copied = false, mode = 'full
 	return block(`✨ ${what}. ${copied ? `Copied to the clipboard: ${PASTE}` : `Copy it from here: ${PASTE}`}\n\n${body}`);
 }
 
-export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max, the best-in-class feature set) or $enhance-full ($enhance-fast, $enhance-max) first, e.g. `::e fix the login redirect`.');
+export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max) or $enhance-full ($enhance-fast, $enhance-max) first, e.g. `::e fix the login redirect`.');
 
 export function failedOutput(e, draft = '', env = process.env) {
 	const suffix = draft ? `\n\nYour draft (not sent):\n${draft}` : '';

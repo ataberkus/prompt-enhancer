@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a brief complete everywhere plus the best-in-class features of its kind, placements included, the how left to the agent, with 12 lookups (same as ::em)
+description: Strengthen quality and add distinctive features where scope permits. Leave design and implementation open (same as ::em)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

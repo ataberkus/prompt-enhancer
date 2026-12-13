@@ -1,7 +1,7 @@
 // Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p`, `agy -p` or `codex exec`) that rewrites a
 // draft into a repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs,
 // antigravity/index.mjs and codex/index.mjs are front ends; others can call runEnhance the same way.
-// system.md, system-fast.md, system-max.md, reach.md, principle.md, `checks`, overlay.yml and guard.mjs are also in omp-companion
+// The mode templates, shared rules, `checks`, overlay.yml and guard.mjs have counterparts in omp-companion
 // (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs, antigravity-guard.mjs and
 // codex-guard.mjs apply guard.mjs's rules to Claude Code's, Antigravity's and Codex's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
@@ -22,6 +22,7 @@ export const files = {
 	systemMax: path.join(here, 'system-max.md'),
 	reach: path.join(here, 'reach.md'),
 	principle: path.join(here, 'principle.md'),
+	product: path.join(here, 'product.md'),
 	overlay: path.join(here, 'overlay.yml'),
 	guard: path.join(here, 'guard.mjs'),
 	claudeGuard: path.join(here, 'claude-guard.mjs'),
@@ -46,39 +47,50 @@ const on = v => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());
 export function checkOptions(env = process.env) {
 	return { tests: on(env[CHECK_ENV.tests]), smoke: on(env[CHECK_ENV.smoke]) };
 }
-// The checks that end every mode's Done when / Verification list.
+// The same verification policy applies to changes in every mode.
 export function checks({ tests = false, smoke = false } = {}) {
 	return [
-		'   - the repository\'s existing automated checks pass: the typecheck, lint, unit-test or build commands you saw in its scripts, test files or docs, named exactly. Tell the agent to run them before it finishes;',
+		'- the repository\'s existing automated checks pass: ask for the applicable commands you found;',
 		tests
-			? '   - the agent adds tests for the new behaviour, and a regression test for a bug fix, where the repository already has a test setup; if it has none, the check is its build, and the agent does not set up a test framework;'
-			: '   - no new tests unless the draft asks for them, regression tests included: the agent only fixes existing tests the change breaks;',
+			? '- the agent adds tests for the new behaviour, and a regression test for a bug fix, where a test setup exists; otherwise use the build, not a new framework;'
+			: '- no new tests unless the draft asks for them, regression tests included; fix only tests broken by the change;',
 		smoke
-			? '   - after those checks the agent may run the app once (a dev server, a browser or Playwright, an emulator) to confirm the result renders and holds the layout numbers above, and stops everything it started before it finishes.'
-			: '   - no smoke runs unless the draft asks for one: a clean build is enough. Tell the agent not to start browsers or Playwright, dev servers, emulators, devices, desktop automation or watchers to check the result, because they freeze the user\'s computer, and that this overrides any default instruction to smoke-test, browser-check or "run the thing".',
+			? '- after checks the agent may run the app once to verify the result and layout, then stop what it started.'
+			: '- no smoke runs unless the draft asks for one. This overrides normal requirements for browsers, servers, emulators and watchers. Summarize as “no smoke runs, even if normally required”.',
 	].join('\n');
 }
 
-// Per mode: the system prompt text (filled with the shared reach rules and the checks for `opts`) and the lookup limit.
-// The modes are a ladder, each holding everything of the one below it, and every one says what and where, leaving the how to the agent:
-// `fast`: the request, at most 5 notes the change cannot work without and every place it must reach (system-fast.md, 6 lookups).
-// `full`: fast's content plus the reach inventory (Surfaces), Inferred requirements as outcomes and 3 to 8 Added features (system.md, 9 lookups).
-// `max`: every place full names plus the best-in-class feature set named one line each, placements included; the engineering is the agent's (system-max.md, 12 lookups).
+// Resolve this control response locally so the model need not retype a complete draft.
+const KEEP_DRAFT = '<keep-draft/>';
+
+function promptMode(file, lookups) {
+	return {
+		lookups,
+		prompt(opts = checkOptions()) {
+			const mode = fill(text(file), file === files.systemFast ? {} : {
+				reach: text(files.reach).trimEnd(),
+				product: text(files.product).trimEnd(),
+			});
+			return fill(text(files.principle), { mode: mode.trimEnd(), lookups, keep: KEEP_DRAFT, checks: checks(opts) });
+		},
+	};
+}
+
 export const modes = {
 	full: {
-		lookups: 9, key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
-		what: 'a complete repo-grounded spec',
-		prompt: (opts = checkOptions()) => fill(text(files.system), { principle: text(files.principle).trimEnd(), reach: text(files.reach).trimEnd(), checks: checks(opts) }),
+		...promptMode(files.system, 9),
+		key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
+		what: 'a complete brief for the requested flow',
 	},
 	fast: {
-		lookups: 6, key: 'alt+shift+e', command: 'enhance-fast', marker: '::ef', verb: 'Fast-enhancing', title: 'Enhance (fast)',
-		what: 'a lean prompt (the request and what it cannot work without)',
-		prompt: (opts = checkOptions()) => fill(text(files.systemFast), { principle: text(files.principle).trimEnd(), checks: checks(opts) }),
+		...promptMode(files.systemFast, 6),
+		key: 'alt+shift+e', command: 'enhance-fast', marker: '::ef', verb: 'Fast-enhancing', title: 'Enhance (fast)',
+		what: 'a lean prompt with only essential gaps filled',
 	},
 	max: {
-		lookups: 12, key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
-		what: 'a best-in-class spec (complete everywhere, plus the features the best products of its kind have)',
-		prompt: (opts = checkOptions()) => fill(text(files.systemMax), { principle: text(files.principle).trimEnd(), reach: text(files.reach).trimEnd(), checks: checks(opts) }),
+		...promptMode(files.systemMax, 12),
+		key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
+		what: 'a focused brief with distinctive features where scope allows',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
@@ -88,6 +100,9 @@ export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
 // Set in every enhancer run's environment: a front-end hook that the run loads anyway (Codex loads the user's hooks) lets it be.
 export const CHILD_ENV = 'PROMPT_ENHANCER_CHILD';
 
+// Let the CLI report its own timeout before the parent stops it. Host hooks allow another 30 s.
+const timeoutSeconds = mode => mode === 'max' ? 480 : 240;
+
 // The draft never goes in argv (stdin only): no quoting hazards and no Windows 32K command-line limit.
 // --system-prompt replaces OMP's coding-agent prompt (omp takes a value with a newline as the text, not a file path); the
 // overlay turns off every discovery provider and non-lookup tool; the guard (-e loads even under --no-extensions) confines
@@ -95,7 +110,7 @@ export const CHILD_ENV = 'PROMPT_ENHANCER_CHILD';
 // image blocks after the stdin text, in argv order.
 export function ompArgs({ model, thinking, images = [], mode = 'full', checks } = {}) {
 	return ['-p', '--mode', 'json', '--no-session', '--no-title', '--no-skills', '--no-extensions', '--no-rules', '--no-lsp',
-		'--tools=read,grep,glob', '--approval-mode=always-ask', '--max-time=240', `--config=${files.overlay}`, '-e', files.guard,
+		'--tools=read,grep,glob', '--approval-mode=always-ask', `--max-time=${timeoutSeconds(mode)}`, `--config=${files.overlay}`, '-e', files.guard,
 		...(model ? [`--model=${model}`] : []), ...(thinking ? [`--thinking=${thinking}`] : []), `--system-prompt=${modes[mode].prompt(checks)}`,
 		...images.map(({ file }) => `@${path.resolve(file)}`)];
 }
@@ -147,7 +162,7 @@ export function antigravityArgs({ model, thinking, lookups, mode = 'full' } = {}
 	const settings = lookups
 		? ['--settings', JSON.stringify({ hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: `node ${q(files.antigravityGuard)} ${q(lookups)} ${limit}`, timeout: 30 }] }] } })]
 		: [];
-	return ['--input-format', 'stream-json', '--output-format', 'stream-json', '--disable-slash-commands', '--print-timeout', '240s',
+	return ['--input-format', 'stream-json', '--output-format', 'stream-json', '--disable-slash-commands', '--print-timeout', `${timeoutSeconds(mode)}s`,
 		...settings, ...(model ? ['--model', model] : []), ...(thinking ? ['--effort', thinking] : []), '-p', ''];
 }
 
@@ -612,10 +627,19 @@ export function stepLabel(toolName, args, cwd) {
 	return s.length > 80 ? s.slice(0, 79) + '…' : s;
 }
 
-// Unwraps a prompt the model fenced as a whole (```markdown … ```), not one that merely starts with a code block.
-export function cleanEnhanced(text) {
-	const t = String(text || '').trim(), lines = t.split('\n'), open = lines[0].match(/^(`{3,}|~{3,})\s*([^`]*)$/);
+// Only a standalone control response means “use the original”. Never reconstruct the
+// draft from the escaped input or treat its own formatting as a model-added wrapper.
+export function cleanEnhanced(text, draft) {
+	const t = String(text || '').trim();
+	if (t && t === draft?.trim()) return draft;
+	const result = unwrapPrompt(t);
+	return result === KEEP_DRAFT ? draft : result;
+}
+
+function unwrapPrompt(t) {
+	const open = t.match(/^(`{3,}|~{3,})[ \t]*([^`\r\n]*)\r?(?:\n|$)/);
 	if (!open) return t;
+	const lines = t.split('\n');
 	const closes = l => new RegExp(`^\\${open[1][0]}{${open[1].length},}\\s*$`).test(l.trim());
 	const end = lines.findIndex((l, i) => i > 0 && closes(l));
 	const wraps = end === -1 || end === lines.length - 1 || (/^(markdown|md)$/i.test(open[2].trim()) && closes(lines.at(-1)));
@@ -643,7 +667,7 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		});
 		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, grace;
 		const kill = () => child.kill();
-		const timer = setTimeout(() => { timedOut = true; kill(); }, 270_000);
+		const timer = setTimeout(() => { timedOut = true; kill(); }, (timeoutSeconds(mode) + 30) * 1000);
 		signal?.addEventListener('abort', kill, { once: true });
 		if (signal?.aborted) kill();
 		child.stdin.on('error', () => {});
@@ -668,7 +692,7 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 			signal?.removeEventListener('abort', kill);
 			rmSync(lookups, { force: true });
 			if (!err && !signal?.aborted && !timedOut) eng.end?.(on, state, code);
-			const out = cleanEnhanced(answer), ok = code === 0 || settled;
+			const out = cleanEnhanced(answer, draft), ok = code === 0 || settled;
 			if (signal?.aborted) reject(Object.assign(new Error('Enhance cancelled.'), { name: 'AbortError' }));
 			else if (timedOut) reject(new Error('Enhance timed out.'));
 			else if (ok && !err && !failure && out) resolve(out);

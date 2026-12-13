@@ -309,6 +309,13 @@ export function activateWith(context, vscode, {
 			}), images);
 
 			lastPendingDraft = '';
+			if (enhanced === rawDraft) {
+				last = null;
+				if (hasSelection && editor.document.getText(targetRange) !== rawDraft) return;
+				await vscode.env.clipboard.writeText(enhanced);
+				vscode.window.showInformationMessage('Your draft is already complete. Copied as written.');
+				return;
+			}
 			history.unshift({ mode: M.mode, engine: cfg.engine, model: modelLabel, draft: rawDraft, enhanced });
 			if (history.length > 10) history.pop();
 
@@ -369,9 +376,9 @@ export function activateWith(context, vscode, {
 		let cfg;
 		try { cfg = resolveConfig(vscode, env, sessionOverrides); } catch { cfg = { engine: 'antigravity', model: '' }; }
 		const items = [
-			{ label: '$(sparkle) Enhance (full)', description: 'Alt+E — complete repo-grounded spec', action: 'mode', mode: 'full' },
-			{ label: '$(zap) Enhance (fast)', description: 'Alt+Shift+E — lean prompt (6 lookups)', action: 'mode', mode: 'fast' },
-			{ label: '$(star-full) Enhance (max)', description: 'Alt+Shift+M — best-in-class spec (12 lookups)', action: 'mode', mode: 'max' },
+			{ label: '$(sparkle) Enhance (full)', description: 'Alt+E — complete the requested flow', action: 'mode', mode: 'full' },
+			{ label: '$(zap) Enhance (fast)', description: 'Alt+Shift+E — fill essential gaps only', action: 'mode', mode: 'fast' },
+			{ label: '$(star-full) Enhance (max)', description: 'Alt+Shift+M — distinctive features within scope', action: 'mode', mode: 'max' },
 			{ label: `$(gear) Switch Engine`, description: `current: ${cfg.engine}`, action: 'engine' },
 			{ label: `$(symbol-property) Set Model Override`, description: `current: ${cfg.model || 'auto'}`, action: 'model' },
 			...history.map((h, i) => ({
