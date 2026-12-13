@@ -7,7 +7,7 @@
 // Denials are returned as JSON; an allowed lookup prints nothing. Anything unexpected denies.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isEntry } from './entry.mjs';
 
 const OUTSIDE = 'Enhance guard: only paths inside this repository can be looked up; keep the reference as the user wrote it.';
 const SECRET = /^\.env(?:\.(?!example$|sample$|template$|dist$)[^\\/]*)?$/i;
@@ -293,7 +293,7 @@ export function decide(hookInput, counter, limit = 9, root) {
 	return why ? deny(why) : null;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+if (isEntry(import.meta.url)) {
 	let out;
 	try {
 		let raw = '';

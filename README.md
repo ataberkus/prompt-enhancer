@@ -340,7 +340,8 @@ environment variables.
 `core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max', env, … })`,
 where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
-up in `hooks/hooks.json`; `commands/enhance-*.md` define the slash commands), `codex/index.mjs` (Codex `UserPromptSubmit`
+up in `hooks/hooks.json`; `claude/commands/enhance-*.md`, declared as `commands` in `.claude-plugin/plugin.json`, define
+the slash commands), `codex/index.mjs` (Codex `UserPromptSubmit`
 hook, wired up in `codex/hooks.json` with `.codex-plugin/plugin.json` and `codex/skills/enhance-*`),
 `antigravity-cli/index.mjs` (Antigravity `PreInvocation` hook, wired up in root `hooks.json` with
 `.antigravity-plugin/plugin.json` and `skills/enhance-*/SKILL.md`) and `antigravity/index.mjs` (`antigravity/extension.cjs`,
@@ -348,6 +349,14 @@ VS Code-compatible Antigravity IDE extension) are thin front
 ends over it. They are Tern's front ends too, since Tern runs omp and Claude Code as they are. The omp front end passes
 `runEnhance` the binary running the session (`process.execPath`, whatever Tern names its managed omp), and `omp` on
 `PATH` only when omp runs from source under bun or node.
+
+The Claude Code command files live under `claude/`, not in a root `commands/` folder, because omp loads every root
+`commands/*.md` of an installed package as a slash command of the same name: when the extension is missing, its
+fallback text (meant for Claude Code sessions without the hook) would then go to the model as your prompt. The scripts
+that are both a runnable hook and an imported module (`core/*-guard.mjs`, `claude/`, `codex/`, `antigravity-cli/`)
+decide whether they were run with `isEntry` (`core/entry.mjs`), which never throws: omp's compiled binary reports a
+virtual `B:\~BUN\…` path as `argv[1]`, and a throw there would fail the omp extension's import and with it every
+`/enhance-*` command.
 
 ## Install
 

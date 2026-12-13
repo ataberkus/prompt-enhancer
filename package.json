@@ -8,7 +8,7 @@
 	"omp": {
 		"extensions": ["./omp/index.mjs"]
 	},
-	"files": ["core", "omp", "claude", "antigravity", "antigravity-cli", "codex", "commands", "hooks", "skills", ".claude-plugin", ".antigravity-plugin", ".codex-plugin", "hooks.json"],
+	"files": ["core", "omp", "claude", "antigravity", "antigravity-cli", "codex", "hooks", "skills", ".claude-plugin", ".antigravity-plugin", ".codex-plugin", "hooks.json"],
 	"scripts": {
 		"test": "node --test",
 		"vsix": "node antigravity/pack-vsix.mjs"

@@ -2,8 +2,8 @@
 // max), or `/enhance-full <draft>` (`/enhance-fast`, `/enhance-max`), never
 // reaches the model; a separate locked-down `agy -p` (or `claude -p` / `omp -p` / `codex exec` via PROMPT_ENHANCER_ENGINE)
 // run rewrites the draft, terminates the turn with the enhanced prompt rendered inline, and copies it to the clipboard.
-import { readFileSync, realpathSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { isEntry } from '../core/entry.mjs';
 import {
 	BIN_ENV, MARKERS, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, codexAuthHint, copyToClipboard,
 	draftImages as coreDraftImages, engines, findAntigravityBin, findCodexBin, parseDraft, parseSlashCommand, runEnhance,
@@ -145,4 +145,4 @@ export async function main() {
 	process.stdout.write(JSON.stringify(out));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main();
+if (isEntry(import.meta.url)) await main();

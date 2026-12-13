@@ -3,8 +3,8 @@
 // `/enhance-full <draft>` (`/enhance-fast`, `/enhance-max`), never reaches Claude; a
 // separate locked-down `claude -p` run rewrites the draft, and the hook blocks the submit with the enhanced
 // prompt as its message, also copied to the clipboard. Needs only Claude Code and node; no omp.
-import { readFileSync, realpathSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { isEntry } from '../core/entry.mjs';
 import { MARKERS, appendMissingImages, contentText, copyToClipboard, draftImages as coreDraftImages, parseDraft, parseSlashCommand, runEnhance } from '../core/enhance.mjs';
 
 export { MARKERS, copyToClipboard, parseDraft };
@@ -119,4 +119,4 @@ export async function main() {
 	process.exitCode = 2;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) await main();
+if (isEntry(import.meta.url)) await main();
