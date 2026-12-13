@@ -60,8 +60,9 @@ export function checks({ tests = false, smoke = false } = {}) {
 	].join('\n');
 }
 
-// Resolve this control response locally so the model need not retype a complete draft.
+// Resolve draft references locally: the model only has to generate the missing part.
 const KEEP_DRAFT = '<keep-draft/>';
+const APPEND_DRAFT = '<append-to-draft/>';
 
 function promptMode(file, lookups) {
 	return {
@@ -71,7 +72,7 @@ function promptMode(file, lookups) {
 				reach: text(files.reach).trimEnd(),
 				product: text(files.product).trimEnd(),
 			});
-			return fill(text(files.principle), { mode: mode.trimEnd(), lookups, keep: KEEP_DRAFT, checks: checks(opts) });
+			return fill(text(files.principle), { mode: mode.trimEnd(), lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts) });
 		},
 	};
 }
@@ -627,13 +628,18 @@ export function stepLabel(toolName, args, cwd) {
 	return s.length > 80 ? s.slice(0, 79) + '…' : s;
 }
 
-// Only a standalone control response means “use the original”. Never reconstruct the
-// draft from the escaped input or treat its own formatting as a model-added wrapper.
+// Control lines refer to the original draft, not its escaped copy in the model input.
 export function cleanEnhanced(text, draft) {
 	const t = String(text || '').trim();
 	if (t && t === draft?.trim()) return draft;
 	const result = unwrapPrompt(t);
-	return result === KEEP_DRAFT ? draft : result;
+	if (result === KEEP_DRAFT) return draft;
+	if (result === APPEND_DRAFT) return ''; // A truncated addition is not a keep decision.
+	if (result.startsWith(`${APPEND_DRAFT}\n`) || result.startsWith(`${APPEND_DRAFT}\r\n`)) {
+		const addition = result.slice(APPEND_DRAFT.length).trim();
+		return draft ? `${draft}\n\n${addition}` : addition;
+	}
+	return result;
 }
 
 function unwrapPrompt(t) {

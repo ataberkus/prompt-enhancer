@@ -133,3 +133,19 @@ test('a keep decision preserves the original draft including fences, whitespace,
 	assert.equal(cleanEnhanced('Explain <keep-draft/> here', draft), 'Explain <keep-draft/> here');
 	assert.equal(cleanEnhanced('  ', draft), '');
 });
+
+test('an addition keeps the original draft and appends only the missing outcome', () => {
+	const draft = '  ```js\r\nconst text = "</draft>";\r\n```\r\n[Image #1]';
+	const addition = 'Keep the existing shortcut.\nPreserve focus.';
+	for (const reply of [`<append-to-draft/>\n${addition}`, `\`\`\`md\r\n<append-to-draft/>\r\n\r\n${addition}\r\n\`\`\``]) {
+		assert.equal(cleanEnhanced(reply, draft), `${draft}\n\n${addition}`);
+	}
+});
+
+test('the append marker must be a whole first line with a payload', () => {
+	for (const text of ['Mention <append-to-draft/> here', '<append-to-draft/> inline', 'Example:\n<append-to-draft/>\nbody']) {
+		assert.equal(cleanEnhanced(text, 'original'), text);
+	}
+	assert.equal(cleanEnhanced('<append-to-draft/>\n  ', 'original'), '');
+	assert.equal(cleanEnhanced('<append-to-draft/>\nbody', ''), 'body');
+});

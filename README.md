@@ -13,11 +13,16 @@ Code with `claude -p`, Codex with `codex exec`, and Antigravity with `agy -p` (A
 The modes set how far to look for useful improvements, not how long the result should be. All three ask what's
 already clear, what the agent might miss, what would improve the outcome and which decisions to leave open.
 Only the resulting prompt is returned. A self-contained draft that already covers the task, constraints and
-applicable checks can come back exactly as written, without a repository lookup or a second model call.
+applicable checks can come back exactly as written. If only a check rule is missing, the enhancer can append it
+without exploring the repository. Both paths use a single model run.
 
-The brief says **what and where, not how**. It keeps your wording, exclusions and existing contracts. A small
-gap gets a small edit, even in max. Larger briefs group outcomes only where helpful. Questions stay questions;
-bug reports ask for a root-cause fix without new features. No implementation plan unless you supplied one.
+The brief says **what and where, not how**. When the request is clear, the enhancer can append just the missing
+outcomes, preserving the original text, code and attachment references verbatim. It can still rewrite a request
+that depends on earlier turns or needs reorganizing. Questions stay questions. Bug reports ask for a root-cause fix.
+
+Lookup counts are ceilings. The enhancer follows uncertain behaviour to a real consumer: for example, what a
+listener sees during an update, not just the final stored value. It checks technical details against the source
+before naming them and groups callers that already share the same implementation.
 
 | Mode | omp | Claude Code | Codex | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
 | :- | :- | :- | :- | :- | :- | :- | :- |
@@ -65,9 +70,9 @@ one place, with any other required locations inline.
 
 ### Product features
 
-For open product work, full and max look for points where people get stuck, lose work or repeat effort.
-They name a checkable result for each useful addition, such as “Unmuting restores the previous volume.”
-There is no feature quota. The list is a floor within your scope, never permission to expand a closed request.
+For open product work, full and max consider first use, interruptions and return visits. They name a checkable
+result for each useful addition, such as “Unmuting restores the previous volume.” There is no feature quota.
+The agent chooses how to deliver those benefits. A closed request stays closed.
 
 - **Full** distinguishes code-backed requirements from additions that make the main flow useful day to day.
 - **Max** also looks for a reason to choose this product over alternatives. For example, a shopping list could

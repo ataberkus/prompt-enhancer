@@ -1,5 +1,5 @@
 ## Full: complete the core experience
-Make the requested flow work from entry to result, including the path back from likely errors. Add detail where an omission would mean another round of work.
+Cover the main flow, including the return path from likely errors. Focus on the missing outcomes that would force another round of work, not every possible edge case.
 
 {{reach}}
 
