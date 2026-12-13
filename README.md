@@ -2,10 +2,11 @@
 
 Turns a short coding-agent prompt into a complete, repo-grounded spec before you send it. It's the ✨ Enhance from
 [omp-companion](../omp-companion), packaged as an [oh-my-pi](https://github.com/can1357/oh-my-pi) extension, a
-[Claude Code](https://code.claude.com) plugin, a [Google Antigravity](https://antigravity.google) IDE extension and an
-Antigravity CLI (`agy`) plugin; omp and Claude Code also work inside [Tern](https://stencil.so/tern). Each host runs
-the enhancer with its own CLI: omp with `omp -p`, Claude Code with `claude -p`, and Antigravity with `agy -p` (or
-`claude` / `omp` via `PROMPT_ENHANCER_ENGINE`).
+[Claude Code](https://code.claude.com) plugin, a [Google Antigravity](https://antigravity.google) IDE extension, an
+Antigravity CLI (`agy`) plugin and an [OpenAI Codex](https://developers.openai.com/codex) CLI plugin; omp and Claude Code
+also work inside [Tern](https://stencil.so/tern). Each host runs the enhancer with its own CLI: omp with `omp -p`, Claude
+Code with `claude -p`, Codex with `codex exec`, and Antigravity with `agy -p` (Antigravity and Codex can switch to
+`claude` / `omp` / `codex` / `antigravity` via `PROMPT_ENHANCER_ENGINE`).
 
 ## Modes
 
@@ -19,11 +20,11 @@ better work reasoning through the design itself than following a script written 
 decisions put to you are **Open choices** you may want to make before sending (a default, a key binding, a new dependency).
 The shared rules are in `core/principle.md`.
 
-| Mode | omp | Claude Code | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
-| :- | :- | :- | :- | :- | :- | :- |
-| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
-| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 9 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, each named in one line with no build plan | 12 |
+| Mode | omp | Claude Code | Codex | Antigravity IDE | Antigravity CLI (`agy`) | The enhanced prompt | Lookups |
+| :- | :- | :- | :- | :- | :- | :- | :- |
+| fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | `::ef`, `$enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Lean: the request, at most 5 notes the change cannot work without, every place it must reach (another client, screen, list or registry), assumptions, the checks | 6 |
+| full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete spec: fast's content plus Surfaces (every place from the [Reach](#reach) inventory), Inferred requirements (data shapes, integration, lifecycle, failure paths, sibling flows, layout numbers), 3 to 8 Added features, the checks | 9 |
+| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Best-in-class: full's content plus the draft read as a product brief and expanded into the feature set the best products of its kind have, placements included, each named in one line with no build plan | 12 |
 
 ### Checks and settings
 
@@ -204,7 +205,7 @@ conversation transcript, the extension works in two ways:
   file path.
 - **Quick Pick & History**: run `Prompt Enhancer: Quick Pick & History` from the Command Palette to launch a mode,
   switch engine or model, or re-open/copy recent enhanced prompts from the current session.
-- **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`), `promptEnhancer.binary`,
+- **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`, `codex`), `promptEnhancer.binary`,
   `promptEnhancer.model`, `promptEnhancer.effort`, `promptEnhancer.transcriptPath` and the
   [checks settings](#checks-and-settings) `promptEnhancer.tests` and `promptEnhancer.smoke` (both off) in IDE Settings,
   or override them with the environment variables below.
@@ -237,10 +238,49 @@ Settings, read from the environment `agy` or Antigravity IDE runs in:
 | Variable | Default | Meaning |
 | :- | :- | :- |
 | `PROMPT_ENHANCER_ANTIGRAVITY` | `~/.gemini/bin/agy(.exe)` or `agy` on `PATH` | The `agy` executable path. |
-| `PROMPT_ENHANCER_ENGINE` | `antigravity` | Engine to run: `antigravity` (`agy -p`), `claude` (`claude -p`) or `omp` (`omp -p`). |
+| `PROMPT_ENHANCER_CODEX` | found like [Codex's](#codex) | The `codex` executable, for the `codex` engine. |
+| `PROMPT_ENHANCER_ENGINE` | `antigravity` | Engine to run: `antigravity` (`agy -p`), `claude` (`claude -p`), `omp` (`omp -p`) or `codex` (`codex exec`). |
 | `PROMPT_ENHANCER_MODEL` | session model (CLI) / engine default (IDE) | Passed as `--model`. |
-| `PROMPT_ENHANCER_EFFORT` | engine default | Passed as `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). |
+| `PROMPT_ENHANCER_EFFORT` | engine default | Passed as `--effort` (`low`, `medium`, `high`, `xhigh`, `max`; Codex: `model_reasoning_effort`, `max` meaning `xhigh`). |
 | `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [checks settings](#checks-and-settings): new tests, a smoke run. |
+
+### Codex
+
+The plugin ships `.codex-plugin/plugin.json`, a `UserPromptSubmit` hook (`codex/hooks.json` → `codex/index.mjs`) and
+three skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
+
+1. Start your prompt with `::e` (`::ef`, `::em`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`) followed by your
+   draft, e.g. `::e add rate limiting to the upload endpoint`. Codex CLI has no plugin slash commands, so the `/enhance-*`
+   names are skills, mentioned with `$`; `/enhance-full …` and `$prompt-enhancer:enhance-full …` are accepted too where a
+   Codex app lists skills in its slash menu.
+2. The hook blocks the prompt, so your draft never reaches the model, and a separate `codex exec` run rewrites it.
+3. The enhanced prompt is shown as the block message (`✨ Enhance (fast) · <model> · N lookups`) and copied to the
+   clipboard. Paste it into the composer, edit it if you like, and send.
+
+- On failure or cancel the message says why (`codex` not found, not signed in or refused key, timed out, the JSON stream
+  ended early) and repeats your draft, which was not sent.
+- `::e` or `$enhance-full` with nothing after it only shows a reminder.
+- **Conversation context & model**: the last 6 turns come from the session's rollout (`transcript_path`; compressed
+  `.jsonl.zst` rollouts need node 22.15 or later, otherwise the enhance runs without them). The rewrite runs on the
+  session's model by default.
+- **Images**: write existing image paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`); they are
+  attached with `--image` and kept in the result. A pasted `[Image #N]` is saved from the clipboard into a gitignored
+  `.prompt-enhancer-tmp/` folder when the clipboard still holds it; otherwise you are asked for a file path.
+- **The hook needs trust**: Codex skips plugin hooks until you review them. Open `/hooks` once after installing and trust
+  prompt-enhancer's hook; until then `$enhance-*` answers that the hook didn't run.
+- **Binary discovery**: `PROMPT_ENHANCER_CODEX`, then the native binary of the npm package Codex runs from, `codex` on
+  `PATH` (on Windows the native `codex.exe` behind the npm `codex.cmd` shim, which can't take `-c` values through
+  `cmd`), then the npm global folder (Windows), `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and
+  `~/.npm-global/bin`.
+
+| Variable | Default | Meaning |
+| :- | :- | :- |
+| `PROMPT_ENHANCER_ENGINE` | `codex` | Engine to run: `codex`, `claude`, `omp` or `antigravity`. |
+| `PROMPT_ENHANCER_CODEX` | found as above | The `codex` executable. |
+| `PROMPT_ENHANCER_MODEL` | the session's model (`codex` engine) / engine default | Passed as `--model`. |
+| `PROMPT_ENHANCER_EFFORT` | the model's default | Codex's `model_reasoning_effort` (`minimal`, `low`, `medium`, `high`, `xhigh`; `max` means `xhigh`). |
+| `PROMPT_ENHANCER_CLAUDE`, `PROMPT_ENHANCER_OMP`, `PROMPT_ENHANCER_ANTIGRAVITY`, `PROMPT_ENHANCER_OAUTH_TOKEN` | | The other engines' executables and the Claude token, as above. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](#checks-and-settings): new tests, a smoke run. |
 
 ### Tern
 
@@ -280,21 +320,31 @@ your draft and the last 6 turns of the conversation on stdin, and writes nothing
   rides in `<instructions>` on stdin, `--dangerously-skip-permissions` is omitted, and `--settings` registers
   `core/antigravity-guard.mjs` inline as a `PreToolUse` hook (so the guard enforces `view_file`/`grep_search`/`find_by_name`-only
   lookups inside the repo, no `.env` files, no `gitignore: false` searches, and the mode's 6/9/12 lookup limit even when
-  `agy -p` is spawned from `omp`, Claude Code, or Antigravity IDE). Set `PROMPT_ENHANCER_ENGINE=claude` or `omp` if you
-  want strict flag-level isolation of user settings/MCP/sessions.
+  `agy -p` is spawned from `omp`, Claude Code, or Antigravity IDE). Set `PROMPT_ENHANCER_ENGINE=claude`, `omp` or
+  `codex` if you want strict flag-level isolation of user settings/MCP/sessions.
+- **Codex** (`codex exec`): `--json --ephemeral --ignore-user-config --ignore-rules --sandbox read-only` with
+  `approval_policy="never"`, web search, project docs (`AGENTS.md`), plugins, apps, memories and sub-agents off, and the
+  mode's system prompt as `developer_instructions`. `core/codex-guard.mjs` is registered for that run only as a
+  `PreToolUse` hook through `-c hooks.PreToolUse=…` (with `--dangerously-bypass-hook-trust`, since a hook passed on the
+  command line can't be reviewed in `/hooks`): shell lookups must be plain read-only commands (`rg`, `grep`, `cat`,
+  `sed -n`, `ls`, `find`, `Get-Content`, …, also inside `bash -lc` / `pwsh -Command`) on paths inside the repository, no
+  `.env` files, no command substitution, writes or `-exec`, and the mode's 6/9/12 lookup limit. Images ride as `--image`.
 
 In omp it runs on an `enhance` model role if you configured one (`modelRoles.enhance` in `config.yml`). Otherwise it uses
 the session's model and thinking level. In Claude Code it uses `PROMPT_ENHANCER_MODEL`/`PROMPT_ENHANCER_EFFORT`, or the
-session's model and Claude Code's default effort. In Antigravity CLI it uses `PROMPT_ENHANCER_MODEL`/
+session's model and Claude Code's default effort. In Codex it uses those variables, or the session's model (the hook's
+`model`) and the model's default effort. In Antigravity CLI it uses `PROMPT_ENHANCER_MODEL`/
 `PROMPT_ENHANCER_EFFORT`, or the session's model from `transcriptPath`; in Antigravity IDE it uses IDE settings or those
 environment variables.
 
-`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity', mode: 'full' | 'fast' | 'max', env, … })`,
+`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max', env, … })`,
 where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
-up in `hooks/hooks.json`; `commands/enhance-*.md` define the slash commands), `antigravity-cli/index.mjs` (Antigravity
-`PreInvocation` hook, wired up in root `hooks.json` with `.antigravity-plugin/plugin.json` and `skills/enhance-*/SKILL.md`)
-and `antigravity/index.mjs` (`antigravity/extension.cjs`, VS Code-compatible Antigravity IDE extension) are thin front
+up in `hooks/hooks.json`; `commands/enhance-*.md` define the slash commands), `codex/index.mjs` (Codex `UserPromptSubmit`
+hook, wired up in `codex/hooks.json` with `.codex-plugin/plugin.json` and `codex/skills/enhance-*`),
+`antigravity-cli/index.mjs` (Antigravity `PreInvocation` hook, wired up in root `hooks.json` with
+`.antigravity-plugin/plugin.json` and `skills/enhance-*/SKILL.md`) and `antigravity/index.mjs` (`antigravity/extension.cjs`,
+VS Code-compatible Antigravity IDE extension) are thin front
 ends over it. They are Tern's front ends too, since Tern runs omp and Claude Code as they are. The omp front end passes
 `runEnhance` the binary running the session (`process.execPath`, whatever Tern names its managed omp), and `omp` on
 `PATH` only when omp runs from source under bun or node.
@@ -352,7 +402,7 @@ is a no-op outside enhancer runs.
 
 ### Antigravity IDE
 
-Needs `node` (20 or later) and `agy` (or `claude` / `omp` via `promptEnhancer.engine`). Verified against Antigravity IDE
+Needs `node` (20 or later) and `agy` (or `claude` / `omp` / `codex` via `promptEnhancer.engine`). Verified against Antigravity IDE
 1.107.0 (VS Code-based). Marketplace (Open VSX) publishing is not included; build the local `.vsix` package and install
 it with `antigravity-ide`:
 
@@ -363,6 +413,25 @@ antigravity-ide --install-extension prompt-enhancer-antigravity.vsix --force
 
 Rebuild and reinstall the `.vsix` after making local edits. Reload the Antigravity IDE window, then press **Alt+E** or
 open the Command Palette and run `Prompt Enhancer: Enhance`.
+
+### Codex
+
+Needs `node` (20 or later; 22.15 or later to read compressed rollouts for context) and a signed-in `codex` (`codex
+login`). This checkout is its own marketplace (Codex reads `.claude-plugin/marketplace.json`).
+
+```sh
+# macOS / Linux
+codex plugin marketplace add /path/to/prompt-enhancer && codex plugin add prompt-enhancer@prompt-enhancer
+```
+
+```powershell
+# Windows (PowerShell)
+codex plugin marketplace add C:\path\to\prompt-enhancer; codex plugin add prompt-enhancer@prompt-enhancer
+```
+
+Then start `codex`, open `/hooks` and trust prompt-enhancer's `UserPromptSubmit` hook. It runs on every prompt but exits at
+once unless the prompt starts with `::e`, `::ef`, `::em` or an `enhance-*` skill; its timeout is 300 s, above the
+enhancer's own 270 s limit.
 
 ### Tern
 
@@ -383,6 +452,6 @@ The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core
 `ENHANCE_GUARD`. Change them in both places, or the two drift apart. The local differences: omp-companion's prompts add a
 sentence for a draft that is only images, and `guard.mjs` reads its lookup limit from `PROMPT_ENHANCER_LOOKUP_LIMIT` (set
 per mode by `runEnhance`). A re-sync that adds a `{{name}}` slot without a part in `modes` fails `npm test`.
-`core/claude-guard.mjs` and `core/antigravity-guard.mjs` apply `core/guard.mjs`'s rules to Claude Code's and
-Antigravity's tools (their limit is the hook command's third argument, or `PROMPT_ENHANCER_LOOKUP_LIMIT` for
-Antigravity); keep them in step.
+`core/claude-guard.mjs`, `core/antigravity-guard.mjs` and `core/codex-guard.mjs` apply `core/guard.mjs`'s rules to Claude
+Code's, Antigravity's and Codex's tools (their limit is the hook command's third argument, or
+`PROMPT_ENHANCER_LOOKUP_LIMIT` for Antigravity); keep them in step.

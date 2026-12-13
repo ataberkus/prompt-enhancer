@@ -1,12 +1,12 @@
 // Antigravity CLI front end: a PreInvocation hook (hooks.json). A prompt starting with `::e` (`::ef` for fast, `::em` for
 // max), or `/enhance-full <draft>` (`/enhance-fast`, `/enhance-max`), never
-// reaches the model; a separate locked-down `agy -p` (or `claude -p` / `omp -p` via PROMPT_ENHANCER_ENGINE) run rewrites
-// the draft, terminates the turn with the enhanced prompt rendered inline, and copies it to the clipboard.
+// reaches the model; a separate locked-down `agy -p` (or `claude -p` / `omp -p` / `codex exec` via PROMPT_ENHANCER_ENGINE)
+// run rewrites the draft, terminates the turn with the enhanced prompt rendered inline, and copies it to the clipboard.
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-	MARKERS, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, copyToClipboard,
-	draftImages as coreDraftImages, engines, findAntigravityBin, parseDraft, parseSlashCommand, runEnhance,
+	BIN_ENV, MARKERS, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, codexAuthHint, copyToClipboard,
+	draftImages as coreDraftImages, engines, findAntigravityBin, findCodexBin, parseDraft, parseSlashCommand, runEnhance,
 } from '../core/enhance.mjs';
 
 export { MARKERS, copyToClipboard, parseDraft };
@@ -20,6 +20,7 @@ export const ENV = {
 	effort: 'PROMPT_ENHANCER_EFFORT',
 	claude: 'PROMPT_ENHANCER_CLAUDE',
 	omp: 'PROMPT_ENHANCER_OMP',
+	codex: BIN_ENV.codex,
 	token: 'PROMPT_ENHANCER_OAUTH_TOKEN',
 };
 
@@ -31,6 +32,7 @@ export function resolveEngine(env = process.env) {
 
 export function resolveBin(engine, env = process.env) {
 	if (engine === 'antigravity') return findAntigravityBin(env);
+	if (engine === 'codex') return findCodexBin(env);
 	if (engine === 'claude') return env[ENV.claude] || undefined;
 	if (engine === 'omp') return env[ENV.omp] || undefined;
 	return undefined;
@@ -69,8 +71,8 @@ export function failedOutput(e, draft = '', env = process.env) {
 	const suffix = draft ? `\n\nOriginal draft:\n${draft}` : '';
 	if (e?.name === 'AbortError') return block(`Enhance cancelled.${suffix}`, { isError: true });
 	const eng = String(env[ENV.engine] || 'antigravity').trim().toLowerCase();
-	const binVar = eng === 'claude' ? ENV.claude : eng === 'omp' ? ENV.omp : ENV.antigravity;
-	const binName = eng === 'claude' ? 'claude' : eng === 'omp' ? 'omp' : 'agy';
+	const binVar = eng === 'claude' ? ENV.claude : eng === 'omp' ? ENV.omp : eng === 'codex' ? ENV.codex : ENV.antigravity;
+	const binName = eng === 'claude' ? 'claude' : eng === 'omp' ? 'omp' : eng === 'codex' ? 'codex' : 'agy';
 	let msg = /^spawn .+ ENOENT$/.test(e?.message) ? `${binName} not found. Set ${binVar} to the ${binName} executable.` : (e?.message || String(e));
 	if (/timed out/i.test(msg)) {
 		msg += '\n\nTry fast mode (`::ef` or `/enhance-fast`) or check your network connection and sign-in.';
@@ -83,6 +85,8 @@ export function failedOutput(e, draft = '', env = process.env) {
 				: `\n\nThe API refused the sign-in of \`${env[ENV.claude] || 'claude'}\` ${why}. Run \`claude setup-token\` and set ${ENV.token}, or sign in with \`claude auth login\`.`;
 		} else if (eng === 'omp') {
 			msg += `\n\nThe API refused the sign-in of \`${env[ENV.omp] || 'omp'}\` ${why}. Check your omp provider credentials and try again.`;
+		} else if (eng === 'codex') {
+			msg += `\n\n${codexAuthHint(resolveBin('codex', env), e.api)}`;
 		} else {
 			msg += `\n\nThe API refused the sign-in of \`${resolveBin('antigravity', env)}\` ${why}. Run \`agy\` interactively to sign in again, or check your Antigravity account permissions.`;
 		}

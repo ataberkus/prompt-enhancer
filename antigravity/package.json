@@ -2,7 +2,7 @@
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
   "description": "Rewrites a coding-agent prompt into a repo-grounded spec inside Antigravity IDE: full (Alt+E), fast (Alt+Shift+E) or max (Alt+Shift+M).",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"
@@ -64,15 +64,22 @@
           "enum": [
             "antigravity",
             "claude",
-            "omp"
+            "omp",
+            "codex"
+          ],
+          "enumDescriptions": [
+            "agy -p (Antigravity CLI)",
+            "claude -p (Claude Code)",
+            "omp -p (oh-my-pi)",
+            "codex exec (Codex CLI, read-only sandbox)"
           ],
           "default": "antigravity",
-          "description": "CLI engine used to run the enhancer (overridden by PROMPT_ENHANCER_ENGINE)."
+          "description": "CLI engine used to run the enhancer: antigravity (agy -p), claude (claude -p), omp (omp -p) or codex (codex exec) (overridden by PROMPT_ENHANCER_ENGINE)."
         },
         "promptEnhancer.binary": {
           "type": "string",
           "default": "",
-          "description": "Path to the CLI executable (overridden by PROMPT_ENHANCER_ANTIGRAVITY / PROMPT_ENHANCER_CLAUDE / PROMPT_ENHANCER_OMP)."
+          "description": "Path to the CLI executable (overridden by PROMPT_ENHANCER_ANTIGRAVITY / PROMPT_ENHANCER_CLAUDE / PROMPT_ENHANCER_OMP / PROMPT_ENHANCER_CODEX)."
         },
         "promptEnhancer.model": {
           "type": "string",

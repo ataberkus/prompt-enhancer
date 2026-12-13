@@ -2,14 +2,15 @@
 // Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max.
 // Pressing the shortcut again restores the original draft or cancels a running enhance.
 // The `promptEnhancer.tests` and `promptEnhancer.smoke` settings reach the run as core's CHECK_ENV variables.
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-	CHECK_ENV, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, checkOptions,
-	draftImages as coreDraftImages, engines, findAntigravityBin, modes, runEnhance,
+	BIN_ENV, CHECK_ENV, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, checkOptions, codexAuthHint,
+	engines, findAntigravityBin, findCodexBin, modes, resolveDraftWithImages as coreResolveDraftWithImages, runEnhance, saveClipboardImage,
 } from '../core/enhance.mjs';
+
+export { saveClipboardImage };
 
 export const ENV = {
 	antigravity: 'PROMPT_ENHANCER_ANTIGRAVITY',
@@ -18,8 +19,17 @@ export const ENV = {
 	effort: 'PROMPT_ENHANCER_EFFORT',
 	claude: 'PROMPT_ENHANCER_CLAUDE',
 	omp: 'PROMPT_ENHANCER_OMP',
+	codex: BIN_ENV.codex,
 	token: 'PROMPT_ENHANCER_OAUTH_TOKEN',
 	transcript: 'PROMPT_ENHANCER_TRANSCRIPT',
+};
+
+// What each engine runs, for the engine quick pick.
+export const ENGINE_DETAIL = {
+	antigravity: 'agy -p (Antigravity CLI)',
+	claude: 'claude -p (Claude Code)',
+	omp: 'omp -p (oh-my-pi)',
+	codex: 'codex exec (Codex CLI, read-only sandbox)',
 };
 
 export const COMMANDS = {
@@ -46,9 +56,9 @@ export function resolveConfig(vscode, env = process.env, overrides = {}) {
 	const get = (k, fallback = '') => String(cfg?.get?.(k, fallback) ?? fallback).trim();
 	const rawEngine = (overrides.engine || env[ENV.engine] || get('engine', 'antigravity')).toLowerCase();
 	if (!engines[rawEngine]) throw new Error(`Unknown enhance engine: "${rawEngine}". Expected one of: ${Object.keys(engines).join(', ')}.`);
-	const binEnv = rawEngine === 'claude' ? env[ENV.claude] : rawEngine === 'omp' ? env[ENV.omp] : env[ENV.antigravity];
+	const binEnv = env[BIN_ENV[rawEngine]];
 	const configuredBin = binEnv || get('binary', '');
-	const bin = configuredBin || (rawEngine === 'antigravity' ? findAntigravityBin(env) : undefined);
+	const bin = configuredBin || (rawEngine === 'antigravity' ? findAntigravityBin(env) : rawEngine === 'codex' ? findCodexBin(env) : undefined);
 	const model = (overrides.model !== undefined ? overrides.model : (env[ENV.model] || get('model', ''))) || undefined;
 	const thinking = env[ENV.effort] || get('effort', '') || undefined;
 	const transcriptPath = env[ENV.transcript] || get('transcriptPath', '') || undefined;
@@ -64,8 +74,8 @@ export function resolveConfig(vscode, env = process.env, overrides = {}) {
 
 export function formatError(e, { engine = 'antigravity', bin } = {}, env = process.env) {
 	if (e?.name === 'AbortError') return 'Enhance cancelled.';
-	const binVar = engine === 'claude' ? ENV.claude : engine === 'omp' ? ENV.omp : ENV.antigravity;
-	const binName = engine === 'claude' ? 'claude' : engine === 'omp' ? 'omp' : 'agy';
+	const binVar = BIN_ENV[engine] ?? ENV.antigravity;
+	const binName = { claude: 'claude', omp: 'omp', codex: 'codex' }[engine] ?? 'agy';
 	let msg = /^spawn .+ ENOENT$/.test(e?.message) ? `${binName} not found. Set ${binVar} or promptEnhancer.binary to the ${binName} executable.` : (e?.message || String(e));
 	if (/timed out/i.test(msg)) {
 		msg += ' Try fast mode (Alt+Shift+E) or check your network connection and sign-in.';
@@ -78,6 +88,8 @@ export function formatError(e, { engine = 'antigravity', bin } = {}, env = proce
 				: ` The API refused the sign-in of \`${bin || 'claude'}\` ${why}. Run \`claude setup-token\` and set ${ENV.token}, or run \`claude auth login\`.`;
 		} else if (engine === 'omp') {
 			msg += ` The API refused the sign-in of \`${bin || 'omp'}\` ${why}. Check your omp provider credentials and try again.`;
+		} else if (engine === 'codex') {
+			msg += ` ${codexAuthHint(bin, e.api)}`;
 		} else {
 			msg += ` The API refused the sign-in of \`${bin || 'agy'}\` ${why}. Run \`agy\` in a terminal to sign in again.`;
 		}
@@ -146,65 +158,9 @@ export function readTranscriptContext(cwd, {
 	return { messages: [], model: undefined };
 }
 
-// Saves a PNG image from the system clipboard into a gitignored workspace folder (`.prompt-enhancer-tmp/`)
-// so `agy -p`'s repo-bounded `view_file` guard can read it; falls back to `os.tmpdir()` if cwd is not writable.
-export function saveClipboardImage(cwd, { platform = process.platform, spawnSyncFn = spawnSync } = {}) {
-	let dir = path.join(cwd, '.prompt-enhancer-tmp');
-	try {
-		mkdirSync(dir, { recursive: true });
-		const gi = path.join(dir, '.gitignore');
-		try { statSync(gi); } catch { writeFileSync(gi, '*\n', 'utf8'); }
-	} catch {
-		dir = path.join(os.tmpdir(), 'prompt-enhancer-images');
-		mkdirSync(dir, { recursive: true });
-	}
-	const out = path.join(dir, `clipboard-${Date.now()}.png`);
-	if (platform === 'win32') {
-		const ps = [
-			'Add-Type -AssemblyName System.Windows.Forms;',
-			'$img = [System.Windows.Forms.Clipboard]::GetImage();',
-			`if ($img) { $img.Save('${out.replace(/'/g, "''")}', [System.Drawing.Imaging.ImageFormat]::Png); exit 0 } else { exit 1 }`,
-		].join(' ');
-		const r = spawnSyncFn('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 5000 });
-		if (r.status === 0) return out;
-	} else if (platform === 'darwin') {
-		const script = [
-			'try',
-			'set d to the clipboard as «class PNGf»',
-			`set f to open for access POSIX file "${out.replace(/"/g, '\\"')}" with write permission`,
-			'write d to f',
-			'close access f',
-			'on error',
-			'error number 1',
-			'end try',
-		].join('\n');
-		const r = spawnSyncFn('osascript', ['-e', script], { timeout: 5000 });
-		if (r.status === 0) return out;
-	} else {
-		for (const [cmd, args] of [['wl-paste', ['--type', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
-			const r = spawnSyncFn(cmd, args, { timeout: 5000 });
-			if (r.status === 0 && r.stdout?.length) {
-				writeFileSync(out, r.stdout);
-				return out;
-			}
-		}
-	}
-	return null;
-}
-
 // Resolves image file paths in `draft` and handles `[Image #N]` markers via clipboard capture when available.
 export function resolveDraftWithImages(draft, cwd, { readClipboardImage = saveClipboardImage } = {}) {
-	let resolvedDraft = String(draft);
-	if (/\[Image #\d+\]/.test(resolvedDraft)) {
-		const clipFile = readClipboardImage?.(cwd);
-		if (clipFile) {
-			const rel = path.relative(cwd, clipFile).replace(/\\/g, '/');
-			const ref = rel.startsWith('..') ? clipFile : rel;
-			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, ref.includes(' ') ? `"${ref}"` : ref);
-		}
-	}
-	const images = coreDraftImages(resolvedDraft, cwd, { hostName: 'Antigravity IDE', examplePrefix: '' });
-	return { draft: resolvedDraft, images };
+	return coreResolveDraftWithImages(draft, cwd, { readClipboardImage, hostName: 'Antigravity IDE', examplePrefix: '' });
 }
 
 function workspaceCwd(vscode, editor) {
@@ -430,7 +386,9 @@ export function activateWith(context, vscode, {
 		if (!picked) return;
 		if (picked.action === 'mode') return runMode(picked.mode);
 		if (picked.action === 'engine') {
-			const eng = await vscode.window.showQuickPick(Object.keys(engines), { placeHolder: 'Select enhancer engine' });
+			const items = Object.keys(engines).map(id => ({ label: id, description: `${ENGINE_DETAIL[id] ?? ''}${id === cfg.engine ? ' · current' : ''}` }));
+			const pick = await vscode.window.showQuickPick(items, { placeHolder: 'Select enhancer engine' });
+			const eng = typeof pick === 'string' ? pick : pick?.label;
 			if (eng) {
 				sessionOverrides.engine = eng;
 				await vscode.workspace?.getConfiguration?.('promptEnhancer')?.update?.('engine', eng, true);

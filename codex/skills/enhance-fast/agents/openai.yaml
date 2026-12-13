@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance (fast)"
+  short_description: "Rewrite a draft into a lean repo-grounded prompt (same as ::ef)"
+  default_prompt: "$enhance-fast "
+policy:
+  allow_implicit_invocation: false
