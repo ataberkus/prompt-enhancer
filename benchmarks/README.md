@@ -2,6 +2,29 @@
 
 We gave the same coding model either the original Turkish request or the enhanced version, then tested its **first patch**. [Read both inputs for every trial](projects/prompts.md), including the failures. The tests score the code, not how impressive the prompt sounds.
 
+## At a glance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
+  <img src="assets/headline-light.svg" width="480" alt="Raw request versus enhanced prompt (v4), 20 attempts per side, 16 on development tasks and 4 held out. Complete patches: raw 15/20, enhanced 18/20. Required checks: raw 170/182, enhanced 180/182. Estimated cost for all 20 attempts: raw $2.58, enhanced $5.76. Mean time per attempt: raw 32.83 s, enhanced 79.07 s. Caveats: only 4 attempts per side were held out, search and paused-query trials regressed, and the task-level sign-flip p = 0.375.">
+</picture>
+
+| 20 attempts per side | Raw request | Enhanced (`v4`) |
+| --- | ---: | ---: |
+| Complete patches | 15/20 | **18/20** |
+| Required checks | 170/182 | **180/182** |
+| Estimated cost, all 20 attempts | **$2.58** | $5.76 |
+| Mean time per attempt | **32.83 s** | 79.07 s |
+
+> [!IMPORTANT]
+> **Read these before the numbers.**
+> - **Mostly development data:** 16 of the 20 attempts per side came from tasks used while tuning the prompts. Only [2 tasks, 4 attempts per side](#wider-comparison) were held out, where the result was 2/4 raw vs 3/4 enhanced.
+> - **Regressions:** enhanced [search trial 2](projects/prompts.md#search) reverted a filter the user had chosen; both raw attempts kept it. Enhanced [paused queries trial 2](projects/prompts.md#paused) still called the predicate on an idle row, as both raw patches did.
+> - **Not significant:** the exploratory task-level sign-flip test gave `p = 0.375`. The difference is not proof of a general advantage.
+> - **Cost and time:** the enhanced runs cost about 2.2× as much and took about 2.4× as long per attempt.
+
+Bold marks the better value in each row; lower is better for cost and time. Recorded values: [`projects/metrics.json`](projects/metrics.json) (`comparison.aggregate`). Jump to: [same-task revisions](#same-tasks-different-revisions) · [wider comparison](#wider-comparison) · [scoring](#how-we-scored-it) · [earlier studies](#earlier-studies) · [verify](#verify-the-records) · [replay](#replay-the-project-checks)
+
 ## Same tasks, different revisions
 
 Four tasks, two attempts each, on the same pinned versions of TanStack Query, date-fns and Chart.js. A patch only counts as complete if it applies, builds, and passes every required check without a runtime error.
