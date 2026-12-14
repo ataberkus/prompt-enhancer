@@ -93,7 +93,9 @@ test('staged video previews do not enable app smoke runs, add tests or change ot
 		assert.match(video, opts.smoke ? SMOKE : NO_SMOKE);
 		assert.match(video, opts.tests ? ADD_TESTS : NO_TESTS);
 		assert.doesNotMatch(modes.video.prompt(opts), /low-resolution/i);
-		for (const id of Object.keys(modes)) if (id !== 'video') assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
+		for (const [id, mode] of Object.entries(modes)) {
+			if (id !== 'video') assert.equal(mode.prompt(enabled), mode.prompt(opts), id);
+		}
 	}
 });
 
@@ -221,7 +223,9 @@ test('video uses its own creative brief and keeps common draft controls', () => 
 	assert.match(video, /<keep-draft\/>/);
 	assert.match(video, /<append-to-draft\/>/);
 	assert.doesNotMatch(video, /## Reach|## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total/);
-	for (const id of Object.keys(modes)) if (id !== 'video') assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
+	for (const [id, mode] of Object.entries(modes)) {
+		if (id !== 'video') assert.doesNotMatch(mode.prompt({}), /signature moment/i);
+	}
 });
 
 test('only a complete leading video trigger selects the mode', () => {

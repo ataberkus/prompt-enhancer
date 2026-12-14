@@ -1,6 +1,6 @@
 {
 	"name": "prompt-enhancer",
-	"version": "0.13.0",
+	"version": "0.14.0",
 	"description": "Fills gaps in coding prompts and preserves ready drafts. Modes include Full, Fast, Max, Video, Design, Game, Polish and 3D. Supports omp, Claude Code, Antigravity CLI and IDE, and Codex. New tests, app smoke runs and extra video previews are off by default.",
 	"type": "module",
 	"private": true,

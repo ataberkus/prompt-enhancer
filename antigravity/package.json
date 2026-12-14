@@ -2,7 +2,7 @@
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
   "description": "Fills gaps in coding prompts and preserves ready drafts. Enhance a selection or draft with Full, Fast, Max, Video, Design, Game, Polish and 3D.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"

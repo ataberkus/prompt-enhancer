@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { modes } from '../core/enhance.mjs';
 
-const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('each mode has explicit Claude, Codex and Antigravity CLI entries with the correct marker', () => {
 	for (const { command, marker } of Object.values(modes)) {
@@ -17,5 +17,25 @@ test('each mode has explicit Claude, Codex and Antigravity CLI entries with the 
 		const yaml = read(`codex/skills/${command}/agents/openai.yaml`);
 		assert.ok(yaml.includes(`default_prompt: "$${command} "`), command);
 		assert.match(yaml, /allow_implicit_invocation: false/);
+	}
+});
+
+test('all installable plugins have the package version and list the registered commands', () => {
+	const { version } = JSON.parse(read('package.json'));
+	for (const file of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'antigravity/package.json']) {
+		const manifest = JSON.parse(read(file));
+		assert.equal(manifest.version, version, file);
+		for (const { marker, command, key, title } of Object.values(modes)) {
+			if (manifest.contributes) {
+				const { commands, keybindings } = manifest.contributes;
+				const binding = keybindings.find(b => b.key === key);
+				assert.ok(binding, key);
+				assert.ok(commands.some(c => c.command === binding.command && c.title === 'Prompt Enhancer: ' + title), command);
+				assert.ok(manifest.activationEvents.includes('onCommand:' + binding.command), command);
+			} else {
+				const sigil = file === '.codex-plugin/plugin.json' ? '$' : '/';
+				assert.ok(manifest.description.includes(marker + ' (' + sigil + command + ')'), file + ' ' + command);
+			}
+		}
 	}
 });
