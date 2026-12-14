@@ -110,6 +110,13 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.equal(hookRequest({ lastUserInput: '::en fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '::ef fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '::em music player' }), { mode: 'max', draft: 'music player' });
+	for (const [mode, { marker, command }] of Object.entries(modes)) {
+		assert.equal(hookRequest({ lastUserInput: '/another-plugin:' + command + ' festival' }), null);
+		for (const trigger of [marker, '/' + command, '/prompt-enhancer:' + command]) {
+			assert.deepEqual(hookRequest({ lastUserInput: trigger + ' festival' }), { mode, draft: 'festival' });
+		}
+		assert.ok(emptyOutput(mode).injectSteps[0].errorMessage.userMessage.includes(`${marker} or /${command}`));
+	}
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full fix login' }), { mode: 'full', draft: 'fix login' });
 	assert.equal(hookRequest({ lastUserInput: '/enhance-notest fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-fast fix login' }), { mode: 'fast', draft: 'fix login' });
@@ -162,6 +169,20 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.throws(() => draftImages('check [Image #1]', cwd), /Antigravity CLI does not pass pasted images/);
 });
 
+test('IDE forwards video review to the engine and respects environment overrides in both directions', () => {
+	const pkg = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
+	const setting = pkg.contributes.configuration.properties['promptEnhancer.videoReview'];
+	assert.equal(setting?.default, false);
+	for (const [configured, override, expected] of [[true, '', true], [false, 'yes', true], [true, '0', false], [false, undefined, false]]) {
+		const vscode = { workspace: { getConfiguration: () => ({ get: (k, d) => k === 'videoReview' ? configured : d }) } };
+		const cfg = resolveConfig(vscode, { PROMPT_ENHANCER_VIDEO_REVIEW: override });
+		assert.equal(cfg.videoReview, expected);
+		assert.equal(cfg.env.PROMPT_ENHANCER_VIDEO_REVIEW, expected ? '1' : '0');
+		assert.equal(cfg.env.PROMPT_ENHANCER_SMOKE, '0');
+		assert.equal(cfg.env.PROMPT_ENHANCER_TESTS, '0');
+	}
+});
+
 test('antigravity IDE extension: selection replace, restore, cancel, modified guard and InputBox fallback', async () => {
 	assert.deepEqual(Object.keys(MODES), Object.keys(modes));
 
@@ -192,7 +213,11 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 		window: {
 			activeTextEditor: {
 				document: { uri: { toString: () => 'file:///draft.md' }, getText: () => editorText },
-				get selection() { return { isEmpty: selectionEmpty, start: { line: 0, character: 0 }, end: { line: 0, character: editorText.length } }; },
+				get selection() {
+					const lines = editorText.split('\n');
+					const end = { line: lines.length - 1, character: lines.at(-1).length };
+					return { isEmpty: selectionEmpty, start: selectionEmpty ? end : { line: 0, character: 0 }, end };
+				},
 				edit: async fn => { fn({ replace: (_r, txt) => { editorText = txt; } }); return true; },
 			},
 			createStatusBarItem: () => ({
@@ -254,6 +279,9 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	});
 	const running = registered.get(COMMANDS.max)();
 	await ready;
+	await registered.get(COMMANDS.video)();
+	assert.equal(aborted, false);
+	assert.match(warns.at(-1), /Alt\+Shift\+M/);
 	await registered.get(COMMANDS.max)();
 	await running;
 	assert.equal(aborted, true);
@@ -278,6 +306,32 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	await registered.get(COMMANDS.max)();
 	assert.equal(clipboardText, 'build a music player');
 	assert.equal(infos.at(-1), 'Restored your draft to the clipboard.');
+
+	// Both the installed keybinding and the Quick Pick must select and restore the same mode.
+	const { contributes, activationEvents } = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
+	for (const [id, letter, command] of [
+		['video', 'v', 'promptEnhancer.enhanceVideo'],
+		['design', 'd', 'promptEnhancer.enhanceDesign'],
+		['game', 'g', 'promptEnhancer.enhanceGame'],
+		['polish', 'p', 'promptEnhancer.enhancePolish'],
+		['3d', '3', 'promptEnhancer.enhance3D'],
+	]) {
+		const key = contributes.keybindings.find(b => b.key === 'alt+shift+' + letter);
+		assert.equal(key?.command, command);
+		assert.ok(contributes.commands.some(c => c.command === command));
+		assert.ok(activationEvents.includes('onCommand:' + command));
+		inputBoxValue = 'my ' + id + ' draft';
+		const requests = [];
+		enhanceFn = async ({ mode, draft }) => { requests.push({ mode, draft }); return 'Enhanced brief'; };
+		await registered.get(command)();
+		assert.ok(infos.at(-1).includes('Alt+Shift+' + letter.toUpperCase()));
+		await registered.get(command)();
+		assert.equal(clipboardText, inputBoxValue);
+		vscode.window.showQuickPick = items => items.find(item => item.mode === id);
+		await registered.get(COMMANDS.menu)();
+		assert.deepEqual(requests, Array(2).fill({ mode: id, draft: inputBoxValue }));
+		await registered.get(command)();
+	}
 
 	// 6. Error handling surfaces Enhance failed
 	inputBoxValue = 'broken';
@@ -314,6 +368,7 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 		'extension/antigravity/extension.cjs',
 		'extension/antigravity/index.mjs',
 		'extension/core/enhance.mjs',
+		...fs.readdirSync(new URL('../core/', import.meta.url)).filter(f => f.endsWith('.md')).map(f => 'extension/core/' + f),
 	]) {
 		assert.ok(names.includes(expected), `missing ${expected}`);
 	}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance (game)"
+  short_description: "Plan a playable game with clear feedback (same as ::eg)"
+  default_prompt: "$enhance-game "
+policy:
+  allow_implicit_invocation: false

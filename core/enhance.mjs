@@ -1,7 +1,7 @@
 // Prompt enhancer core: one read-only, locked-down agent run (`omp -p`, `claude -p`, `agy -p` or `codex exec`) that rewrites a
 // draft into a repo-grounded spec. Host-agnostic: omp/index.mjs, claude/index.mjs, antigravity-cli/index.mjs,
 // antigravity/index.mjs and codex/index.mjs are front ends; others can call runEnhance the same way.
-// The mode templates, shared rules, `checks`, overlay.yml and guard.mjs have counterparts in omp-companion
+// The fast/full/max templates, shared rules, `checks`, overlay.yml and guard.mjs have counterparts in omp-companion
 // (companion/enhance-prompts.mjs ENHANCE_*, enhanceChecks); keep them in sync. claude-guard.mjs, antigravity-guard.mjs and
 // codex-guard.mjs apply guard.mjs's rules to Claude Code's, Antigravity's and Codex's tools; keep them in step.
 import { spawn, spawnSync } from 'node:child_process';
@@ -20,6 +20,20 @@ export const files = {
 	system: path.join(here, 'system.md'),
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
+	systemVideo: path.join(here, 'system-video.md'),
+	systemDesign: path.join(here, 'system-design.md'),
+	systemGame: path.join(here, 'system-game.md'),
+	systemPolish: path.join(here, 'system-polish.md'),
+	system3D: path.join(here, 'system-3d.md'),
+	visual: path.join(here, 'visual-design.md'),
+	interaction: path.join(here, 'interaction-design.md'),
+	coding: path.join(here, 'coding.md'),
+	creative: path.join(here, 'creative-direction.md'),
+	motion: path.join(here, 'motion.md'),
+	cinematography: path.join(here, 'cinematography.md'),
+	audio: path.join(here, 'audio-direction.md'),
+	quality: path.join(here, 'video-quality.md'),
+	review: path.join(here, 'video-review.md'),
 	reach: path.join(here, 'reach.md'),
 	principle: path.join(here, 'principle.md'),
 	product: path.join(here, 'product.md'),
@@ -40,12 +54,13 @@ function fill(prompt, parts) {
 	});
 }
 
-// Two settings every mode shares, both off unless the environment turns them on: `tests` (the agent adds tests for the new
-// behaviour) and `smoke` (it may run the app once to look at the result). A draft that asks for either gets it regardless.
-export const CHECK_ENV = { tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE' };
+// Tests and app smoke runs apply to every mode. Only Video can request an extra render review.
+export const CHECK_ENV = {
+	tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE', videoReview: 'PROMPT_ENHANCER_VIDEO_REVIEW',
+};
 const on = v => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());
 export function checkOptions(env = process.env) {
-	return { tests: on(env[CHECK_ENV.tests]), smoke: on(env[CHECK_ENV.smoke]) };
+	return Object.fromEntries(Object.entries(CHECK_ENV).map(([key, name]) => [key, on(env[name])]));
 }
 // The same verification policy applies to changes in every mode.
 export function checks({ tests = false, smoke = false } = {}) {
@@ -64,22 +79,75 @@ export function checks({ tests = false, smoke = false } = {}) {
 const KEEP_DRAFT = '<keep-draft/>';
 const APPEND_DRAFT = '<append-to-draft/>';
 
-function promptMode(file, lookups) {
+const codingBrief = {
+	wrapper: files.coding,
+	goal: 'an open product',
+	detail: "For bounded work lead with the highest-risk omission. Use one short contrast per independent risk, often one to three sentences total. Don't turn edge cases into new features.",
+};
+const productBrief = { ...codingBrief, parts: { reach: files.reach, product: files.product } };
+const videoBrief = {
+	parts: {
+		creative: files.creative, cinematography: files.cinematography, motion: files.motion,
+		audio: files.audio, quality: files.quality,
+	},
+	goal: 'the viewer’s experience in an open creative brief',
+	detail: 'Give an open piece room for a vivid sequence. Keep targeted edits brief and local.',
+	review: ({ videoReview }) => videoReview
+		? text(files.review).trimEnd()
+		: 'Use the requested output or an allowed smoke run for review. Only ask for extra preview renders if the user requests them.',
+};
+const designBrief = {
+	parts: { visual: files.visual, interaction: files.interaction },
+	goal: 'the usability and visual identity of an open design',
+	detail: 'Describe one coherent design direction for open work. Keep a local correction brief and specific.',
+	review: ({ smoke }) => smoke
+		? 'For UI changes, use the single permitted smoke run to inspect the most demanding layout and interaction state. Check the result against the visual brief, correct issues and stop what was started.'
+		: 'For UI changes, use static layout and style checks. Only request a live visual check or screenshots if the user explicitly asks for them.',
+};
+
+const gameBrief = {
+	goal: 'the player’s decisions and the feel of an open game',
+	detail: 'Lead with the playable idea and show a consequential choice. Keep a targeted change local.',
+	review: ({ smoke }) => smoke
+		? 'For a playable change, use the single permitted playtest to check the critical action, its consequence and recovery, then stop what was started.'
+		: 'For a playable change, trace the rules statically. Only request a playtest if the user explicitly asks for one.',
+};
+
+const polishBrief = {
+	goal: 'the finish of existing work within the requested scope',
+	detail: 'Lead with the most important friction and its observable improvement. Keep a small refinement short.',
+	review: ({ smoke }) => smoke
+		? 'For app changes, use the single permitted comparison run to check the affected state against existing evidence, then stop what was started. Do not launch a second baseline build.'
+		: 'For changes, compare statically against available source and supplied evidence. Only request live inspection if the user explicitly asks for it.',
+};
+
+const sceneBrief = {
+	goal: 'the form, spatial coherence and material quality of an open 3D brief',
+	detail: 'State what should be delivered and what makes the subject read in three dimensions. Keep a local edit narrow.',
+	review: ({ smoke }) => smoke
+		? 'For an interactive deliverable, use the single permitted viewer run to inspect the critical angle and interaction, then stop what was started.'
+		: 'For scene changes, use static scene checks and the requested outputs. Only request a live viewer check if the user explicitly asks for it.',
+};
+
+function promptMode(file, lookups, { brief = codingBrief, seconds = 240 } = {}) {
 	return {
-		lookups,
+		lookups, seconds,
 		prompt(opts = checkOptions()) {
-			const mode = fill(text(file), file === files.systemFast ? {} : {
-				reach: text(files.reach).trimEnd(),
-				product: text(files.product).trimEnd(),
+			const fragments = Object.fromEntries(Object.entries(brief.parts ?? {}).map(([name, path]) => [name, text(path).trimEnd()]));
+			if (brief.review) fragments.review = brief.review(opts);
+			const mode = fill(text(file), fragments).trimEnd();
+			return fill(text(files.principle), {
+				goal: brief.goal, detail: brief.detail,
+				guidance: brief.wrapper ? fill(text(brief.wrapper), { mode }).trimEnd() : mode,
+				lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts),
 			});
-			return fill(text(files.principle), { mode: mode.trimEnd(), lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts) });
 		},
 	};
 }
 
 export const modes = {
 	full: {
-		...promptMode(files.system, 9),
+		...promptMode(files.system, 9, { brief: productBrief }),
 		key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete brief for the requested flow',
 	},
@@ -89,12 +157,49 @@ export const modes = {
 		what: 'a lean prompt with only essential gaps filled',
 	},
 	max: {
-		...promptMode(files.systemMax, 12),
+		...promptMode(files.systemMax, 12, { brief: productBrief, seconds: 480 }),
 		key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
 		what: 'a focused brief with distinctive features where scope allows',
 	},
+	video: {
+		...promptMode(files.systemVideo, 12, { brief: videoBrief, seconds: 480 }),
+		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
+		what: 'a creative brief for code-driven video with art direction, motion, timing and sound where relevant',
+		example: 'create a silent 20-second headphone ad using only code',
+	},
+	design: {
+		...promptMode(files.systemDesign, 12, { brief: designBrief, seconds: 480 }),
+		key: 'alt+shift+d', command: 'enhance-design', marker: '::ed', verb: 'Developing design brief', title: 'Enhance (design)',
+		what: 'a UI/UX brief with art direction, visual hierarchy and responsive interactions',
+		example: 'design a mobile ticket wallet for a film festival',
+	},
+	game: {
+		...promptMode(files.systemGame, 12, { brief: gameBrief, seconds: 480 }),
+		key: 'alt+shift+g', command: 'enhance-game', marker: '::eg', verb: 'Developing game brief', title: 'Enhance (game)',
+		what: 'a game brief with a playable core loop, responsive controls and fair difficulty',
+		example: 'make a one-button arcade game about guiding a swarm of fireflies',
+	},
+	polish: {
+		...promptMode(files.systemPolish, 12, { brief: polishBrief, seconds: 480 }),
+		key: 'alt+shift+p', command: 'enhance-polish', marker: '::ep', verb: 'Refining the brief', title: 'Enhance (polish)',
+		what: 'a focused brief for improving existing work while preserving its identity and behaviour',
+		example: 'polish the save feedback in the current editor without changing its layout',
+	},
+	'3d': {
+		...promptMode(files.system3D, 12, { brief: sceneBrief, seconds: 480 }),
+		key: 'alt+shift+3', command: 'enhance-3d', marker: '::e3', verb: 'Developing 3D brief', title: 'Enhance (3D)',
+		what: 'a 3D brief with coherent geometry, scale, materials, lighting and camera direction',
+		example: 'model a handmade ceramic mug in code and export it as GLB',
+	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
+
+// Empty submissions stay in the host. Show the spelling it accepts and an example in the selected mode.
+export function draftHint(mode = 'full', sigil = '/') {
+	const { marker, command, example = 'fix the login redirect' } = modes[mode];
+	return `Write a prompt after ${marker} or ${sigil}${command}. Try \`${marker} ${example}\`.`;
+}
+
 // guard.mjs runs inside the omp child and antigravity-guard.mjs inside agy, so they get their limit/counter through the environment.
 export const LOOKUP_LIMIT_ENV = 'PROMPT_ENHANCER_LOOKUP_LIMIT';
 export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
@@ -102,7 +207,7 @@ export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';
 export const CHILD_ENV = 'PROMPT_ENHANCER_CHILD';
 
 // Let the CLI report its own timeout before the parent stops it. Host hooks allow another 30 s.
-const timeoutSeconds = mode => mode === 'max' ? 480 : 240;
+const timeoutSeconds = mode => (modes[mode] ?? modes.full).seconds;
 
 // The draft never goes in argv (stdin only): no quoting hazards and no Windows 32K command-line limit.
 // --system-prompt replaces OMP's coding-agent prompt (omp takes a value with a newline as the text, not a file path); the
@@ -486,18 +591,19 @@ export async function readCodexTranscript(file) {
 	});
 }
 
-// → { mode, draft } with the draft after a leading ::e / ::ef / ::em, or null for other prompts.
+// → { mode, draft } with the draft after a leading mode marker, or null for other prompts.
 export function parseDraft(prompt) {
-	const m = String(prompt ?? '').match(/^\s*(::e[fm]?)(?:\s+([\s\S]*))?$/);
-	return m ? { mode: MARKERS[m[1]], draft: (m[2] ?? '').trim() } : null;
+	const m = String(prompt ?? '').match(/^\s*(::[a-z0-9]+)(?:\s+([\s\S]*))?$/);
+	const mode = m && MARKERS[m[1]];
+	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
 }
 
 const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
-// → { mode, draft } for /enhance-full, /enhance-fast, /enhance-max (with optional namespace prefix), or null. `sigils` are
+// → { mode, draft } for a registered /enhance-* command (bare or qualified with prompt-enhancer:), or null. `sigils` are
 // the characters that may start the command: Codex mentions a skill as `$enhance-full`.
 export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
 	const lead = `[${sigils.replace(/[\\\]^-]/g, '\\$&')}]`;
-	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:[a-z0-9_-]+:)?(enhance-(?:fast|full|max))(?:\\s+([\\s\\S]*))?$`, 'i'));
+	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:prompt-enhancer:)?(enhance-[a-z0-9_-]+)(?:\\s+([\\s\\S]*))?$`, 'i'));
 	if (!m) return null;
 	const mode = SLASH_COMMANDS[m[1].toLowerCase()];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
@@ -575,12 +681,16 @@ export function saveClipboardImage(cwd, { platform = process.platform, spawnSync
 // Resolves image file paths in `draft`; a pasted `[Image #N]` marker becomes the image on the clipboard when there is one.
 export function resolveDraftWithImages(draft, cwd, { readClipboardImage = saveClipboardImage, hostName = 'Antigravity IDE', examplePrefix = '' } = {}) {
 	let resolvedDraft = String(draft);
-	if (/\[Image #\d+\]/.test(resolvedDraft)) {
+	const markers = new Set(resolvedDraft.match(/\[Image #\d+\]/g) ?? []);
+	if (markers.size > 1) {
+		throw new Error(`${hostName} can read only one image from the clipboard. Save each image separately and use the file paths in place of ${[...markers].join(', ')}.`);
+	}
+	if (markers.size === 1) {
 		const clipFile = readClipboardImage?.(cwd);
 		if (clipFile) {
 			const rel = path.relative(cwd, clipFile).replace(/\\/g, '/');
 			const ref = rel.startsWith('..') ? clipFile : rel;
-			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, ref.includes(' ') ? `"${ref}"` : ref);
+			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, () => ref.includes(' ') ? `"${ref}"` : ref);
 		}
 	}
 	const images = draftImages(resolvedDraft, cwd, { hostName, examplePrefix });
@@ -654,7 +764,7 @@ function unwrapPrompt(t) {
 
 // Resolves with the enhanced prompt; rejects with an Error (name 'AbortError' when `signal` aborted it; `api` = { status, code }
 // when the API refused the run). `engine` is a key of `engines`, `mode` a key of `modes`; `bin` overrides its binary; `env` is
-// added to the child's environment; it also carries the `tests` and `smoke` settings (CHECK_ENV), over process.env.
+// added to the child's environment; it also carries check settings (CHECK_ENV), over process.env.
 export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'omp', mode = 'full', bin, env, model, thinking, signal, onStep = () => {} }) {
 	return new Promise((resolve, reject) => {
 		const eng = engines[engine];

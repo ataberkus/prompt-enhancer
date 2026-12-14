@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
+import { modes } from '../core/enhance.mjs';
+import promptEnhancer, { MODES, activateWith, chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
 
 test('enhance keeps composer attachments: chips go to the enhancer as markers and come back, dropped ones are appended', () => {
 	const icons = chipIcons({ symbol: k => ({ 'chip.image': '🖼', 'chip.video': '🎞' })[k] });
@@ -39,4 +40,69 @@ test('enhance keeps omp <IMG>/<VID> tags and shows the enhancer the image file a
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
+});
+
+test('omp registers every mode as both a shortcut and a command', t => {
+	const shortcuts = new Map(), commands = new Map();
+	promptEnhancer({
+		setLabel() {},
+		on(event, handler) { if (event === 'session_shutdown') t.after(handler); },
+		registerShortcut(key, options) { shortcuts.set(key, options); },
+		registerCommand(name, options) { commands.set(name, options); },
+	});
+	// omp 18.13.3 and 19.6.0 handle raw paste and plan mode before extension keys.
+	assert.equal(shortcuts.has('alt+shift+v'), false);
+	assert.equal(shortcuts.has('alt+shift+p'), false);
+	assert.equal(shortcuts.size, Object.keys(modes).length);
+	for (const [id, { command, key: defaultKey }] of Object.entries(modes)) {
+		const key = ({ video: 'alt+shift+f', polish: 'alt+shift+r' })[id] ?? defaultKey;
+		assert.equal(MODES[id].key, key);
+		assert.equal(typeof shortcuts.get(key)?.handler, 'function', key);
+		assert.equal(typeof commands.get(command)?.handler, 'function', command);
+	}
+});
+
+test('omp passes the current result and its images to another mode, then restores just that step', async t => {
+	const shortcuts = new Map(), commands = new Map(), calls = [];
+	let text = '', input, notify;
+	const ctx = {
+		hasUI: true, cwd: process.cwd(), sessionManager: { getBranch: () => [] },
+		ui: {
+			supportsEditor: true, setStatus() {}, getEditorText: () => text, setEditorText: value => { text = value; },
+			notify: (message, level) => notify({ message, level }),
+		},
+	};
+	activateWith({
+		setLabel() {},
+		on(event, handler) {
+			if (event === 'session_shutdown') t.after(handler);
+			if (event === 'input') input = handler;
+		},
+		registerShortcut(key, { handler }) { shortcuts.set(key, handler); },
+		registerCommand(name, { handler }) { commands.set(name, handler); },
+	}, async ({ draft, mode, images }) => {
+		calls.push([mode, draft, images.length]);
+		if (mode === '3d') return draft;
+		return draft + ' ' + mode;
+	});
+	// omp handlers launch asynchronous work and deliver their result to the composer.
+	const capture = action => new Promise(resolve => {
+		notify = resolve;
+		action();
+	});
+	const images = [{ mimeType: 'image/png', data: 'eA==' }];
+	input({ text: '/enhance-design [Image #1]', images });
+	await capture(() => commands.get('enhance-design')('[Image #1]', ctx));
+	const design = text;
+	const result = await capture(() => shortcuts.get('alt+shift+r')(ctx));
+	assert.deepEqual(calls, [['design', '[Image #1]', 1], ['polish', design, 1]]);
+	assert.match(result.message, /alt\+shift\+r/);
+	assert.equal(text, design + ' polish');
+	await capture(() => shortcuts.get('alt+shift+r')(ctx));
+	assert.equal(text, design);
+	assert.equal(calls.length, 2);
+	await capture(() => shortcuts.get('alt+shift+3')(ctx));
+	await capture(() => shortcuts.get('alt+shift+f')(ctx));
+	assert.deepEqual(calls.slice(2), [['3d', design, 1], ['video', design, 1]]);
+	assert.deepEqual(input({ text }), { images });
 });

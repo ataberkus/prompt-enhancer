@@ -6,6 +6,20 @@ Use the path to your local checkout in the commands below. For hosts that copy t
 
 [omp](#omp) · [Claude Code](#claude-code) · [Codex](#codex) · [Antigravity CLI](#antigravity-cli) · [Antigravity IDE](#antigravity-ide) · [Tern](#tern)
 
+| Mode | omp | Antigravity IDE | Claude Code, Codex and agy | omp, Claude Code and agy | Codex skill |
+| --- | --- | --- | --- | --- | --- |
+| Full | **Alt+E** | **Alt+E** | `::e` | `/enhance-full` | `$enhance-full` |
+| Fast | **Alt+Shift+E** | **Alt+Shift+E** | `::ef` | `/enhance-fast` | `$enhance-fast` |
+| Max | **Alt+Shift+M** | **Alt+Shift+M** | `::em` | `/enhance-max` | `$enhance-max` |
+| Video | **Alt+Shift+F** | **Alt+Shift+V** | `::ev` | `/enhance-video` | `$enhance-video` |
+| Design | **Alt+Shift+D** | **Alt+Shift+D** | `::ed` | `/enhance-design` | `$enhance-design` |
+| Game | **Alt+Shift+G** | **Alt+Shift+G** | `::eg` | `/enhance-game` | `$enhance-game` |
+| Polish | **Alt+Shift+R** | **Alt+Shift+P** | `::ep` | `/enhance-polish` | `$enhance-polish` |
+| 3D | **Alt+Shift+3** | **Alt+Shift+3** | `::e3` | `/enhance-3d` | `$enhance-3d` |
+
+The CLI hooks accept bare commands and commands qualified with `prompt-enhancer:` for the forms above.
+They leave commands addressed to other plugins alone.
+
 ## omp
 
 Tested with omp 18.13.3.
@@ -27,13 +41,16 @@ omp plugin link /path/to/prompt-enhancer
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
 - `/enhance-full <prompt>`: same thing for a prompt you type after the command.
-- **Alt+Shift+E** / `/enhance-fast <prompt>` and **Alt+Shift+M** / `/enhance-max <prompt>`: the [other modes](modes.md#modes);
-  the same key again restores or cancels the same way.
+- Press the same mode's shortcut to restore an unchanged result or cancel a running enhancement. A different
+  shortcut processes the completed result in the new mode. During a run it shows which shortcut cancels the run.
+- Video uses **Alt+Shift+F** and Polish uses **Alt+Shift+R**. omp reserves **Alt+Shift+V** for raw paste and
+  **Alt+Shift+P** for plan mode.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
+To request a preview before a final render in Video, start omp with [`PROMPT_ENHANCER_VIDEO_REVIEW=true`](modes.md#video-review).
 
-Images and videos attached in the composer stay attached: the enhancer sees each as `[Image #N]`, and the result keeps
-its chip or `<IMG id="N" …/>` tag (one the enhancer left out is added at the end), so omp sends the original images with
+Images and videos attached in the composer stay attached: the enhancer sees a marker such as `[Image #N]` or `[Video #N]`, and the result keeps
+its chip or `<IMG>` / `<VID>` tag (one the enhancer left out is added at the end), so omp sends the original images with
 the enhanced prompt.
 
 - `/enhance-full <prompt>` sent with images attached: the enhancer also sees each image, as an image after the prompt, listed by
@@ -60,8 +77,8 @@ claude plugin marketplace add /path/to/prompt-enhancer
 claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
-The `::e` hook runs on every prompt you submit but exits at once unless the prompt starts with `::e`, `::ef` or `::em`;
-the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enhance-max`.
+The submit hook exits at once unless the prompt starts with a registered prefix. The slash-command hook matches
+only this plugin's registered commands. See the [mode table](modes.md#modes) for both forms.
 
 ### Using Claude Code
 
@@ -75,8 +92,7 @@ the slash-command hook runs only for `/enhance-fast`, `/enhance-full` and `/enha
 - If the enhance fails or is cancelled, the message says so (`Enhance failed: …` / `Enhance cancelled.`) and shows your
   draft. Nothing is sent to Claude.
 - `::e` or `/enhance-full` with nothing after it only shows a reminder.
-- `::ef <prompt>` / `/enhance-fast <prompt>` and `::em <prompt>` / `/enhance-max <prompt>` (`/prompt-enhancer:enhance-fast`,
-  `/prompt-enhancer:enhance-max`) run the [other modes](modes.md#modes).
+- Claude Code can show the plugin prefix, as in `/prompt-enhancer:enhance-video`.
 - Cloud sessions (an environment other than this computer) don't load locally installed plugins, so neither works there:
   `::e` goes to Claude as written and `/enhance-full` only says the hook didn't run.
 - The enhancer gets the last 6 turns of the Claude Code conversation, read from the session transcript, and runs on the
@@ -110,7 +126,8 @@ Settings, read from the environment Claude Code runs in:
 | `PROMPT_ENHANCER_CLAUDE` | `claude` on `PATH` | The claude executable. Set it on Windows if claude is only an npm `claude.cmd` shim, which can't be started without a shell. |
 | `PROMPT_ENHANCER_MODEL` | the session's model | Passed as `--model`, e.g. `sonnet`, `haiku` or a full model name. |
 | `PROMPT_ENHANCER_OAUTH_TOKEN` | the `claude` CLI's own login | A Claude subscription token from `claude setup-token`, passed to `claude -p` as `CLAUDE_CODE_OAUTH_TOKEN`. Set it when that login isn't the session's account or organization. |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Codex
 
@@ -128,17 +145,16 @@ codex plugin marketplace add C:\path\to\prompt-enhancer; codex plugin add prompt
 ```
 
 Then start `codex`, open `/hooks` and trust prompt-enhancer's `UserPromptSubmit` hook. It runs on every prompt but exits at
-once unless the prompt starts with `::e`, `::ef`, `::em` or an `enhance-*` skill.
+once unless the prompt starts with a [registered prefix or skill](modes.md#modes).
 
 ### Using Codex
 
 The plugin ships `.codex-plugin/plugin.json`, a `UserPromptSubmit` hook (`codex/hooks.json` → `codex/index.mjs`) and
-three skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
+one skill per mode (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 
-1. Start your prompt with `::e` (`::ef`, `::em`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`) followed by your
-   draft, e.g. `::e add rate limiting to the upload endpoint`. Codex CLI has no plugin slash commands, so the `/enhance-*`
-   names are skills, mentioned with `$`; `/enhance-full …` and `$prompt-enhancer:enhance-full …` are accepted too where a
-   Codex app lists skills in its slash menu.
+1. Use a prefix or skill followed by the draft, e.g. `::e add rate limiting to the upload endpoint`.
+   In the Codex CLI, mention skills with `$`. Codex apps with a slash menu for skills can also accept
+   `/enhance-full …` or `$prompt-enhancer:enhance-full …`.
 2. The hook blocks the prompt, so the main conversation does not receive the draft, and a separate `codex exec` run rewrites it.
 3. The enhanced prompt is shown as the block message (`✨ Enhance (fast) · <model> · N lookups`) and copied to the
    clipboard. Paste it into the composer, edit it if you like, and send.
@@ -152,6 +168,8 @@ three skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 - **Images**: write existing image paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`); they are
   attached with `--image` and kept in the result. A pasted `[Image #N]` is saved from the clipboard into a gitignored
   `.prompt-enhancer-tmp/` folder when the clipboard still holds it; otherwise you are asked for a file path.
+  You can refer to the same number more than once. Different numbers stop the request before the clipboard image
+  is read. Use a separate path for each image, e.g. `::ed Take colours from palette.png and layout from layout.png`.
 - **The hook needs trust**: Codex skips plugin hooks until you review them. Open `/hooks` once after installing and trust
   prompt-enhancer's hook; until then `$enhance-*` answers that the hook didn't run.
 - **Binary discovery**: `PROMPT_ENHANCER_CODEX`, then the native binary of the npm package Codex runs from, `codex` on
@@ -166,7 +184,8 @@ three skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 | `PROMPT_ENHANCER_MODEL` | the session's model (`codex` engine) / engine default | Passed as `--model`. |
 | `PROMPT_ENHANCER_EFFORT` | the model's default | Codex's `model_reasoning_effort` (`minimal`, `low`, `medium`, `high`, `xhigh`; `max` means `xhigh`). |
 | `PROMPT_ENHANCER_CLAUDE`, `PROMPT_ENHANCER_OMP`, `PROMPT_ENHANCER_ANTIGRAVITY`, `PROMPT_ENHANCER_OAUTH_TOKEN` | | The other engines' executables and the Claude token, in [Claude Code](#claude-code) and [Antigravity settings](#antigravity-settings). |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Antigravity CLI
 
@@ -190,10 +209,9 @@ You can also enable it per workspace by adding an entry in `.agents/plugins.json
 ### Using Antigravity CLI
 
 Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-plugin/plugin.json`, root `hooks.json`
-(`PreInvocation` + `PreToolUse`) and three skills (`skills/enhance-*/SKILL.md`).
+(`PreInvocation` + `PreToolUse`) and one skill per mode (`skills/enhance-*/SKILL.md`).
 
-1. Start your prompt with `::e` (`::ef`, `::em`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`) followed by your draft,
-   e.g. `::e add rate limiting to the upload endpoint`.
+1. Start with a [mode prefix or slash command](modes.md#modes), e.g. `::e add rate limiting to the upload endpoint`.
 2. The `PreInvocation` hook intercepts the turn before the model runs. Only the separate enhancement run receives your draft.
 3. The enhanced prompt is rendered inline (`metadata.user_markdown`, hidden from the model) and copied to the clipboard
    (`clip` on Windows, `pbcopy` on macOS, `wl-copy` or `xclip` on Linux). Paste it with Ctrl+V, edit if you like, and
@@ -221,7 +239,8 @@ Settings, read from the environment `agy` or Antigravity IDE runs in:
 | `PROMPT_ENHANCER_ENGINE` | `antigravity` | Engine to run: `antigravity` (`agy -p`), `claude` (`claude -p`), `omp` (`omp -p`) or `codex` (`codex exec`). |
 | `PROMPT_ENHANCER_MODEL` | session model (CLI) / engine default (IDE) | Passed as `--model`. |
 | `PROMPT_ENHANCER_EFFORT` | engine default | Passed as `--effort` (`low`, `medium`, `high`, `xhigh`, `max`; Codex: `model_reasoning_effort`, `max` meaning `xhigh`). |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Antigravity IDE
 
@@ -243,8 +262,8 @@ Antigravity IDE (verified on 1.107.0, VS Code-based) loads the extension in `ant
 does not expose a public VS Code extension API to read or write the Agent sidebar's input box or read its active
 conversation transcript, the extension works in two ways:
 
-1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max)
-   or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
+1. **Selected text in an editor**. Select your draft and press **Alt+E** for Full, or choose another mode
+   from the `Prompt Enhancer: Quick Pick & History` menu. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
    place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
    replaced.
@@ -252,24 +271,27 @@ conversation transcript, the extension works in two ways:
    input box for your draft. The enhanced prompt is copied to the clipboard (`Ctrl+V` into the Agent chat) and a
    notification offers **Open Result** (opens an untitled Markdown tab) and **Restore Draft**.
 
-- **Same shortcut again**, before editing the result: restores your original draft (in the editor, or back to the
-  clipboard for the input-box flow).
-- **Same shortcut (or clicking the status bar)** while running: cancels (`Enhance cancelled.`).
-- **Keybindings**: uses the same keys as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`). None conflict with
-  default editor bindings; on Windows/Linux `Alt+E` overrides the Edit menu mnemonic while focused and can be rebound in
-  Keyboard Shortcuts.
+- To restore an unchanged result in the editor, press the same mode's shortcut with that result selected or
+  the cursor at its end. To refine the result in a different mode, select it and use the new mode's shortcut.
+- In the input-box flow the same shortcut restores the draft while its result is still on the clipboard.
+  Choosing another mode prefills the box with that result. You can use the next shortcut with the notification
+  still open. **Restore Draft** skips stale results and clipboard changes.
+- During a run, press the same shortcut or click the status bar to cancel. Other modes show a reminder.
+- In the IDE, Video uses **Alt+Shift+V** and Polish uses **Alt+Shift+P**. On Windows/Linux
+  `Alt+E` overrides the Edit menu mnemonic while focused. Rebind any conflicts in Keyboard Shortcuts.
 - **Conversation context**: reads recent turns and the active model when `PROMPT_ENHANCER_TRANSCRIPT`,
   `promptEnhancer.transcriptPath`, `.gemini/transcript.jsonl`, or a workspace-matching JSONL transcript under
   `~/.gemini/antigravity*/brain` is available; falls back cleanly to no history otherwise.
 - **Images**: write image file paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`). Existing files
   are forwarded to the enhancer and kept in the result. If a draft contains `[Image #N]` and an image is on the
   clipboard, it is saved to a gitignored `.prompt-enhancer-tmp/` folder in the workspace; otherwise a warning asks for a
-  file path.
+  file path. Use separate paths for different images. Multiple distinct marker numbers stop the enhancement
+  before it reads an image from the clipboard.
 - **Quick Pick & History**: run `Prompt Enhancer: Quick Pick & History` from the Command Palette to launch a mode,
   switch engine or model, or re-open/copy recent enhanced prompts from the current session.
 - **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`, `codex`), `promptEnhancer.binary`,
   `promptEnhancer.model`, `promptEnhancer.effort`, `promptEnhancer.transcriptPath` and the
-  [checks settings](modes.md#checks-and-settings) `promptEnhancer.tests` and `promptEnhancer.smoke` (both off) in IDE Settings,
+  [check settings](modes.md#checks-and-settings) `promptEnhancer.tests`, `promptEnhancer.smoke` and `promptEnhancer.videoReview` in IDE Settings,
   or override them with the [environment variables](#antigravity-settings).
 
 ## Tern
@@ -287,8 +309,8 @@ omp's composer.
 
 - **omp**: open an agent block (**New agent block**, ⇧⌘A / Ctrl+Shift+A; its command is `omp` unless you changed it) or run
   `omp` in a shell pane. Tern draws omp's composer natively; the keys, slash commands, restore, cancel and attachment chips
-  work as in a terminal. Tern's default keymap binds none of Alt+E, Alt+Shift+E and Alt+Shift+M, so they reach omp. A key
-  you bind in Tern's `keybinds`, or one another Tern plugin binds, goes to Tern instead; use the slash command then.
+  work as in a terminal. If Tern or another plugin intercepts a shortcut, use the matching slash command.
+  For example, `/enhance-video <prompt>` also works when **Alt+Shift+F** is taken.
 - The enhancer runs with the omp binary of the session it was started from, Tern's managed omp (**Install omp** in the
   palette) included, so it never depends on which `omp` is on `PATH`.
 - Closing an agent block (or Tern stopping it) while an enhance runs cancels the enhance.

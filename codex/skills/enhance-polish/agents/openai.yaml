@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance (polish)"
+  short_description: "Refine existing work without feature creep (same as ::ep)"
+  default_prompt: "$enhance-polish "
+policy:
+  allow_implicit_invocation: false

@@ -1,16 +1,16 @@
-// omp extension: alt+e rewrites the composer draft with the enhancer (full mode), alt+shift+e with its fast mode,
-// alt+shift+m with its max mode; the same key again restores the draft (or cancels a run). `/enhance-full`, `/enhance-fast` and
-// `/enhance-max <prompt>` do the same for hosts whose composer the extension cannot read (new tests and
-// smoke runs are the PROMPT_ENHANCER_TESTS and PROMPT_ENHANCER_SMOKE settings, both off by default).
+// omp extension: each mode in core/enhance.mjs registers a composer shortcut and an /enhance-* command.
+// Press the shortcut again to restore the draft or cancel a running enhance.
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MEDIA, branchMessages, modes, runEnhance } from '../core/enhance.mjs';
 
 const STATUS = 'prompt-enhancer';
-// Per key and command (core/enhance.mjs `modes`): the mode it runs, its composer key, command and status wording.
+// omp handles Alt+Shift+V (raw paste) and Alt+Shift+P (plan mode) before extension shortcuts.
+const composerKeys = { video: 'alt+shift+f', polish: 'alt+shift+r' };
 export const MODES = Object.fromEntries(
-	Object.entries(modes).map(([id, { key, command, verb, what }]) => [id, { mode: id, key, command, verb, what }]),
+	Object.entries(modes).map(([id, { key, command, verb, what }]) =>
+		[id, { mode: id, key: composerKeys[id] ?? key, command, verb, what }]),
 );
 const COMMAND = new RegExp(`^/(${Object.values(MODES).map(M => M.command).join('|')})(?:\\s|$)`);
 // The omp binary running this extension, whatever its file name: Tern's managed omp runs as `omp(.exe)` in its own data
@@ -89,10 +89,14 @@ export const refersToImages = (text, count) =>
 	[...text.matchAll(MARKER), ...text.matchAll(TAG), ...text.matchAll(/\$\$(IMG|VID)([1-9]\d*)\$\$/g)].some(m => Number(m[2]) <= count);
 
 export default function promptEnhancer(pi) {
+	return activateWith(pi, runEnhance);
+}
+
+export function activateWith(pi, run) {
 	pi.setLabel('Prompt Enhancer');
-	// job: AbortController of the running enhance; last: { draft, text } of the latest result; submitted: the images sent
-	// with an enhance command, which omp passes only to `input` handlers; held: those images, to re-attach to the enhanced prompt.
+	// submitted comes from the input event. Keep those images for the next send or chained enhancement.
 	let job = null, last = null, submitted = null, held = null;
+	const busy = ctx => ctx.ui.notify(`An enhance is already running. ${MODES[job.mode].key} cancels it.`, 'warning');
 
 	// An `enhance` model role in omp's config wins; otherwise the session's model at its thinking level. `vision` is
 	// undefined when the model's inputs are unknown.
@@ -110,7 +114,7 @@ export default function promptEnhancer(pi) {
 		const M = MODES[id];
 		if (!draft.trim()) return ctx.ui.notify(`Write a prompt first, then press ${M.key} (or run /${M.command} <prompt>).`, 'warning');
 		const ctl = new AbortController(), p = pick(ctx);
-		job = ctl;
+		job = { mode: id, ctl };
 		ctx.ui.setStatus(STATUS, `✨ ${M.verb} with ${p.label}… (${M.key} cancels)`);
 		let dir;
 		try {
@@ -129,7 +133,7 @@ export default function promptEnhancer(pi) {
 				}
 				if (warning) ctx.ui.notify(warning, 'warning');
 			}
-			const result = await runEnhance({
+			const result = await run({
 				draft: att.text, messages: branchMessages(ctx.sessionManager.getBranch()), images, cwd: ctx.cwd, bin: OMP, mode: M.mode, model: p.model, thinking: p.thinking,
 				signal: ctl.signal, onStep: s => ctx.ui.setStatus(STATUS, `✨ ${M.verb}: ${s}`),
 			});
@@ -144,21 +148,24 @@ export default function promptEnhancer(pi) {
 			const now = ctx.ui.getEditorText();
 			if (now.trim() && now !== draft && !(await ctx.ui.confirm('Replace your prompt?', 'You changed the prompt while it was being enhanced. Replace it with the enhanced version?'))) return;
 			if (text !== now) ctx.ui.setEditorText(text);
-			last = unchanged ? null : { draft, text };
+			last = unchanged ? null : { mode: id, draft, text };
 			// The command's submit took its images out of the composer; the next send gets them back.
-			held = attached?.length ? attached : null;
+			held = attached?.length ? { text, images: attached } : null;
 			const message = unchanged ? kept : `Prompt enhanced. Press ${M.key} to restore your draft.`;
 			ctx.ui.notify(message + (held ? ' Its images are attached again when you send it.' : ''), 'info');
 		} catch (e) {
 			ctx.ui.notify(e.name === 'AbortError' ? 'Enhance cancelled.' : `Enhance failed: ${e.message}`, e.name === 'AbortError' ? 'info' : 'error');
 		} finally {
 			if (dir) rmSync(dir, { recursive: true, force: true });
-			if (job === ctl) job = null;
+			if (job?.ctl === ctl) job = null;
 			ctx.ui.setStatus(STATUS, undefined);
 		}
 	}
 	// Detached on purpose so input stays live; enhance() catches its own errors, the catch covers a throwing UI call.
-	const start = (ctx, draft, id, attached) => void enhance(ctx, draft, id, attached).catch(() => {});
+	const start = (ctx, draft, id, attached) => {
+		if (!attached && held?.text === draft) attached = held.images;
+		void enhance(ctx, draft, id, attached).catch(() => {});
+	};
 
 	// Runs on every send, before omp dispatches a command. An enhance command's images are kept for its handler; the first
 	// other send takes the held images when it still references them and carries none of its own.
@@ -167,7 +174,7 @@ export default function promptEnhancer(pi) {
 			submitted = event.images?.length ? event.images : null;
 			return;
 		}
-		const images = held;
+		const images = held?.images;
 		held = null;
 		if (images && !event.images?.length && refersToImages(event.text, images.length)) return { images };
 	});
@@ -176,11 +183,12 @@ export default function promptEnhancer(pi) {
 		pi.registerShortcut(M.key, {
 			description: `Enhance the prompt in the composer into ${M.what} (again: restore it, or cancel a running enhance)`,
 			handler: ctx => {
-				if (job) return job.abort();
+				if (job) return job.mode === id ? job.ctl.abort() : busy(ctx);
 				if (!ctx.hasUI || !ctx.ui.supportsEditor) return ctx.ui.notify(`This omp host has no editable composer; use /${M.command} <prompt>.`, 'warning');
 				const text = ctx.ui.getEditorText();
-				if (last && text === last.text) {
+				if (last?.mode === id && text === last.text) {
 					ctx.ui.setEditorText(last.draft);
+					if (held?.text === text) held.text = last.draft;
 					last = null;
 					return ctx.ui.notify('Restored your draft.', 'info');
 				}
@@ -193,7 +201,7 @@ export default function promptEnhancer(pi) {
 			handler: async (args, ctx) => {
 				const attached = submitted ?? undefined;
 				submitted = null;
-				if (job) return ctx.ui.notify(`An enhance is already running; ${M.key} cancels it.`, 'warning');
+				if (job) return busy(ctx);
 				start(ctx, args.trim() ? args : ctx.ui.getEditorText(), id, args.trim() ? attached ?? [] : undefined);
 			},
 		});
@@ -201,7 +209,7 @@ export default function promptEnhancer(pi) {
 
 	// Tern ends an agent block by closing its terminal; omp then quits (exit 129), which need not end the session first, and
 	// the hidden `omp -p` child has no terminal to lose on Windows. `exit` covers every way omp ends.
-	const cancel = () => job?.abort();
+	const cancel = () => job?.ctl.abort();
 	process.on('exit', cancel);
 	pi.on('session_shutdown', () => {
 		process.off('exit', cancel);

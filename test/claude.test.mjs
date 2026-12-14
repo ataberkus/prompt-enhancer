@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { draftImages, emptyOutput, enhanceEnv, enhancedOutput, failedOutput, hookRequest, parseDraft, transcriptMessages, transcriptModel } from '../claude/index.mjs';
 import { decide, refuse } from '../core/claude-guard.mjs';
-import { claudeArgs, claudeInput, engines } from '../core/enhance.mjs';
+import { claudeArgs, claudeInput, engines, modes } from '../core/enhance.mjs';
 
 test('transcriptMessages keeps only user and assistant chat text from a Claude Code transcript', () => {
 	const jsonl = [
@@ -28,7 +28,7 @@ test('transcriptMessages keeps only user and assistant chat text from a Claude C
 	]);
 });
 
-test('parseDraft takes the text after a leading ::e (full), ::ef (fast) or ::em (max) and ignores other prompts', () => {
+test('parseDraft takes the text after a leading mode marker and ignores other prompts', () => {
 	assert.deepEqual(parseDraft('::e fix the\nlogin bug '), { mode: 'full', draft: 'fix the\nlogin bug' });
 	assert.deepEqual(parseDraft('  ::e\n\nmultiline'), { mode: 'full', draft: 'multiline' });
 	assert.deepEqual(parseDraft('::e'), { mode: 'full', draft: '' });
@@ -49,6 +49,8 @@ test('parseDraft takes the text after a leading ::e (full), ::ef (fast) or ::em 
 
 test('hookRequest picks the mode from the slash command, or from the marker on a submit', () => {
 	const expand = (name, args) => hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: args });
+	assert.equal(expand('another-plugin:enhance-game', 'test'), null);
+	assert.equal(expand('prompt-enhancer:enhance-unknown', 'test'), null);
 	assert.deepEqual(expand('prompt-enhancer:enhance-full', ' fix it '), { mode: 'full', draft: 'fix it' });
 	assert.deepEqual(expand('prompt-enhancer:enhance-fast', 'fix it'), { mode: 'fast', draft: 'fix it' });
 	assert.deepEqual(expand('prompt-enhancer:enhance-fast'), { mode: 'fast', draft: '' });
@@ -57,6 +59,20 @@ test('hookRequest picks the mode from the slash command, or from the marker on a
 	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: '::ef fix it' }), { mode: 'fast', draft: 'fix it' });
 	assert.equal(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: 'fix it' }), null);
 });
+
+for (const [mode, { marker }] of Object.entries(modes)) {
+	test(`Claude dispatches the namespaced ${mode} command and prefix to the same mode`, () => {
+		const name = 'prompt-enhancer:enhance-' + mode;
+		const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));
+		const matches = command => hooks.UserPromptExpansion.some(h => new RegExp(h.matcher).test(command));
+		assert.ok(matches(name));
+		assert.ok(!matches(name + 's'));
+		const expected = { mode, draft: 'festival' };
+		assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: ' festival' }), expected);
+		assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: marker + ' festival' }), expected);
+		assert.ok(emptyOutput(mode).reason.includes(`${marker} or /enhance-${mode}`));
+	});
+}
 
 test('hook outputs always block; only a success hides the draft', () => {
 	assert.deepEqual(enhancedOutput('# Request\nx'), {

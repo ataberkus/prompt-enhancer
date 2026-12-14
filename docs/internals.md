@@ -13,16 +13,27 @@ Code with `claude -p`, Codex with `codex exec`, and Antigravity with `agy -p` (A
 ## How it works
 
 Each enhance is one separate, locked-down agent run in the session's folder. It gets the mode's system prompt as text
-(`modes` in `core/enhance.mjs`): `core/system-fast.md` for fast, `core/system.md` for full, `core/system-max.md` for max.
-`core/principle.md` wraps the mode with shared instructions and the effective check settings. Full and max
-also use `core/reach.md` and `core/product.md`. Unresolved slots fail the run. The enhancer gets your draft
-and the last 6 turns of the conversation on stdin, and writes nothing.
+from `modes` in `core/enhance.mjs`. `core/principle.md` supplies the shared intent, lookup, check and output rules.
+Unresolved slots fail the run. The enhancer gets your draft and the last 6 turns of the conversation on stdin and writes nothing.
 
-Max allows 480 s for prompt generation. Fast and full allow 240 s. The omp and Antigravity CLIs receive these limits
-directly. For every engine the parent stops the run after a further 30 s (510 s in max, 270 s otherwise). Shared host
-hooks allow 540 s so they don't cut max short.
+- `core/coding.md` wraps `core/system-fast.md`, `core/system.md` and `core/system-max.md` for fast, full and max.
+  Full and max also use `core/reach.md` and `core/product.md`.
+- `core/system-video.md` combines `core/creative-direction.md`, `core/cinematography.md`, `core/motion.md`,
+  `core/audio-direction.md` and `core/video-quality.md`. One model run chooses a direction and revises the brief.
+  When `videoReview` is enabled, `core/video-review.md` adds [preview instructions](modes.md#video-review) for the
+  coding agent. The enhancer keeps the same read-only tools, lookup limit and deadline.
+- `core/system-design.md` combines `core/visual-design.md` and `core/interaction-design.md`. Design uses the
+  existing `smoke` setting to choose between static checks and a single live UI check. The visual critique
+  happens in the same enhancement run.
+- `core/system-game.md` ties the core loop to player input, feedback, challenge and recovery.
+- `core/system-polish.md` anchors each refinement to a baseline, a visible benefit and behaviour to preserve.
+- `core/system-3d.md` connects form, scale and surface response to the requested asset, scene or viewer.
 
-- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 9 lookups (6 in fast mode, 12 in max) and no `.env` files
+Fast and full allow 240 s for prompt generation. Every other mode allows 480 s. The omp and Antigravity CLIs receive
+these limits directly. For every engine the parent stops the run after a further 30 s. Shared host hooks allow 540 s.
+
+- **omp** (`omp -p`) allows only `read`, `grep` and `glob` inside the repository and excludes `.env` files.
+  Fast allows 6 lookups, full allows 9 and the other modes allow 12
   (`core/guard.mjs`); every discovery provider, MCP, memory and other tools are off (`core/overlay.yml`).
 - **Claude Code** (`claude -p`): only `Read`, `Grep` and `Glob`, with the same rules enforced by a `PreToolUse` hook
   (`core/claude-guard.mjs`). No settings files are loaded (`--setting-sources ''`), so no user hooks, plugins or MCP
@@ -52,8 +63,8 @@ session's model and Claude Code's default effort. In Codex it uses those variabl
 `PROMPT_ENHANCER_EFFORT`, or the session's model from `transcriptPath`; in Antigravity IDE it uses IDE settings or those
 environment variables.
 
-`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max', env, … })`,
-where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`.
+`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video' | 'design' | 'game' | 'polish' | '3d', env, … })`,
+where `env` may override `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` and `PROMPT_ENHANCER_VIDEO_REVIEW` from `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
 up in `hooks/hooks.json`; `claude/commands/enhance-*.md`, declared as `commands` in `.claude-plugin/plugin.json`, define
 the slash commands), `codex/index.mjs` (Codex `UserPromptSubmit`
@@ -79,12 +90,14 @@ virtual `B:\~BUN\…` path as `argv[1]`, and a throw there would fail the omp ex
 npm test
 ```
 
-`npm test` runs the plugin tests. The [recorded A/B studies](../benchmarks/) are separate: recounting them
-doesn't need model credentials, and browser replays run outside this checkout.
+`npm test` runs the offline plugin tests. Preview five Turkish examples with `npm run test:live -- --list`.
+`npm run test:live` uses your signed-in CLI for up to five billable enhancements and saves prompts and checklists
+in `.prompt-enhancer-results/`. See the [Turkish test guide](testing-tr.md) for single-mode and engine options.
+Recounting the [recorded A/B studies](../benchmarks/) doesn't need model credentials. Browser replays run outside this checkout.
 
-The prompts live in omp-companion too, in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
+The three software prompts also live in omp-companion in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
 `core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max. Shared rules live in
-`core/principle.md` (all modes), `core/reach.md` and `core/product.md` (full and max). `checks` in `core/enhance.mjs`
+`core/principle.md` (all modes), `core/coding.md` (fast, full and max), `core/reach.md` and `core/product.md` (full and max). `checks` in `core/enhance.mjs`
 corresponds to `enhanceChecks`; `core/overlay.yml` and `core/guard.mjs` are its `ENHANCE_OVERLAY` and
 `ENHANCE_GUARD`. Change them in both places, or the two drift apart. The local differences: omp-companion's prompts add a
 sentence for a draft that is only images, and `guard.mjs` reads its lookup limit from `PROMPT_ENHANCER_LOOKUP_LIMIT` (set

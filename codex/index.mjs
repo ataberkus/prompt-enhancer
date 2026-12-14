@@ -1,11 +1,9 @@
-// Codex front end: a UserPromptSubmit hook (codex/hooks.json, registered by .codex-plugin/plugin.json). A prompt starting
-// with `::e` (`::ef` for fast, `::em` for max), or the skill mention `$enhance-full <draft>` (`$enhance-fast`,
-// `$enhance-max`; `/enhance-*` where Codex lists skills as slash commands) never reaches the model: a separate locked-down
-// `codex exec` run (or `claude -p` / `omp -p` / `agy -p` via PROMPT_ENHANCER_ENGINE) rewrites the draft, and the hook blocks
-// the submit with the enhanced prompt as its message, also copied to the clipboard. Needs only Codex and node.
+// Codex front end: a UserPromptSubmit hook (codex/hooks.json) intercepts mode markers and $enhance-* skills.
+// A separate locked-down run (codex exec by default) rewrites the draft. The hook blocks the submit,
+// shows the result and copies it to the clipboard.
 import { isEntry } from '../core/entry.mjs';
 import {
-	BIN_ENV, CHILD_ENV, MARKERS, appendMissingImages, codexAuthHint, codexTranscriptMessages, codexTranscriptModel, copyToClipboard, engines,
+	BIN_ENV, CHILD_ENV, MARKERS, appendMissingImages, codexAuthHint, codexTranscriptMessages, codexTranscriptModel, copyToClipboard, draftHint, engines,
 	findAntigravityBin, findCodexBin, modes, parseDraft, parseSlashCommand, readCodexTranscript, resolveDraftWithImages, runEnhance,
 } from '../core/enhance.mjs';
 
@@ -45,8 +43,7 @@ export function enhanceEnv(engine, env = process.env) {
 	return engine === 'claude' && env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {};
 }
 
-// The enhance request in a hook payload, or null: `::e`, `::ef`, `::em`, `$enhance-full`, `$enhance-fast`, `$enhance-max`
-// (a plugin's skill may be namespaced, `$prompt-enhancer:enhance-full`) or the same with `/`.
+// A skill may be namespaced ($prompt-enhancer:enhance-full) or listed as a slash command.
 export function hookRequest(input) {
 	if (input?.hook_event_name && input.hook_event_name !== 'UserPromptSubmit') return null;
 	const prompt = input?.prompt;
@@ -68,7 +65,7 @@ export function enhancedOutput(text, images = [], { copied = false, mode = 'full
 	return block(`✨ ${what}. ${copied ? `Copied to the clipboard: ${PASTE}` : `Copy it from here: ${PASTE}`}\n\n${body}`);
 }
 
-export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max) or $enhance-full ($enhance-fast, $enhance-max) first, e.g. `::e fix the login redirect`.');
+export const emptyOutput = mode => block(draftHint(mode, '$'));
 
 export function failedOutput(e, draft = '', env = process.env) {
 	const suffix = draft ? `\n\nYour draft (not sent):\n${draft}` : '';
@@ -104,7 +101,7 @@ export async function main() {
 	const { mode, draft } = req;
 
 	let out;
-	if (!draft) out = emptyOutput();
+	if (!draft) out = emptyOutput(mode);
 	else {
 		const ctl = new AbortController();
 		for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => ctl.abort());
