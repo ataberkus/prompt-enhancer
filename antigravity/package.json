@@ -2,7 +2,7 @@
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
   "description": "Fills gaps in coding prompts and preserves ready drafts in Antigravity IDE: full (Alt+E), fast (Alt+Shift+E), max (Alt+Shift+M) or video (Alt+Shift+V).",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "publisher": "prompt-enhancer",
   "engines": {
     "vscode": "^1.90.0"
@@ -117,8 +117,12 @@
           "type": "boolean",
           "default": false,
           "description": "Every mode's enhanced prompt lets the agent run the app once (a dev server, a browser or Playwright, an emulator) after the checks (overridden by PROMPT_ENHANCER_SMOKE). Off: no smoke runs unless the draft asks for one."
-        }
-        ,
+        },
+        "promptEnhancer.videoReview": {
+          "type": "boolean",
+          "default": false,
+          "description": "For Video, ask the coding agent to review key frames and a low-resolution motion preview before the requested final render. App smoke runs stay separate. PROMPT_ENHANCER_VIDEO_REVIEW overrides this setting."
+        },
         "promptEnhancer.transcriptPath": {
           "type": "string",
           "default": "",

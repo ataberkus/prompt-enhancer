@@ -1,4 +1,5 @@
-## Composition and cinematography
-Replace vague style labels with a few connected decisions about framing, contrast, palette, texture and light. Compose for the intended aspect ratio. Keep important action and text clear of the edges. Maintain identity, scale, screen direction and spatial continuity across cuts.
-- In graphic motion, use negative space, alignment and changes in visual hierarchy to lead the eye. Avoid forcing a 3D camera onto a flat design.
-- For film and 3D, give each camera move a purpose. Describe what a change in viewpoint or focus reveals. Use convincing geometry, depth, parallax and material response where needed. Ground physical motion in contact, inertia and believable anatomy. Avoid faking spatial movement by warping a still.
+## Visual identity and cinematography
+Set a few visual rules that hold across the piece. Give the dominant colours a role, establish the light source and material response, and choose a recurring shape, framing or movement. Show how one of these evolves at the turning point. Keep character proportions, silhouettes, props, screen direction and scale consistent across shots unless a deliberate change tells the story.
+
+- Compose for the target aspect ratio. In graphic motion, connect type weight, spacing, alignment and movement to meaning. Protect reading time, contrast, negative space and safe edges.
+- For film and 3D, choose a camera behaviour that suits the point of view. State what each shift in focus, distance or angle reveals. Use geometry, parallax, contact shadows and surface texture to convey depth. Avoid faking spatial movement by warping a still.

@@ -165,6 +165,20 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.throws(() => draftImages('check [Image #1]', cwd), /Antigravity CLI does not pass pasted images/);
 });
 
+test('IDE forwards video review to the engine and respects environment overrides in both directions', () => {
+	const pkg = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
+	const setting = pkg.contributes.configuration.properties['promptEnhancer.videoReview'];
+	assert.equal(setting?.default, false);
+	for (const [configured, override, expected] of [[true, '', true], [false, 'yes', true], [true, '0', false], [false, undefined, false]]) {
+		const vscode = { workspace: { getConfiguration: () => ({ get: (k, d) => k === 'videoReview' ? configured : d }) } };
+		const cfg = resolveConfig(vscode, { PROMPT_ENHANCER_VIDEO_REVIEW: override });
+		assert.equal(cfg.videoReview, expected);
+		assert.equal(cfg.env.PROMPT_ENHANCER_VIDEO_REVIEW, expected ? '1' : '0');
+		assert.equal(cfg.env.PROMPT_ENHANCER_SMOKE, '0');
+		assert.equal(cfg.env.PROMPT_ENHANCER_TESTS, '0');
+	}
+});
+
 test('antigravity IDE extension: selection replace, restore, cancel, modified guard and InputBox fallback', async () => {
 	assert.deepEqual(Object.keys(MODES), Object.keys(modes));
 
@@ -335,6 +349,8 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 		'extension/antigravity/index.mjs',
 		'extension/core/enhance.mjs',
 		'extension/core/system-video.md',
+		'extension/core/audio-direction.md',
+		'extension/core/video-review.md',
 	]) {
 		assert.ok(names.includes(expected), `missing ${expected}`);
 	}

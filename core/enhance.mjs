@@ -25,7 +25,9 @@ export const files = {
 	creative: path.join(here, 'creative-direction.md'),
 	motion: path.join(here, 'motion.md'),
 	cinematography: path.join(here, 'cinematography.md'),
+	audio: path.join(here, 'audio-direction.md'),
 	quality: path.join(here, 'video-quality.md'),
+	review: path.join(here, 'video-review.md'),
 	reach: path.join(here, 'reach.md'),
 	principle: path.join(here, 'principle.md'),
 	product: path.join(here, 'product.md'),
@@ -46,12 +48,13 @@ function fill(prompt, parts) {
 	});
 }
 
-// Two settings every mode shares, both off unless the environment turns them on: `tests` (the agent adds tests for the new
-// behaviour) and `smoke` (it may run the app once to look at the result). A draft that asks for either gets it regardless.
-export const CHECK_ENV = { tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE' };
+// Tests and app smoke runs apply to every mode. Only Video can request an extra render review.
+export const CHECK_ENV = {
+	tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE', videoReview: 'PROMPT_ENHANCER_VIDEO_REVIEW',
+};
 const on = v => /^(1|true|yes|on)$/i.test(String(v ?? '').trim());
 export function checkOptions(env = process.env) {
-	return { tests: on(env[CHECK_ENV.tests]), smoke: on(env[CHECK_ENV.smoke]) };
+	return Object.fromEntries(Object.entries(CHECK_ENV).map(([key, name]) => [key, on(env[name])]));
 }
 // The same verification policy applies to changes in every mode.
 export function checks({ tests = false, smoke = false } = {}) {
@@ -71,7 +74,10 @@ const KEEP_DRAFT = '<keep-draft/>';
 const APPEND_DRAFT = '<append-to-draft/>';
 
 const productParts = { reach: files.reach, product: files.product };
-const videoParts = { creative: files.creative, motion: files.motion, cinematography: files.cinematography, quality: files.quality };
+const videoParts = {
+	creative: files.creative, cinematography: files.cinematography, motion: files.motion,
+	audio: files.audio, quality: files.quality,
+};
 
 function promptMode(file, lookups, { parts = {}, seconds = 240 } = {}) {
 	const video = file === files.systemVideo;
@@ -79,6 +85,11 @@ function promptMode(file, lookups, { parts = {}, seconds = 240 } = {}) {
 		lookups, seconds,
 		prompt(opts = checkOptions()) {
 			const fragments = Object.fromEntries(Object.entries(parts).map(([name, path]) => [name, text(path).trimEnd()]));
+			if (video) {
+				fragments.review = opts.videoReview
+					? text(files.review).trimEnd()
+					: 'Use the requested output or an allowed smoke run for review. Only ask for extra preview renders if the user requests them.';
+			}
 			const mode = fill(text(file), fragments).trimEnd();
 			return fill(text(files.principle), {
 				goal: video ? 'the viewer’s experience in an open creative brief' : 'an open product',
@@ -111,7 +122,7 @@ export const modes = {
 	video: {
 		...promptMode(files.systemVideo, 12, { parts: videoParts, seconds: 480 }),
 		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
-		what: 'a creative brief for code-driven video with art direction, motion and timing',
+		what: 'a creative brief for code-driven video with art direction, motion, timing and sound where relevant',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
@@ -675,7 +686,7 @@ function unwrapPrompt(t) {
 
 // Resolves with the enhanced prompt; rejects with an Error (name 'AbortError' when `signal` aborted it; `api` = { status, code }
 // when the API refused the run). `engine` is a key of `engines`, `mode` a key of `modes`; `bin` overrides its binary; `env` is
-// added to the child's environment; it also carries the `tests` and `smoke` settings (CHECK_ENV), over process.env.
+// added to the child's environment; it also carries check settings (CHECK_ENV), over process.env.
 export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'omp', mode = 'full', bin, env, model, thinking, signal, onStep = () => {} }) {
 	return new Promise((resolve, reject) => {
 		const eng = engines[engine];

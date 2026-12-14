@@ -31,6 +31,7 @@ omp plugin link /path/to/prompt-enhancer
   or **Alt+Shift+V** (`/enhance-video`). Press the same key again to restore or cancel.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
+To request a preview before a final render in Video, start omp with [`PROMPT_ENHANCER_VIDEO_REVIEW=true`](modes.md#video-review).
 
 Images and videos attached in the composer stay attached: the enhancer sees a marker such as `[Image #N]` or `[Video #N]`, and the result keeps
 its chip or `<IMG>` / `<VID>` tag (one the enhancer left out is added at the end), so omp sends the original images with
@@ -110,7 +111,8 @@ Settings, read from the environment Claude Code runs in:
 | `PROMPT_ENHANCER_CLAUDE` | `claude` on `PATH` | The claude executable. Set it on Windows if claude is only an npm `claude.cmd` shim, which can't be started without a shell. |
 | `PROMPT_ENHANCER_MODEL` | the session's model | Passed as `--model`, e.g. `sonnet`, `haiku` or a full model name. |
 | `PROMPT_ENHANCER_OAUTH_TOKEN` | the `claude` CLI's own login | A Claude subscription token from `claude setup-token`, passed to `claude -p` as `CLAUDE_CODE_OAUTH_TOKEN`. Set it when that login isn't the session's account or organization. |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Codex
 
@@ -166,7 +168,8 @@ four skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 | `PROMPT_ENHANCER_MODEL` | the session's model (`codex` engine) / engine default | Passed as `--model`. |
 | `PROMPT_ENHANCER_EFFORT` | the model's default | Codex's `model_reasoning_effort` (`minimal`, `low`, `medium`, `high`, `xhigh`; `max` means `xhigh`). |
 | `PROMPT_ENHANCER_CLAUDE`, `PROMPT_ENHANCER_OMP`, `PROMPT_ENHANCER_ANTIGRAVITY`, `PROMPT_ENHANCER_OAUTH_TOKEN` | | The other engines' executables and the Claude token, in [Claude Code](#claude-code) and [Antigravity settings](#antigravity-settings). |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Antigravity CLI
 
@@ -221,7 +224,8 @@ Settings, read from the environment `agy` or Antigravity IDE runs in:
 | `PROMPT_ENHANCER_ENGINE` | `antigravity` | Engine to run: `antigravity` (`agy -p`), `claude` (`claude -p`), `omp` (`omp -p`) or `codex` (`codex exec`). |
 | `PROMPT_ENHANCER_MODEL` | session model (CLI) / engine default (IDE) | Passed as `--model`. |
 | `PROMPT_ENHANCER_EFFORT` | engine default | Passed as `--effort` (`low`, `medium`, `high`, `xhigh`, `max`; Codex: `model_reasoning_effort`, `max` meaning `xhigh`). |
-| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [checks settings](modes.md#checks-and-settings): new tests, a smoke run. |
+| `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` | off (IDE: `promptEnhancer.tests`, `promptEnhancer.smoke`) | The [check settings](modes.md#checks-and-settings) for new tests and a smoke run. |
+| `PROMPT_ENHANCER_VIDEO_REVIEW` | off | Request [key frames and a motion preview](modes.md#video-review) before final export in Video. |
 
 ## Antigravity IDE
 
@@ -268,7 +272,7 @@ conversation transcript, the extension works in two ways:
   switch engine or model, or re-open/copy recent enhanced prompts from the current session.
 - **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`, `codex`), `promptEnhancer.binary`,
   `promptEnhancer.model`, `promptEnhancer.effort`, `promptEnhancer.transcriptPath` and the
-  [checks settings](modes.md#checks-and-settings) `promptEnhancer.tests` and `promptEnhancer.smoke` (both off) in IDE Settings,
+  [check settings](modes.md#checks-and-settings) `promptEnhancer.tests`, `promptEnhancer.smoke` and `promptEnhancer.videoReview` in IDE Settings,
   or override them with the [environment variables](#antigravity-settings).
 
 ## Tern

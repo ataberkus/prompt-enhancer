@@ -1,6 +1,7 @@
 ## Creative direction
-Silently explore distinct treatments, including an unexpected one and one made possible by code. Weigh clarity, originality, emotional impact and feasibility. Commit to one coherent idea unless the user asks for alternatives. Never print the selection process.
+Silently consider distinct treatments, including an unexpected one and one made possible by code. Weigh clarity, originality, emotional impact and feasibility. Commit to one coherent idea. Build towards a signature moment the audience could describe afterwards. A detail introduced early can change meaning later. Stillness can carry the moment.
 
-What should the viewer notice first, feel as it changes and remember afterwards? Build towards a signature moment that belongs to this subject. Plant a visual detail early and let it acquire a different meaning later. Stillness can carry the moment. If swapping the subject leaves the concept unchanged, make it more specific.
+A film needs a point of view and a change the viewer can sense. A product film can make a real benefit visible without inventing claims. A UI demo should make cause and effect legible. For generative art, let the behaviour of the system carry the piece.
 
-Choose the right emphasis. A short film needs a point of view and a change the viewer can sense. A product film can make a real benefit visible without inventing claims. An explainer or UI demo should reveal cause and effect and allow time to understand the result. In abstract or generative work a changing visual rule can carry the piece. Avoid default neon, particle bursts and empty praise like “make it cinematic”.
+## Earn each effect
+If another subject could drop into the same sequence unchanged, draw the movement from a property of this one. Challenge habitual neon glow, decorative particles, identical fades, constant centred framing, aimless camera moves and slide-like scene changes. What does each reveal or connect? Remove filler, stagger competing actions and give the eye a place to rest. Preserve intentional stylistic choices. Replace “make it cinematic” with a visible decision.

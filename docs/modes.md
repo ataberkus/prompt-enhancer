@@ -29,19 +29,34 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 Use Video when the result will be watched. It returns a prompt for your coding agent. The enhancer itself never renders a video.
 For a video player feature such as remembering playback position, use Full or Max.
 
-For an open idea, Video picks a visual concept, plans how the action unfolds and gives the audience a moment to remember.
-For example, try this in a CLI with prefix support.
+For an open idea, Video chooses one direction that fits the subject, duration and available renderer. It keeps the
+visual identity consistent across shots, questions effects that distract from the action, and revisits the weakest
+beat before returning the prompt. All of that happens in the same model call.
+
+Try this in a CLI with prefix support.
 
 ```text
 ::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.
 ```
 
-One possible direction for those 480 frames is to make quiet visible. Start with a field of vibrating lines. As the
-camera reveals the headphones, the lines settle only inside the earcups. Pull back to show that the world outside is
-still shaking. The contrast carries the idea without a soundtrack.
+One possible storyboard makes quiet visible over 480 frames. The same fine white line against graphite carries
+the action from the first frame to the last.
+
+| Time | Framing and action | What connects the shots |
+| --- | --- | --- |
+| 0–4 s | A single line vibrates so violently that it fills the frame. | At the peak, its curve matches the rim of an earcup. |
+| 4–10 s | Follow the curve around the earcup as the camera pulls back. | The line passes through the opening. |
+| 10–16 s | Hold the camera still. The line settles inside the cup while the free ends keep shaking. | The eye follows the moving ends outward. |
+| 16–20 s | Widen to reveal both cups and hold the silhouette. | The quiet centre remains visible through the last frame. |
+
+The brief adapts to the work. A single gesture can carry a short loop. A film can use changes in light,
+movement and sound to develop the story. These examples illustrate how the emphasis changes.
 
 - **Motion design** — `::ev Make a 6-second seamless loop where the letters in TIDE rise and fall. SVG only.`
   The brief can describe the wave passing through the letters, reading time and continuity across the loop seam.
+- **Short film** — `::ev A small sailboat leaves the harbour at dusk. Make a 12-second film with synthesized sound.`
+  A gust tightens the sail before the hull leans. The creak of a taut rope leads into a wider view where the sounds
+  of the harbour recede. The brief can concentrate detail on the sail and wake if a full ocean simulation is impractical.
 - **Targeted edit** — `::ev Fix only the one-frame flash at the cut at 00:08. Keep the rest intact.`
   The brief stays focused on the affected frames and preserves the existing direction.
 
@@ -50,25 +65,34 @@ For code-only work it excludes stock footage and external image or video generat
 supplied logo. Existing references stay attached according to [host support](hosts.md). An omp video marker preserves
 the reference without giving the enhancer the clip's contents.
 
-If you ask for a rendered file, the prompt keeps that delivery requirement even with `smoke` off. An additional preview
-needs `smoke` enabled or an explicit request. For visual review, the prompt can ask the agent to check key frames, inspect
-cuts, watch playback at normal speed when possible and correct issues. A source-only request stays source-only.
+### Video review
+
+When you request a rendered file, the brief asks the coding agent to check the export settings, inspect both sides of
+cuts, watch at normal speed when possible, fix problems and verify the affected range. This applies with `smoke` off.
+
+To review the most demanding shot **before** final export, set `PROMPT_ENHANCER_VIDEO_REVIEW=true` in the environment
+that starts your host, or enable `promptEnhancer.videoReview` in Antigravity IDE. Video then asks the agent to inspect
+key frames, preview the critical movement at lower resolution with the final aspect ratio and frame rate, and refine
+timing, composition or sound sync before exporting. This can take extra rendering time.
+
+Extra previews are off by default. You can also ask for a preview in the draft. The setting applies only to Video
+and leaves app smoke runs and tests unchanged. Explicit limits such as “no previews” or “source only” take priority.
 
 ### Checks and settings
 
 For code changes, every mode keeps checks already covered and adds missing ones in one short line.
-The agent runs applicable existing automated checks. Two settings, shared by all modes and both off by default,
-change the rest:
+The agent runs applicable existing automated checks. The two settings below apply to every mode.
+Video also has an independent [preview setting](#video-review). All three settings default to off.
 
 | Setting | Off (default) | On |
 | :- | :- | :- |
 | `tests` | No new tests, regression tests included, unless your draft asks for them; the agent only fixes existing tests the change breaks. | The agent adds tests for the new behaviour, and a regression test for a bug fix, where the repo already has a test setup; without one the check is its build, and it sets up no test framework. |
 | `smoke` | No smoke runs unless your draft asks for one: a clean build is enough. No browser or Playwright runs, dev servers, emulators, devices, desktop automation or watchers, overriding the agent's own default to smoke-test. | After the checks the agent may run the app once (a dev server, a browser or Playwright, an emulator) to confirm the result renders and holds the layout numbers, and stops everything it started. |
 
-Set them with the environment variables `PROMPT_ENHANCER_TESTS` and `PROMPT_ENHANCER_SMOKE` (`1`, `true`, `yes` or `on`;
-anything else is off) in the environment omp, Claude Code, Codex or `agy` runs in, or with `promptEnhancer.tests` and
-`promptEnhancer.smoke` in Antigravity IDE's settings (an environment variable that is set wins). A draft that asks for tests
-or a smoke run gets them either way.
+Use `PROMPT_ENHANCER_TESTS` and `PROMPT_ENHANCER_SMOKE` in the environment omp, Claude Code, Codex or `agy` runs in,
+or `promptEnhancer.tests` and `promptEnhancer.smoke` in Antigravity IDE's settings. For all three settings, a non-empty
+environment value overrides the IDE. The values `1`, `true`, `yes` and `on` enable the setting. All other values disable it.
+An explicit request in your draft takes priority.
 
 ### Reach
 

@@ -18,9 +18,10 @@ Unresolved slots fail the run. The enhancer gets your draft and the last 6 turns
 
 - `core/coding.md` wraps `core/system-fast.md`, `core/system.md` and `core/system-max.md` for fast, full and max.
   Full and max also use `core/reach.md` and `core/product.md`.
-- `core/system-video.md` combines `core/creative-direction.md`, `core/motion.md`, `core/cinematography.md` and
-  `core/video-quality.md`. The same model run selects the direction and writes the brief. Visual checks apply to the
-  agent that receives the brief, subject to the requested deliverable and [check settings](modes.md#checks-and-settings).
+- `core/system-video.md` combines `core/creative-direction.md`, `core/cinematography.md`, `core/motion.md`,
+  `core/audio-direction.md` and `core/video-quality.md`. One model run chooses a direction and revises the brief.
+  When `videoReview` is enabled, `core/video-review.md` adds [preview instructions](modes.md#video-review) for the
+  coding agent. The enhancer keeps the same read-only tools, lookup limit and deadline.
 
 Max and video allow 480 s for prompt generation. Fast and full allow 240 s. The omp and Antigravity CLIs receive these limits
 directly. For every engine the parent stops the run after a further 30 s (510 s in max and video, 270 s otherwise). Shared host
@@ -57,7 +58,7 @@ session's model and Claude Code's default effort. In Codex it uses those variabl
 environment variables.
 
 `core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video', env, … })`,
-where `env` may carry `PROMPT_ENHANCER_TESTS` / `PROMPT_ENHANCER_SMOKE` over `process.env`.
+where `env` may override `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` and `PROMPT_ENHANCER_VIDEO_REVIEW` from `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
 up in `hooks/hooks.json`; `claude/commands/enhance-*.md`, declared as `commands` in `.claude-plugin/plugin.json`, define
 the slash commands), `codex/index.mjs` (Codex `UserPromptSubmit`

@@ -1,7 +1,7 @@
 // Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
 // Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max, Alt+Shift+V with video.
 // Pressing the shortcut again restores the original draft or cancels a running enhance.
-// The `promptEnhancer.tests` and `promptEnhancer.smoke` settings reach the run as core's CHECK_ENV variables.
+// IDE check settings reach the run through the corresponding CHECK_ENV variables.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -65,13 +65,13 @@ export function resolveConfig(vscode, env = process.env, overrides = {}) {
 	const thinking = env[ENV.effort] || get('effort', '') || undefined;
 	const transcriptPath = env[ENV.transcript] || get('transcriptPath', '') || undefined;
 	// A CHECK_ENV variable set in the environment wins over the IDE setting, as for the settings above.
-	const flag = k => (String(env[CHECK_ENV[k]] ?? '').trim() ? checkOptions(env)[k] : cfg?.get?.(k, false) === true);
-	const tests = flag('tests'), smoke = flag('smoke');
-	const childEnv = {
-		...(rawEngine === 'claude' && env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {}),
-		[CHECK_ENV.tests]: tests ? '1' : '0', [CHECK_ENV.smoke]: smoke ? '1' : '0',
-	};
-	return { engine: rawEngine, bin, model, thinking, transcriptPath, tests, smoke, env: childEnv };
+	const options = checkOptions(env);
+	const childEnv = rawEngine === 'claude' && env[ENV.token] ? { CLAUDE_CODE_OAUTH_TOKEN: env[ENV.token] } : {};
+	for (const [key, name] of Object.entries(CHECK_ENV)) {
+		if (!String(env[name] ?? '').trim()) options[key] = cfg?.get?.(key, false) === true;
+		childEnv[name] = options[key] ? '1' : '0';
+	}
+	return { engine: rawEngine, bin, model, thinking, transcriptPath, ...options, env: childEnv };
 }
 
 export function formatError(e, { engine = 'antigravity', bin } = {}, env = process.env) {

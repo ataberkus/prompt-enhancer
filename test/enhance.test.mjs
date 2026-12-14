@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHECK_ENV, antigravityArgs, branchMessages, checkOptions, cleanEnhanced, enhanceInput, modes, ompArgs, parseDraft, parseSlashCommand } from '../core/enhance.mjs';
+import {
+	CHECK_ENV, antigravityArgs, antigravityInput, branchMessages, checkOptions, claudeArgs, cleanEnhanced,
+	codexArgs, enhanceInput, modes, ompArgs, parseDraft, parseSlashCommand,
+} from '../core/enhance.mjs';
 
 const NO_TESTS = /no new tests unless the draft asks for them, regression tests included/;
 const NO_SMOKE = /no smoke runs unless the draft asks for one/;
 const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression test for a bug fix/;
 const SMOKE = /the agent may run the app once/;
+const sharedSettings = [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }];
 
 test('max and video get the longer prompt deadline in both CLIs', () => {
 	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480], ['video', 480]]) {
@@ -19,7 +23,12 @@ test('max and video get the longer prompt deadline in both CLIs', () => {
 test('mode prompts: no placeholder is left in any mode with any settings', () => {
 	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max', 'video']);
 	for (const [id, m] of Object.entries(modes)) {
-		for (const opts of [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }]) assert.doesNotMatch(m.prompt(opts), /\{\{|\}\}/, `${id} ${JSON.stringify(opts)}`);
+		for (const opts of sharedSettings) {
+			for (const videoReview of [false, true]) {
+				const settings = { ...opts, videoReview };
+				assert.doesNotMatch(m.prompt(settings), /\{\{|\}\}/, `${id} ${JSON.stringify(settings)}`);
+			}
+		}
 	}
 });
 
@@ -41,12 +50,49 @@ test('mode prompts: every mode adds no tests and runs no smoke checks by default
 	}
 });
 
-test('checkOptions reads the tests and smoke settings from the environment', () => {
-	assert.deepEqual(CHECK_ENV, { tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE' });
-	assert.deepEqual(checkOptions({}), { tests: false, smoke: false });
-	for (const v of ['1', 'true', 'YES', ' on ']) assert.deepEqual(checkOptions({ PROMPT_ENHANCER_TESTS: v, PROMPT_ENHANCER_SMOKE: v }), { tests: true, smoke: true }, v);
-	for (const v of ['0', 'false', 'no', 'off', '']) assert.deepEqual(checkOptions({ PROMPT_ENHANCER_TESTS: v, PROMPT_ENHANCER_SMOKE: v }), { tests: false, smoke: false }, v);
-	assert.deepEqual(checkOptions({ PROMPT_ENHANCER_SMOKE: '1' }), { tests: false, smoke: true });
+test('checkOptions parses independent test, smoke and video review flags', () => {
+	assert.deepEqual(CHECK_ENV, {
+		tests: 'PROMPT_ENHANCER_TESTS', smoke: 'PROMPT_ENHANCER_SMOKE', videoReview: 'PROMPT_ENHANCER_VIDEO_REVIEW',
+	});
+	const off = { tests: false, smoke: false, videoReview: false };
+	assert.deepEqual(checkOptions({}), off);
+	for (const [key, name] of Object.entries(CHECK_ENV)) {
+		for (const v of ['1', 'true', 'YES', ' on ']) assert.deepEqual(checkOptions({ [name]: v }), { ...off, [key]: true });
+		for (const v of ['0', 'false', 'no', 'off', '', 'unknown']) assert.deepEqual(checkOptions({ [name]: v }), off);
+	}
+});
+
+test('staged video previews do not enable app smoke runs, add tests or change software prompts', () => {
+	for (const opts of sharedSettings) {
+		const enabled = { ...opts, videoReview: true };
+		const video = modes.video.prompt(enabled);
+		assert.match(video, /low-resolution/i);
+		assert.match(video, opts.smoke ? SMOKE : NO_SMOKE);
+		assert.match(video, opts.tests ? ADD_TESTS : NO_TESTS);
+		assert.doesNotMatch(modes.video.prompt(opts), /low-resolution/i);
+		for (const id of ['fast', 'full', 'max']) assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
+	}
+});
+
+test('all engine payloads include the selected video review policy and keep visual direction', () => {
+	for (const value of ['off', 'yes']) {
+		const checks = checkOptions({ PROMPT_ENHANCER_VIDEO_REVIEW: value });
+		const request = { mode: 'video', checks, lookups: 'counter' };
+		const claude = claudeArgs(request);
+		const codex = codexArgs(request).find(arg => arg.startsWith('developer_instructions='));
+		const prompts = {
+			omp: ompArgs(request).find(arg => arg.startsWith('--system-prompt=')),
+			claude: claude[claude.indexOf('--system-prompt') + 1],
+			codex: JSON.parse(codex.slice('developer_instructions='.length)),
+			antigravity: JSON.parse(antigravityInput('<draft>Bir film yap.</draft>', [], 'video', checks)).message.content,
+		};
+		for (const [engine, prompt] of Object.entries(prompts)) {
+			assert.equal(/low-resolution/i.test(prompt), value === 'yes', engine);
+			for (const subject of [/storyboard/i, /visual identity/i, /simulation/i, /foley/i, /weakest beat/i, /source-only/i]) {
+				assert.match(prompt, subject, `${engine} missing ${subject}`);
+			}
+		}
+	}
 });
 
 test('mode prompts: repository lookup budgets agree with the enforced limits', () => {
