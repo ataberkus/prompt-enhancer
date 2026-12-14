@@ -27,6 +27,7 @@ Unresolved slots fail the run. The enhancer gets your draft and the last 6 turns
   happens in the same enhancement run.
 - `core/system-game.md` ties the core loop to player input, feedback, challenge and recovery.
 - `core/system-polish.md` anchors each refinement to a baseline, a visible benefit and behaviour to preserve.
+- `core/system-3d.md` connects form, scale and surface response to the requested asset, scene or viewer.
 
 Fast and full allow 240 s for prompt generation. Every other mode allows 480 s. The omp and Antigravity CLIs receive
 these limits directly. For every engine the parent stops the run after a further 30 s. Shared host hooks allow 540 s.
@@ -62,7 +63,7 @@ session's model and Claude Code's default effort. In Codex it uses those variabl
 `PROMPT_ENHANCER_EFFORT`, or the session's model from `transcriptPath`; in Antigravity IDE it uses IDE settings or those
 environment variables.
 
-`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video' | 'design' | 'game' | 'polish', env, … })`,
+`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video' | 'design' | 'game' | 'polish' | '3d', env, … })`,
 where `env` may override `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` and `PROMPT_ENHANCER_VIDEO_REVIEW` from `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
 up in `hooks/hooks.json`; `claude/commands/enhance-*.md`, declared as `commands` in `.claude-plugin/plugin.json`, define

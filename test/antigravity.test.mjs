@@ -306,6 +306,7 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 		['design', 'd', 'promptEnhancer.enhanceDesign'],
 		['game', 'g', 'promptEnhancer.enhanceGame'],
 		['polish', 'p', 'promptEnhancer.enhancePolish'],
+		['3d', '3', 'promptEnhancer.enhance3D'],
 	]) {
 		const key = contributes.keybindings.find(b => b.key === 'alt+shift+' + letter);
 		assert.equal(key?.command, command);

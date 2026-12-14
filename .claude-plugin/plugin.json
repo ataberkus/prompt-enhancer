@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
 	"version": "0.13.0",
-	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::e (/enhance-full), ::ef (/enhance-fast), ::em (/enhance-max), ::ev (/enhance-video), ::ed (/enhance-design), ::eg (/enhance-game), ::ep (/enhance-polish).",
+	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::e (/enhance-full), ::ef (/enhance-fast), ::em (/enhance-max), ::ev (/enhance-video), ::ed (/enhance-design), ::eg (/enhance-game), ::ep (/enhance-polish), ::e3 (/enhance-3d).",
 	"author": { "name": "ataberkus" },
 	"repository": "https://github.com/ataberkus/prompt-enhancer",
 	"commands": "./claude/commands/"

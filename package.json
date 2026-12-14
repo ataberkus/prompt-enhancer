@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
 	"version": "0.13.0",
-	"description": "Fills gaps in coding prompts and preserves ready drafts. Modes include Full, Fast, Max, Video, Design, Game and Polish. Supports omp, Claude Code, Antigravity CLI and IDE, and Codex. New tests, app smoke runs and extra video previews are off by default.",
+	"description": "Fills gaps in coding prompts and preserves ready drafts. Modes include Full, Fast, Max, Video, Design, Game, Polish and 3D. Supports omp, Claude Code, Antigravity CLI and IDE, and Codex. New tests, app smoke runs and extra video previews are off by default.",
 	"type": "module",
 	"private": true,
 	"keywords": ["omp-plugin", "oh-my-pi", "claude-code", "claude-code-plugin", "antigravity", "antigravity-cli", "antigravity-ide", "codex", "codex-cli", "codex-plugin", "tern", "prompt"],

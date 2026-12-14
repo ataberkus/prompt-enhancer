@@ -13,6 +13,7 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | [Design](docs/modes.md#design) | Shape a web or mobile interface around a clear visual hierarchy and accessible interactions. | **Alt+Shift+D** | `::ed` |
 | [Game](docs/modes.md#game) | Build an original game around a decision that rewards practice. | **Alt+Shift+G** | `::eg` |
 | [Polish](docs/modes.md#polish) | Smooth out a rough edge in existing work while keeping its identity and behaviour. | **Alt+Shift+P** | `::ep` |
+| [3D](docs/modes.md#3d) | Plan a model, scene or interactive 3D experience that holds up from multiple angles. | **Alt+Shift+3** | `::e3` |
 
 Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
 Review what people see first, how they open a ticket and how a long film title fits on a small screen.

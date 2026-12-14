@@ -19,6 +19,7 @@ const expectedModes = {
 	design: ['::ed', 'alt+shift+d', 12, 480],
 	game: ['::eg', 'alt+shift+g', 12, 480],
 	polish: ['::ep', 'alt+shift+p', 12, 480],
+	'3d': ['::e3', 'alt+shift+3', 12, 480],
 };
 
 test('every mode has a distinct shortcut, a complete trigger and the advertised CLI budgets', () => {
@@ -156,6 +157,26 @@ test('polish requires evidence, preservation and an observable improvement in ev
 			assert.equal(prompt.includes('single permitted comparison run'), smoke, engine);
 			assert.equal(prompt.includes('compare statically'), !smoke, engine);
 			assert.doesNotMatch(prompt, /## Product scope|## Core loop|## Art direction and visual hierarchy|low-resolution/i, engine);
+		}
+	}
+});
+
+test('3D accepts its exact numeric trigger and rejects unrelated numeric prefixes', () => {
+	assert.deepEqual(parseDraft(' ::e3\nKupa modeli yap.'), { mode: '3d', draft: 'Kupa modeli yap.' });
+	for (const token of ['::3', '::e33', '::e3:', '::e0', '::e30', '::eg3', '::ed2', '::e3d']) {
+		assert.equal(parseDraft(token + ' draft'), null, token);
+	}
+});
+
+test('3D distinguishes geometry, materials and delivery from a film or viewer request', () => {
+	for (const smoke of [false, true]) {
+		for (const [engine, prompt] of Object.entries(enginePrompts('3d', { smoke, videoReview: true }))) {
+			for (const topic of [/silhouette/i, /geometry/i, /materials/i, /lighting/i, /camera/i, /scale/i, /parallax/i, /source-only/i, /export/i]) {
+				assert.match(prompt, topic, engine);
+			}
+			assert.equal(prompt.includes('single permitted viewer run'), smoke, engine);
+			assert.equal(prompt.includes('static scene checks'), !smoke, engine);
+			assert.doesNotMatch(prompt, /low-resolution|## Time and motion|## Core loop|## Product scope/i, engine);
 		}
 	}
 });

@@ -15,6 +15,7 @@ Use the path to your local checkout in the commands below. For hosts that copy t
 | Design | **Alt+Shift+D** | `::ed` | `/enhance-design` | `$enhance-design` |
 | Game | **Alt+Shift+G** | `::eg` | `/enhance-game` | `$enhance-game` |
 | Polish | **Alt+Shift+P** | `::ep` | `/enhance-polish` | `$enhance-polish` |
+| 3D | **Alt+Shift+3** | `::e3` | `/enhance-3d` | `$enhance-3d` |
 
 ## omp
 

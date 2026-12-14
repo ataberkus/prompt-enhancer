@@ -24,6 +24,7 @@ export const files = {
 	systemDesign: path.join(here, 'system-design.md'),
 	systemGame: path.join(here, 'system-game.md'),
 	systemPolish: path.join(here, 'system-polish.md'),
+	system3D: path.join(here, 'system-3d.md'),
 	visual: path.join(here, 'visual-design.md'),
 	interaction: path.join(here, 'interaction-design.md'),
 	coding: path.join(here, 'coding.md'),
@@ -120,6 +121,14 @@ const polishBrief = {
 		: 'For changes, compare statically against available source and supplied evidence. Only request live inspection if the user explicitly asks for it.',
 };
 
+const sceneBrief = {
+	goal: 'the form, spatial coherence and material quality of an open 3D brief',
+	detail: 'State what should be delivered and what makes the subject read in three dimensions. Keep a local edit narrow.',
+	review: ({ smoke }) => smoke
+		? 'For an interactive deliverable, use the single permitted viewer run to inspect the critical angle and interaction, then stop what was started.'
+		: 'For scene changes, use static scene checks and the requested outputs. Only request a live viewer check if the user explicitly asks for it.',
+};
+
 function promptMode(file, lookups, { brief = codingBrief, seconds = 240 } = {}) {
 	return {
 		lookups, seconds,
@@ -175,6 +184,12 @@ export const modes = {
 		key: 'alt+shift+p', command: 'enhance-polish', marker: '::ep', verb: 'Refining the brief', title: 'Enhance (polish)',
 		what: 'a focused brief for improving existing work while preserving its identity and behaviour',
 		example: 'polish the save feedback in the current editor without changing its layout',
+	},
+	'3d': {
+		...promptMode(files.system3D, 12, { brief: sceneBrief, seconds: 480 }),
+		key: 'alt+shift+3', command: 'enhance-3d', marker: '::e3', verb: 'Developing 3D brief', title: 'Enhance (3D)',
+		what: 'a 3D brief with coherent geometry, scale, materials, lighting and camera direction',
+		example: 'model a handmade ceramic mug in code and export it as GLB',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
@@ -578,7 +593,7 @@ export async function readCodexTranscript(file) {
 
 // → { mode, draft } with the draft after a leading mode marker, or null for other prompts.
 export function parseDraft(prompt) {
-	const m = String(prompt ?? '').match(/^\s*(::[a-z]+)(?:\s+([\s\S]*))?$/);
+	const m = String(prompt ?? '').match(/^\s*(::[a-z0-9]+)(?:\s+([\s\S]*))?$/);
 	const mode = m && MARKERS[m[1]];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
 }

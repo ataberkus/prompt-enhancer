@@ -26,6 +26,7 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 | [design](#design) | **Alt+Shift+D**, `/enhance-design` | `::ed`, `/enhance-design` | `::ed`, `$enhance-design` | **Alt+Shift+D**, `Prompt Enhancer: Enhance (design)` | `::ed`, `/enhance-design` | A UI/UX brief covering visual identity, layout and interaction | 12 |
 | [Game](#game) | **Alt+Shift+G**, `/enhance-game` | `::eg`, `/enhance-game` | `::eg`, `$enhance-game` | **Alt+Shift+G**, `Prompt Enhancer: Enhance (game)` | `::eg`, `/enhance-game` | A playable loop, responsive controls, choices and fair challenges | 12 |
 | [Polish](#polish) | **Alt+Shift+P**, `/enhance-polish` | `::ep`, `/enhance-polish` | `::ep`, `$enhance-polish` | **Alt+Shift+P**, `Prompt Enhancer: Enhance (polish)` | `::ep`, `/enhance-polish` | Evidence-based refinements that preserve the existing experience | 12 |
+| [3D](#3d) | **Alt+Shift+3**, `/enhance-3d` | `::e3`, `/enhance-3d` | `::e3`, `$enhance-3d` | **Alt+Shift+3**, `Prompt Enhancer: Enhance (3D)` | `::e3`, `/enhance-3d` | Shape, scale, materials, lighting and delivery for a 3D asset or scene | 12 |
 
 ### Design
 
@@ -85,6 +86,24 @@ toolbar, it can ask the coding agent to check that transition before changing it
 The same approach works for an existing game, animation, 3D scene or tool. The brief keeps a critique separate
 from a request to implement changes. With [smoke](#checks-and-settings) on, an app comparison uses one live run
 and existing evidence for the baseline.
+
+### 3D
+
+Use 3D when the main subject is a model, scene or spatial interaction. It can refine a source-only request,
+a still, an asset export or a viewer. Use [Video](#video) when timing and the sequence of shots drive the work,
+or [Game](#game) when the main question concerns play.
+
+```text
+::e3 Model a folded paper lantern using only code. Export a GLB for an existing viewer.
+```
+
+The brief might specify pleats that change the silhouette as the lantern rotates, a thin rim that stays distinct
+at a grazing angle and a material that lets light through the paper. For the export it can protect scale, pivot
+and material appearance in the target viewer. The request stays limited to the asset.
+
+The prefix is exactly `::e3`, followed by whitespace and the draft. With [smoke](#checks-and-settings) enabled,
+the agent can check an interactive deliverable in one viewer session. A requested final image or export remains
+part of delivery with smoke off. The Video preview setting applies only to Video.
 
 ### Video
 
