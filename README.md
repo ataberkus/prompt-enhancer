@@ -12,6 +12,7 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | [Video](docs/modes.md#video) | Plan a code-driven film or animation with consistent art direction, timed shots and motion. | **Alt+Shift+V** | `::ev` |
 | [Design](docs/modes.md#design) | Shape a web or mobile interface around a clear visual hierarchy and accessible interactions. | **Alt+Shift+D** | `::ed` |
 | [Game](docs/modes.md#game) | Build an original game around a decision that rewards practice. | **Alt+Shift+G** | `::eg` |
+| [Polish](docs/modes.md#polish) | Smooth out a rough edge in existing work while keeping its identity and behaviour. | **Alt+Shift+P** | `::ep` |
 
 Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
 Review what people see first, how they open a ticket and how a long film title fits on a small screen.

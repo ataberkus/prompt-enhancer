@@ -25,6 +25,7 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 | [video](#video) | **Alt+Shift+V**, `/enhance-video` | `::ev`, `/enhance-video` | `::ev`, `$enhance-video` | **Alt+Shift+V**, `Prompt Enhancer: Enhance (video)` | `::ev`, `/enhance-video` | A creative brief for code-driven film, motion design or animation | 12 |
 | [design](#design) | **Alt+Shift+D**, `/enhance-design` | `::ed`, `/enhance-design` | `::ed`, `$enhance-design` | **Alt+Shift+D**, `Prompt Enhancer: Enhance (design)` | `::ed`, `/enhance-design` | A UI/UX brief covering visual identity, layout and interaction | 12 |
 | [Game](#game) | **Alt+Shift+G**, `/enhance-game` | `::eg`, `/enhance-game` | `::eg`, `$enhance-game` | **Alt+Shift+G**, `Prompt Enhancer: Enhance (game)` | `::eg`, `/enhance-game` | A playable loop, responsive controls, choices and fair challenges | 12 |
+| [Polish](#polish) | **Alt+Shift+P**, `/enhance-polish` | `::ep`, `/enhance-polish` | `::ep`, `$enhance-polish` | **Alt+Shift+P**, `Prompt Enhancer: Enhance (polish)` | `::ep`, `/enhance-polish` | Evidence-based refinements that preserve the existing experience | 12 |
 
 ### Design
 
@@ -66,6 +67,24 @@ followed by a gust rewards a well-timed release. The silhouette of the flock sho
 For `::eg Fix the extra jump when I restart with the button held`, the brief can focus on that exact sequence
 and the first intentional jump after release. Other movement and scoring stay intact. Game defaults to static
 checks. With [smoke](#checks-and-settings) enabled, the agent can check the critical action and recovery in one playtest.
+
+### Polish
+
+Polish starts with work that already exists. It looks for the most disruptive friction in the requested area
+and describes how to recognise an improvement under the same conditions. It preserves existing features,
+branding and behaviour outside the request. Use [Design](#design) when you want a new visual direction.
+
+```text
+::ep Polish the save feedback in our editor. Keep the toolbar layout.
+```
+
+If the status text changes the width of the button, the brief can ask for the same click target through
+saving, success and failure. A failed save should leave the edit recoverable. If the enhancer can't see the
+toolbar, it can ask the coding agent to check that transition before changing it.
+
+The same approach works for an existing game, animation, 3D scene or tool. The brief keeps a critique separate
+from a request to implement changes. With [smoke](#checks-and-settings) on, an app comparison uses one live run
+and existing evidence for the baseline.
 
 ### Video
 

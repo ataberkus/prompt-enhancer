@@ -23,6 +23,7 @@ export const files = {
 	systemVideo: path.join(here, 'system-video.md'),
 	systemDesign: path.join(here, 'system-design.md'),
 	systemGame: path.join(here, 'system-game.md'),
+	systemPolish: path.join(here, 'system-polish.md'),
 	visual: path.join(here, 'visual-design.md'),
 	interaction: path.join(here, 'interaction-design.md'),
 	coding: path.join(here, 'coding.md'),
@@ -111,6 +112,14 @@ const gameBrief = {
 		: 'For a playable change, trace the rules statically. Only request a playtest if the user explicitly asks for one.',
 };
 
+const polishBrief = {
+	goal: 'the finish of existing work within the requested scope',
+	detail: 'Lead with the most important friction and its observable improvement. Keep a small refinement short.',
+	review: ({ smoke }) => smoke
+		? 'For app changes, use the single permitted comparison run to check the affected state against existing evidence, then stop what was started. Do not launch a second baseline build.'
+		: 'For changes, compare statically against available source and supplied evidence. Only request live inspection if the user explicitly asks for it.',
+};
+
 function promptMode(file, lookups, { brief = codingBrief, seconds = 240 } = {}) {
 	return {
 		lookups, seconds,
@@ -160,6 +169,12 @@ export const modes = {
 		key: 'alt+shift+g', command: 'enhance-game', marker: '::eg', verb: 'Developing game brief', title: 'Enhance (game)',
 		what: 'a game brief with a playable core loop, responsive controls and fair difficulty',
 		example: 'make a one-button arcade game about guiding a swarm of fireflies',
+	},
+	polish: {
+		...promptMode(files.systemPolish, 12, { brief: polishBrief, seconds: 480 }),
+		key: 'alt+shift+p', command: 'enhance-polish', marker: '::ep', verb: 'Refining the brief', title: 'Enhance (polish)',
+		what: 'a focused brief for improving existing work while preserving its identity and behaviour',
+		example: 'polish the save feedback in the current editor without changing its layout',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));

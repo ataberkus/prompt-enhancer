@@ -1,5 +1,5 @@
 {
-	"description": "Prompt Enhancer rewrites drafts starting with ::e, ::ef, ::em, ::ev, ::ed, ::eg or an explicit $enhance-* skill before submission.",
+	"description": "Prompt Enhancer rewrites drafts starting with ::e, ::ef, ::em, ::ev, ::ed, ::eg, ::ep or an explicit $enhance-* skill before submission.",
 	"hooks": {
 		"UserPromptSubmit": [
 			{
@@ -8,7 +8,7 @@
 						"type": "command",
 						"command": "node \"${PLUGIN_ROOT}/codex/index.mjs\"",
 						"timeout": 540,
-						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em / ::ev / ::ed / ::eg, $enhance-*)…"
+						"statusMessage": "✨ Enhancing prompt (::e / ::ef / ::em / ::ev / ::ed / ::eg / ::ep, $enhance-*)…"
 					}
 				]
 			}

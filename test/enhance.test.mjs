@@ -18,6 +18,7 @@ const expectedModes = {
 	video: ['::ev', 'alt+shift+v', 12, 480],
 	design: ['::ed', 'alt+shift+d', 12, 480],
 	game: ['::eg', 'alt+shift+g', 12, 480],
+	polish: ['::ep', 'alt+shift+p', 12, 480],
 };
 
 test('every mode has a distinct shortcut, a complete trigger and the advertised CLI budgets', () => {
@@ -142,6 +143,19 @@ test('game briefs cover decisions, controls, feedback and fair retries across al
 			assert.equal(prompt.includes('single permitted playtest'), smoke, engine);
 			assert.equal(prompt.includes('trace the rules statically'), !smoke, engine);
 			assert.doesNotMatch(prompt, /low-resolution|## Product scope|## Art direction and visual hierarchy/i, engine);
+		}
+	}
+});
+
+test('polish requires evidence, preservation and an observable improvement in every engine', () => {
+	for (const smoke of [false, true]) {
+		for (const [engine, prompt] of Object.entries(enginePrompts('polish', { smoke, videoReview: true }))) {
+			for (const topic of [/baseline/i, /preserve/i, /before and after/i, /no new features/i, /stop when/i]) {
+				assert.match(prompt, topic, engine);
+			}
+			assert.equal(prompt.includes('single permitted comparison run'), smoke, engine);
+			assert.equal(prompt.includes('compare statically'), !smoke, engine);
+			assert.doesNotMatch(prompt, /## Product scope|## Core loop|## Art direction and visual hierarchy|low-resolution/i, engine);
 		}
 	}
 });

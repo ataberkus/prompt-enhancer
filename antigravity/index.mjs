@@ -38,6 +38,7 @@ export const COMMANDS = {
 	video: 'promptEnhancer.enhanceVideo',
 	design: 'promptEnhancer.enhanceDesign',
 	game: 'promptEnhancer.enhanceGame',
+	polish: 'promptEnhancer.enhancePolish',
 	cancel: 'promptEnhancer.cancel',
 	menu: 'promptEnhancer.menu',
 };
@@ -389,6 +390,7 @@ export function activateWith(context, vscode, {
 			modeItem('video', 'play', 'art direction, motion and timing'),
 			modeItem('design', 'paintcan', 'visual hierarchy and responsive UI/UX'),
 			modeItem('game', 'rocket', 'core loop, controls and difficulty'),
+			modeItem('polish', 'wand', 'refine existing work and preserve what works'),
 			{ label: `$(gear) Switch Engine`, description: `current: ${cfg.engine}`, action: 'engine' },
 			{ label: `$(symbol-property) Set Model Override`, description: `current: ${cfg.model || 'auto'}`, action: 'model' },
 			...history.map((h, i) => ({
