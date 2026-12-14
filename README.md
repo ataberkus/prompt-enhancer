@@ -45,6 +45,8 @@ Run `npm test` offline or preview the five optional live examples with `npm run 
 
 On the first try, Enhanced won **4 of 8** tasks, tied one and lost three. The last pair favoured Enhanced in every mode after tuning on those same tasks. Across all 37 fresh pairs, including retries, Enhanced won 17, tied one and lost 19. Compare the [two films](benchmarks/yuva/#video), [playthroughs](benchmarks/yuva/#game) and [3D views](benchmarks/yuva/#3d) to see what improved and what got worse.
 
+**[Rough prompts, first attempts only](benchmarks/yuva/rough/)** · Enhanced won five of eight new tasks, tied one and lost two. The project fingerprint changed during that round. On a locked snapshot, we then compared Raw, the existing mode and a proposed revision on nine more tasks. Only **Polish** cleared the adoption rule. [See all 27 outputs side by side](benchmarks/yuva/rough/trios.md), including the rejected Max and Design revisions.
+
 **Earlier coding benchmark**
 
 In [20 paired attempts](benchmarks/), enhanced prompts produced **18/20 complete patches** versus **15/20 raw**. Estimated total cost rose from **$2.58 to $5.76** including enhancement. Only two tasks (four attempts per side) were held out from tuning.

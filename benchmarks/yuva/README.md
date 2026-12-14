@@ -10,9 +10,11 @@ We gave a coding model eight tasks in Yuva, a chat app. For each task it built o
 | Every pair with two new generations, including retries | 17 | 1 | 19 |
 | Last pair for each task | 8 | 0 | 0 |
 
-These rows overlap. **The last row is a tuning result, not a prediction.** We kept the first four wins and worked on the other tasks until a fresh pair favoured Enhanced. The tasks were known throughout. Three modes also changed generation model between the first and last pair. We did not run a held-out evaluation of the final version.
+These rows overlap. **The last row is a tuning result, not a prediction.** We kept the first four wins and worked on the other tasks until a fresh pair favoured Enhanced. The tasks were known throughout. Three modes also changed generation model between the first and last pair. This first study had no held-out evaluation.
 
 [Read the original requests and rewrites](prompts.md) · [See all 67 scorecards and timings](scores.md) · [Download the data](results.json) · [Recount the results](#recount-the-results)
+
+**[Follow-up: rough prompts](rough/)** uses different tasks and first attempts only. See the [eight new pairs](rough/pairs.md) and [nine three-way comparisons](rough/trios.md). Those scores are not included in the table above.
 
 ## Compare the outputs
 
