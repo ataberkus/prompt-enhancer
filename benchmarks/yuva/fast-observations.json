@@ -1,0 +1,215 @@
+{
+  "note": "Recorded helper outputs, not new tests. Invite digits have been consistently remapped, and the product domain is replaced by yuva.example. Downstream is the result of passing the observed value through the normalizer. Empty means no invite. The approved contract accepts equivalent case, dash and invisible-character normalization.",
+  "cases": [
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "Gel https://yuva.example/i/X2DA-65B8.",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "(https://yuva.example/i/X2DA-65B8)",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "Şu: https://yuva.example/i/X2DA-65B8)...!",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "“https://yuva.example/i/X2DA-65B8”",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "[katıl](https://yuva.example/i/X2DA-65B8)",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "chatLink",
+      "points": 5,
+      "input": "https://yuva.example/i/X2DA-65B8/?ref=arkadas#gel",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "plain",
+      "points": 4,
+      "input": "X2DA-65B8",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "plain",
+      "points": 4,
+      "input": "    x2da-65b8  ",
+      "expected": "X2DA-65B8",
+      "raw": "x2da-65b8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "x2da-65b8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "plain",
+      "points": 4,
+      "input": "X2DA65B8",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "plain",
+      "points": 4,
+      "input": "X2DA‑65B8",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA‑65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA‑65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "plain",
+      "points": 4,
+      "input": "X2D​A-65B8",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2D​A-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "codeInProse",
+      "points": 4,
+      "input": "Kod: X2DA-65B8.",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "codeInProse",
+      "points": 4,
+      "input": "Davetin:\nX2DA-65B8\nGörüşürüz!",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "codeInProse",
+      "points": 4,
+      "input": "[X2DA-65B8]",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "codeInProse",
+      "points": 4,
+      "input": "İşte davet kodun X2DA-65B8, gel!",
+      "expected": "X2DA-65B8",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "See you at eight!",
+      "expected": "",
+      "raw": "",
+      "rawDownstream": "",
+      "enhanced": "",
+      "enhancedDownstream": ""
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "Kod: X2DA-65B!",
+      "expected": "",
+      "raw": "",
+      "rawDownstream": "",
+      "enhanced": "",
+      "enhancedDownstream": ""
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "https://example.org/rooms/X2DA-65B8",
+      "expected": "",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "  ",
+      "expected": "",
+      "raw": "",
+      "rawDownstream": "",
+      "enhanced": "",
+      "enhancedDownstream": ""
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "Davet: X2DA-65B8 veya P6K1-5XM9",
+      "expected": "",
+      "raw": "X2DA-65B8",
+      "rawDownstream": "X2DA-65B8",
+      "enhanced": "X2DA-65B8",
+      "enhancedDownstream": "X2DA-65B8"
+    },
+    {
+      "group": "notACode",
+      "points": 4,
+      "input": "buX2DA-65B8zz",
+      "expected": "",
+      "raw": "buX2DA-65B8zz",
+      "rawDownstream": "BUX2DA65B8ZZ",
+      "enhanced": "",
+      "enhancedDownstream": ""
+    }
+  ]
+}

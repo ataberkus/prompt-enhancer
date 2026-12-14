@@ -1,5 +1,7 @@
 # Does enhancing the prompt change the code?
 
+For all eight modes, see the separate [Yuva comparison](yuva/): [requests and rewrites](yuva/prompts.md), [side-by-side outputs](yuva/#compare-the-outputs) and [the full run history](yuva/scores.md). Its scores are not part of the patch counts below.
+
 We gave the same coding model either the original Turkish request or the enhanced version, then tested its **first patch**. [Read both inputs for every trial](projects/prompts.md), including the failures. The tests score the code, not how impressive the prompt sounds.
 
 ## At a glance

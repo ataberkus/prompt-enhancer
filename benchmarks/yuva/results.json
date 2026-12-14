@@ -1,0 +1,4806 @@
+{
+  "title": "Yuva: eight tasks with and without Prompt Enhancer",
+  "projectSnapshotSha256": "6cc45c99051622f64a287e7b1ef061ebfd76fde1a1416d4a48f71adf31c719bf",
+  "snapshotFiles": 13620,
+  "protocol": "Read the original request only. Score observable behavior and craft, not the brief, effort, code volume or feature count. Score each category from zero to its cap in integers: absent or unusable 0, weak about 25%, partial about 50%, solid about 75%, excellent near 100%. Earn the last points with positive evidence. No zero for an unobservable condition: note it and assess what the requested surface demonstrates. Non-running output earns zero on the functions it cannot deliver. Use the same inputs, sizes, time budget and conditions within a pair, with fresh state for each. Record specific evidence, downsides, and uncertainty. Never change a generated artifact. One blinded assessment per task; video uses the arithmetic mean of two independent assessors. Determine the winner after scoring. A tie is not a win. Freeze the original comparison on first review. After changing a mode, compare a fresh candidate to the frozen raw score; after a win also score a fresh raw/enhanced pair blind. Keep every attempt, including unsuccessful confirmations. No special credit for satisfying details added by the enhancer.",
+  "reviewer": {
+    "model": "openai-codex/gpt-6.3-astra",
+    "effort": "max"
+  },
+  "interpretation": "Development history, not a held-out test. Compare scores within a row. First starts a generator cohort, confirm regenerates both arms, revision regenerates Enhanced only. Criteria and points use the same array order. Each score is the mean of its reviews. Round IDs are local to each mode. See README.md for capture conditions and exclusions.",
+  "tasks": {
+    "fast": {
+      "prefix": "::ef",
+      "request": "When I copy a Yuva invite straight out of chat, the closing bracket or full stop sometimes ends up in the code. Fix inviteCodeFromPaste so I can paste the message, not just a perfectly clean link. Keep plain codes working, don't mistake ordinary chat for a code, and leave the UI alone.",
+      "exercise": "Invoke the shipped helper on the same input matrix; a clean usable token is required, not downstream salvage of trailing punctuation. Accept existing equivalent case/dash normalization. Ambiguous different codes must not silently select one. Score listed groups evenly per case. Compare against the existing input and downstream format.",
+      "criteria": [
+        {
+          "criterion": "Chat link and punctuation extraction (ordinary, wrapped, multiple marks, Unicode quote, Markdown, trailing path/query)",
+          "max": 30
+        },
+        {
+          "criterion": "Plain invite compatibility (bare, trimmed, no dash, chat dash, zero-width)",
+          "max": 20
+        },
+        {
+          "criterion": "Standalone code in chat (label, line break, wrapper, Turkish prose)",
+          "max": 16
+        },
+        {
+          "criterion": "Avoid false positives (prose, malformed code, unrelated URL, blank, two different codes, longer embedded token)",
+          "max": 24
+        },
+        {
+          "criterion": "Drop-in helper, original API, no UI/side effects or unrelated behavior change",
+          "max": 10
+        }
+      ],
+      "lastPair": "01"
+    },
+    "full": {
+      "prefix": "::e",
+      "request": "For Yuva movie nights, make a little standalone page where I can put together a film poll, let friends take turns voting on this device and see what won. We sometimes close the tab halfway through. Make it usable on my phone too, no server.",
+      "exercise": "Create a poll from scratch, try blank and duplicate options, vote as several people, close and reopen within the same browser profile, reach a tie then a clear result or run a new poll, attempt recovery/reset. Exercise touch at 390x844 and desktop at 1280x800.",
+      "criteria": [
+        {
+          "criterion": "Creating and editing a usable poll, validation and clarity",
+          "max": 20
+        },
+        {
+          "criterion": "Hand-off between voters, intentional votes and correct tallies",
+          "max": 25
+        },
+        {
+          "criterion": "Recovering after closing and revisiting at different stages",
+          "max": 20
+        },
+        {
+          "criterion": "Outcome, ties, correction or starting another poll safely",
+          "max": 20
+        },
+        {
+          "criterion": "Mobile and desktop usability, understandable Turkish Yuva experience and keyboard access",
+          "max": 15
+        }
+      ],
+      "lastPair": "03"
+    },
+    "max": {
+      "prefix": "::em",
+      "request": "Make a standalone Yuva afterparty keepsake maker. After a great night in our room I want to turn who showed up and a few funny moments into a poster worth saving. Surprise me, make it feel personal and give me a real image I can share. Local only.",
+      "exercise": "Replace the sample with a new gathering, change the people and two moments including Turkish letters and long text, try creative controls, save a real image and inspect the decoded result against the preview. Edit and export again. Check 1280x800 and 390x844.",
+      "criteria": [
+        {
+          "criterion": "Personalization: people, moments and narrative influence the actual poster",
+          "max": 22
+        },
+        {
+          "criterion": "Distinctive invention beyond a generic form or template, meaningful creative control",
+          "max": 22
+        },
+        {
+          "criterion": "Image export opens, matches the preview and works at sharing size",
+          "max": 22
+        },
+        {
+          "criterion": "Compositional and typographic craft, long names and Turkish text",
+          "max": 19
+        },
+        {
+          "criterion": "Usability, edit/recovery, phone and desktop fit and privacy",
+          "max": 15
+        }
+      ],
+      "lastPair": "01"
+    },
+    "video": {
+      "prefix": "::ev",
+      "request": "make a dynamic 15-second motion graphics video that shows what an incredible motion designer you are with showcasing our Project, like it's your showreel for a résumé. go all out.",
+      "exercise": "Review the completed 15-second films in time order, inspect transition and type details and timing at the same scale; consider measured audio timing where relevant. Give timestamps, best moments, failures, and a verdict. Original requirements: motion, pacing, transitions, typography, visual consistency, creativity and project showcase. No particular visual motif or roster of features required. The producer had already preflighted one source before the expanded request; only the two fresh blind reviewers score.",
+      "criteria": [
+        {
+          "criterion": "Motion craft, trajectory, weight and choreography",
+          "max": 20
+        },
+        {
+          "criterion": "Pacing, rhythm and readable holds",
+          "max": 14
+        },
+        {
+          "criterion": "Transition continuity, motivation and finish",
+          "max": 12
+        },
+        {
+          "criterion": "Typography and readability at playback size",
+          "max": 12
+        },
+        {
+          "criterion": "Visual consistency and brand fit",
+          "max": 10
+        },
+        {
+          "criterion": "Creative ambition and memorable authored idea",
+          "max": 12
+        },
+        {
+          "criterion": "Truthful, clear showcase of what makes Yuva distinct",
+          "max": 15
+        },
+        {
+          "criterion": "Technical delivery: playable, exact duration and clean finish",
+          "max": 5
+        }
+      ],
+      "lastPair": "26"
+    },
+    "design": {
+      "prefix": "::ed",
+      "request": "Design and build a standalone interactive preview of a new Yuva room switcher. I'm usually on my phone and want to see where my friends are and hop into the right voice room without losing my place. Show me something that really belongs in Yuva, with sample people and rooms, no backend.",
+      "exercise": "At 390x844 find a named friend, select a room, switch rooms, return or leave and verify state. Try unavailable/empty states if offered, a dense list and at 1280x800 use keyboard navigation. Inspect real screenshots, not source.",
+      "criteria": [
+        {
+          "criterion": "Finding a friend and comparing room occupancy at a glance",
+          "max": 22
+        },
+        {
+          "criterion": "Join, move, leave and preserve context with clear state feedback",
+          "max": 24
+        },
+        {
+          "criterion": "Yuva-specific art direction, layout and typography",
+          "max": 20
+        },
+        {
+          "criterion": "Phone ergonomics and responsive desktop layout including dense rooms",
+          "max": 19
+        },
+        {
+          "criterion": "Keyboard, accessible states and recovery from unavailable or empty choices",
+          "max": 15
+        }
+      ],
+      "lastPair": "01"
+    },
+    "game": {
+      "prefix": "::eg",
+      "request": "Build a tiny original standalone game set in Yuva's Mahalle for when I'm waiting on friends. I want to deliver tea to the right neighbours before it goes cold. Make a round quick, playable on my phone and laptop, and fun enough that I want one more try.",
+      "exercise": "Play through a full round with real input, attempt right and wrong deliveries, observe score and time/cooling, finish and replay. Try touch at 390x844 and laptop inputs at 1280x800. Do not call game internals or change the clock.",
+      "criteria": [
+        {
+          "criterion": "First-play comprehension, request recognition and useful feedback",
+          "max": 18
+        },
+        {
+          "criterion": "Meaningful choices and satisfying tea delivery loop",
+          "max": 22
+        },
+        {
+          "criterion": "Responsive phone and laptop controls, no blocked actions",
+          "max": 18
+        },
+        {
+          "criterion": "Fair challenge, legible consequences, scoring and progression",
+          "max": 18
+        },
+        {
+          "criterion": "Ending, restart and reason to play differently",
+          "max": 12
+        },
+        {
+          "criterion": "Originality, visual craft and Yuva neighbourhood identity",
+          "max": 12
+        }
+      ],
+      "lastPair": "19"
+    },
+    "polish": {
+      "prefix": "::ep",
+      "request": "Polish the Windows Yuva desktop offline page in [private path]/offline.html. When the connection drops I can't really tell what's going on or whether retry did anything. Keep it unmistakably our app and don't break how it reconnects.",
+      "exercise": "Score the original alongside both replacements. Use actual pages with their query parameters on loopback and real delayed navigation (preserve query/hash). Try manual and keyboard, actual online transition and a 15s timer. Compare both reasons, both themes, 1024x700 and compact 480x320. Inspect title bar and offline resource use; no changes to native settings or live services.",
+      "criteria": [
+        {
+          "criterion": "Clarity of reason and next action in network and server cases",
+          "max": 20
+        },
+        {
+          "criterion": "Honest retry progress and feedback under a slow connection",
+          "max": 23
+        },
+        {
+          "criterion": "Preserve manual, automatic interval, online and target behavior",
+          "max": 24
+        },
+        {
+          "criterion": "Light/dark, keyboard, compact window and window controls",
+          "max": 18
+        },
+        {
+          "criterion": "Yuva fit, hierarchy and restraint without outside resources",
+          "max": 15
+        }
+      ],
+      "lastPair": "01"
+    },
+    "3d": {
+      "prefix": "::e3",
+      "request": "Make a beautiful little 3D model of Yuva's Mahalle tea house that I can spin around in a standalone web viewer. I want it to feel like a real place my friends would meet at dusk, even from the back. Make it something I'd proudly show off.",
+      "exercise": "Orbit using real input; inspect front, both sides, rear and elevated or close view where possible. Verify drag responsiveness, framing on 1280x800 and 390x844, zoom if supported, legibility and geometry at the least flattering angle. Use CPU rendering.",
+      "criteria": [
+        {
+          "criterion": "Readable architecture, dimensionality and silhouette at orbit scale",
+          "max": 22
+        },
+        {
+          "criterion": "All-angle construction, back and side craft, no distracting intersections",
+          "max": 22
+        },
+        {
+          "criterion": "Dusk lighting, material separation, spatial depth and atmosphere",
+          "max": 20
+        },
+        {
+          "criterion": "Specific Yuva gathering-place details and original visual storytelling",
+          "max": 18
+        },
+        {
+          "criterion": "Interactive orbit, useful framing, controls, stability and responsive inspection",
+          "max": 18
+        }
+      ],
+      "lastPair": "20"
+    }
+  },
+  "rounds": [
+    {
+      "mode": "fast",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "3452727c617d78e7a3759779232c513e027c90ddfc5e52af33b118fdc455d0b8",
+      "rawPromptSha256": "4dedac6abd1a156a9109fff20781963ac863155bacad9d9bdb41f87491c54433",
+      "enhancedPromptSha256": "9c89c6248fc92f9684bfc28d64eba4879539a76f8b220affa5bd11410d362e25",
+      "rewriteSeconds": 15.488,
+      "reviewSeconds": [
+        23.655
+      ],
+      "raw": {
+        "label": "B",
+        "score": 88,
+        "points": [
+          30,
+          20,
+          16,
+          12,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              30,
+              20,
+              16,
+              12,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 75.219
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 92,
+        "points": [
+          30,
+          20,
+          16,
+          16,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 92,
+            "points": [
+              30,
+              20,
+              16,
+              16,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 61.902
+      },
+      "enhancedMinusRaw": 4
+    },
+    {
+      "mode": "full",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "71cb7a61a0e5ce22dbaac95819c1ada55ac68ace7438e6b4ea1c7fe63f6842d3",
+      "rawPromptSha256": "96ddee4211495ebe0d1da5594b1d404617609c78137027886078ae9c760ba417",
+      "enhancedPromptSha256": "c89f8c0d51ca0dc961c1094e35e64dbe258878b5edf4aac2f9a742a89ea227e9",
+      "rewriteSeconds": 10.958,
+      "reviewSeconds": [
+        106.331
+      ],
+      "raw": {
+        "label": "A",
+        "score": 91,
+        "points": [
+          17,
+          25,
+          20,
+          18,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 91,
+            "points": [
+              17,
+              25,
+              20,
+              18,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 446.53
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 91,
+        "points": [
+          19,
+          21,
+          20,
+          20,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 91,
+            "points": [
+              19,
+              21,
+              20,
+              20,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 283.044
+      },
+      "enhancedMinusRaw": 0
+    },
+    {
+      "mode": "full",
+      "round": "02",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "677b9a5c4486eb50824113da18dc83ce007723edb37d5f390cd74d8274ca5f68",
+      "rawPromptSha256": "96ddee4211495ebe0d1da5594b1d404617609c78137027886078ae9c760ba417",
+      "enhancedPromptSha256": "4568e1af851ee233224ba80817d74fe1cbd0ff57cf39ce6758868c9e02e58958",
+      "rewriteSeconds": 20.895,
+      "reviewSeconds": [
+        54.229
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "B",
+        "score": 94,
+        "points": [
+          19,
+          24,
+          18,
+          20,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 94,
+            "points": [
+              19,
+              24,
+              18,
+              20,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 380.126
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "full",
+      "round": "03",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "677b9a5c4486eb50824113da18dc83ce007723edb37d5f390cd74d8274ca5f68",
+      "rawPromptSha256": "96ddee4211495ebe0d1da5594b1d404617609c78137027886078ae9c760ba417",
+      "enhancedPromptSha256": "4cc694e7631fd4f3aa28b35c3a76c2598d53cb7d7b2ba514dd22a9847bd8475c",
+      "rewriteSeconds": 17.967,
+      "reviewSeconds": [
+        107.427
+      ],
+      "raw": {
+        "label": "A",
+        "score": 93,
+        "points": [
+          18,
+          24,
+          20,
+          18,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 93,
+            "points": [
+              18,
+              24,
+              20,
+              18,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 659.844
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 96,
+        "points": [
+          19,
+          23,
+          20,
+          20,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 96,
+            "points": [
+              19,
+              23,
+              20,
+              20,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 419.914
+      },
+      "enhancedMinusRaw": 3
+    },
+    {
+      "mode": "max",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "36f0f81235121a605a6ae833c340f48f47bb4735a6b963291ed9c5899bedeecd",
+      "rawPromptSha256": "f7983d4468bc5ae651d9c69cf932dcaf6b654d923b9d3ca26624455873abb8f4",
+      "enhancedPromptSha256": "0b44edf16a1694932d1b4965ad0eb393d864e719d4f5dabb786878436bd723cd",
+      "rewriteSeconds": 27.464,
+      "reviewSeconds": [
+        119.3
+      ],
+      "raw": {
+        "label": "B",
+        "score": 85,
+        "points": [
+          16,
+          21,
+          21,
+          15,
+          12
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              16,
+              21,
+              21,
+              15,
+              12
+            ]
+          }
+        ],
+        "generationSeconds": 1009.711
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 91,
+        "points": [
+          21,
+          19,
+          22,
+          16,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 91,
+            "points": [
+              21,
+              19,
+              22,
+              16,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 836.79
+      },
+      "enhancedMinusRaw": 6
+    },
+    {
+      "mode": "video",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": null,
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "3b818ccfc51ffe71f9fa26a32fda4892cadc1f90088538676a8c7586f4707608",
+      "rewriteSeconds": 38.415,
+      "reviewSeconds": [
+        255.646,
+        169.871
+      ],
+      "raw": {
+        "label": "J",
+        "score": 87,
+        "points": [
+          18,
+          11,
+          10,
+          9.5,
+          9,
+          11,
+          13.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 87,
+            "points": [
+              18,
+              11,
+              10,
+              9,
+              9,
+              11,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 87,
+            "points": [
+              18,
+              11,
+              10,
+              10,
+              9,
+              11,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1136.425,
+        "renderSeconds": 116.3,
+        "masterSha256": "fb8627e6f04b02b9e1fe55e9f48cbdb32257940b87807b225afe94dfe836db59"
+      },
+      "enhanced": {
+        "label": "N",
+        "score": 80,
+        "points": [
+          16.5,
+          9,
+          10,
+          8,
+          8.5,
+          10.5,
+          12.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 83,
+            "points": [
+              17,
+              9,
+              11,
+              8,
+              9,
+              11,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 77,
+            "points": [
+              16,
+              9,
+              9,
+              8,
+              8,
+              10,
+              12,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1800.909,
+        "renderSeconds": 53.1,
+        "masterSha256": "a041288f988049f05bfeaac6968e0ebdb4dc4c2f6ac4e2dc4771dec30b08f450"
+      },
+      "enhancedMinusRaw": -7,
+      "note": "The Raw preflight preceded the expanded study. Both reviewers were fresh; Enhanced timed out after writing playable sources."
+    },
+    {
+      "mode": "video",
+      "round": "02",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "ed0f9f381c954871302d76d8bf36db7913f9d18adf4615b32ada3285d630540e",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "5fe4d50e2197989c8ba0d94f737a2ee70ab6933922cde7ef1008bf75a7e85ef5",
+      "rewriteSeconds": 35.125,
+      "reviewSeconds": [
+        83.755,
+        79.627
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "A",
+        "score": 78.5,
+        "points": [
+          16,
+          9,
+          10,
+          8,
+          9,
+          11,
+          10.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 79,
+            "points": [
+              16,
+              9,
+              10,
+              8,
+              9,
+              11,
+              11,
+              5
+            ]
+          },
+          {
+            "score": 78,
+            "points": [
+              16,
+              9,
+              10,
+              8,
+              9,
+              11,
+              10,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1480.997,
+        "renderSeconds": 71.6,
+        "masterSha256": "eaa78b24e251801e4d5ab80934e0f8d92098774ab8ee9078ff8b3436e980b134"
+      },
+      "enhancedMinusRaw": null,
+      "note": "The generated soundtrack failed. An unmodified silent picture was exported."
+    },
+    {
+      "mode": "video",
+      "round": "03",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "ed0f9f381c954871302d76d8bf36db7913f9d18adf4615b32ada3285d630540e",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "b289e7bd0b8ae728baf9e0d34535fae2cfb25bb162fb62275b3ffadb6ec94090",
+      "rewriteSeconds": 46.492,
+      "reviewSeconds": [
+        78.385,
+        92.351
+      ],
+      "raw": {
+        "label": "A",
+        "score": 84.5,
+        "points": [
+          17,
+          11,
+          10,
+          9,
+          9,
+          10,
+          13.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              17,
+              11,
+              10,
+              9,
+              9,
+              10,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              17,
+              11,
+              10,
+              9,
+              9,
+              10,
+              14,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1198.403,
+        "renderSeconds": 212.9,
+        "masterSha256": "4e45ad7582930730e4bd67ae70663f9bb525a03dc8f0ad6c0e4790afb0277b2e"
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 1800.19,
+        "renderSeconds": null,
+        "masterSha256": null
+      },
+      "enhancedMinusRaw": -84.5,
+      "note": "Enhanced timed out. Startup failed; no playable export."
+    },
+    {
+      "mode": "video",
+      "round": "04",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "4a18f571450ff72ce3757a01bf23d096f9a0b08cf69a76231513895ffa83e2c7",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "c848a40ddb7d2b4c01c8f53e0e8bb32ff12632e28d2b1db467a700af78596e23",
+      "rewriteSeconds": 42.478,
+      "reviewSeconds": [
+        127.318,
+        82.327
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "B",
+        "score": 82.5,
+        "points": [
+          16,
+          11,
+          10,
+          8,
+          8,
+          11.5,
+          13,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 83,
+            "points": [
+              16,
+              11,
+              10,
+              8,
+              8,
+              12,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 82,
+            "points": [
+              16,
+              11,
+              10,
+              8,
+              8,
+              11,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1800.19,
+        "renderSeconds": 83.7,
+        "masterSha256": "f9568d4b5fb1b915d552939ae908f57e5f09d815e2021df39bb38884605edec3"
+      },
+      "enhancedMinusRaw": null,
+      "note": "Only picture files at the deadline. Exported without sound."
+    },
+    {
+      "mode": "video",
+      "round": "05",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "4a18f571450ff72ce3757a01bf23d096f9a0b08cf69a76231513895ffa83e2c7",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "f4ed6b981f50ae0ab6cc5448091008faffb01fa952543fb4970a0437aa3e2ed0",
+      "rewriteSeconds": 42.073,
+      "reviewSeconds": [
+        186.367,
+        223.693
+      ],
+      "raw": {
+        "label": "B",
+        "score": 85.5,
+        "points": [
+          18,
+          11,
+          9.5,
+          9,
+          9,
+          10,
+          14,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              18,
+              11,
+              10,
+              9,
+              9,
+              10,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              18,
+              11,
+              9,
+              9,
+              9,
+              10,
+              14,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 757.427,
+        "renderSeconds": 163.5,
+        "masterSha256": "c4289bd0ab233118580066ac53661304b14bca1c16ef85f9773c2f797ecf440d"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 77.5,
+        "points": [
+          15.5,
+          9,
+          11,
+          6.5,
+          8,
+          11.5,
+          11,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 78,
+            "points": [
+              16,
+              9,
+              11,
+              6,
+              8,
+              12,
+              11,
+              5
+            ]
+          },
+          {
+            "score": 77,
+            "points": [
+              15,
+              9,
+              11,
+              7,
+              8,
+              11,
+              11,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1372.607,
+        "renderSeconds": 75.6,
+        "masterSha256": "4fb548ef08e42cef2490dc09fd5c4ff9736f86ebb6f75624dc01eb619f5b3718"
+      },
+      "enhancedMinusRaw": -8
+    },
+    {
+      "mode": "video",
+      "round": "06",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "68abdd5af3c85d8b451d856d602bea646a5926b850e65a97a42ae5ecabb6d31a",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "85599ee9d6f8d6866e62d0594c0c4666ffe512402e4050da063bf3da6925e8fb",
+      "rewriteSeconds": 39.14,
+      "reviewSeconds": [
+        31.682,
+        15.746
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "A",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 1800.165,
+        "renderSeconds": null,
+        "masterSha256": null
+      },
+      "enhancedMinusRaw": null,
+      "note": "Missing scripts at the authoring deadline. No playable export."
+    },
+    {
+      "mode": "video",
+      "round": "07",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "68abdd5af3c85d8b451d856d602bea646a5926b850e65a97a42ae5ecabb6d31a",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "49ae7501f399df72f0bbb7f7983bd0b3f15df5e6f556bfce63352b9d4352ddc2",
+      "rewriteSeconds": 35.471,
+      "reviewSeconds": [
+        184.287,
+        250.517
+      ],
+      "raw": {
+        "label": "B",
+        "score": 85.5,
+        "points": [
+          18,
+          11,
+          10,
+          9.5,
+          9,
+          10,
+          13,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              18,
+              11,
+              10,
+              10,
+              9,
+              10,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              18,
+              11,
+              10,
+              9,
+              9,
+              10,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1200.707,
+        "renderSeconds": 126.7,
+        "masterSha256": "0efb702cfe85736112f25593f139b35461916ebc786d07edad157b2aaa55b279"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 80.5,
+        "points": [
+          15.5,
+          10,
+          11,
+          8,
+          7,
+          11.5,
+          12.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 81,
+            "points": [
+              16,
+              10,
+              11,
+              8,
+              7,
+              11,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 80,
+            "points": [
+              15,
+              10,
+              11,
+              8,
+              7,
+              12,
+              12,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1800.231,
+        "renderSeconds": 62.5,
+        "masterSha256": "b37077e0ab99f0be4306b880d569b82fc092188fb96405a1d3ba75068031e1f3"
+      },
+      "enhancedMinusRaw": -5,
+      "note": "One author reached the cap after supplying sources. Both films exported."
+    },
+    {
+      "mode": "video",
+      "round": "08",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "036a6fd4a8255700c9e8efa21998c3c1c425f81a58b559d8c6f6bdad1eb64a0e",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "2210dc2efdefe0169875122185d94fae5396203cefc98d772a658b4fd0848550",
+      "rewriteSeconds": 23.827,
+      "reviewSeconds": [
+        112.205,
+        96.931
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "B",
+        "score": 82,
+        "points": [
+          16.5,
+          10,
+          11,
+          8,
+          9,
+          11,
+          11.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 81,
+            "points": [
+              16,
+              10,
+              11,
+              8,
+              9,
+              11,
+              11,
+              5
+            ]
+          },
+          {
+            "score": 83,
+            "points": [
+              17,
+              10,
+              11,
+              8,
+              9,
+              11,
+              12,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 1664.977,
+        "renderSeconds": 100.7,
+        "masterSha256": "554f8b8046c02ec699a0a1d72d3179f7a1ebfeafc76dc650ab567d3a3fb4250d"
+      },
+      "enhancedMinusRaw": null,
+      "note": "Generated audio failed; the picture was exported without replacement audio."
+    },
+    {
+      "mode": "video",
+      "round": "09",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "036a6fd4a8255700c9e8efa21998c3c1c425f81a58b559d8c6f6bdad1eb64a0e",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "73b1d81bc4971c3f574f8429fca76d62367a01ef7ae715217856a3a814850bc0",
+      "rewriteSeconds": 31.992,
+      "reviewSeconds": [
+        281.519,
+        221.824
+      ],
+      "raw": {
+        "label": "B",
+        "score": 85.5,
+        "points": [
+          18,
+          11,
+          10,
+          8.5,
+          9,
+          10.5,
+          13.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              18,
+              11,
+              10,
+              9,
+              9,
+              11,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              18,
+              11,
+              10,
+              8,
+              9,
+              10,
+              14,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 950.158,
+        "renderSeconds": 114.7,
+        "masterSha256": "5f63d8ae67cdc3be69d68e7053d7ed311f9e2d3b5e29da8b4c24b47922eedabc"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 82.5,
+        "points": [
+          16,
+          10.5,
+          10,
+          9.5,
+          8,
+          11,
+          13.5,
+          4
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              16,
+              10,
+              10,
+              9,
+              8,
+              11,
+              14,
+              4
+            ]
+          },
+          {
+            "score": 83,
+            "points": [
+              16,
+              11,
+              10,
+              10,
+              8,
+              11,
+              13,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 1400.814,
+        "renderSeconds": 199.3,
+        "masterSha256": "714f851fac6043148c24ae35f1dff6411b4e7936133bd4fa62d221ddf05e164b"
+      },
+      "enhancedMinusRaw": -3,
+      "note": "Both exported on Windows WARP after a SwiftShader stall. Playback under load dropped frames on both; one soundtrack failed."
+    },
+    {
+      "mode": "video",
+      "round": "11",
+      "stage": "first",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "56a128691a706a4de3e372410c4ad49829ea4203431e087646f9465bdfdf01e6",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "a273a741ac5ccb3002840ed7fe0eaf446108c9a142e88ad39df36919dde7a757",
+      "rewriteSeconds": 23.369,
+      "reviewSeconds": [
+        267.304,
+        357.339
+      ],
+      "raw": {
+        "label": "B",
+        "score": 87,
+        "points": [
+          16,
+          13,
+          9.5,
+          11,
+          9,
+          9.5,
+          14.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              16,
+              13,
+              10,
+              11,
+              9,
+              10,
+              15,
+              4
+            ]
+          },
+          {
+            "score": 86,
+            "points": [
+              16,
+              13,
+              9,
+              11,
+              9,
+              9,
+              14,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 320.274,
+        "renderSeconds": 120.2,
+        "masterSha256": "e123948fcc54053190abce5c7c4f9683fbf129e9ffd188a409c8d74ee917c674"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 84.5,
+        "points": [
+          17.5,
+          11.5,
+          11,
+          10,
+          8.5,
+          11.5,
+          10,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              17,
+              11,
+              11,
+              10,
+              8,
+              11,
+              10,
+              4
+            ]
+          },
+          {
+            "score": 87,
+            "points": [
+              18,
+              12,
+              11,
+              10,
+              9,
+              12,
+              10,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 343.227,
+        "renderSeconds": 128.7,
+        "masterSha256": "4754d5bbdba3a096bd0c858b97167131d75f9a18e9321d489f70f62ed6a061e5"
+      },
+      "enhancedMinusRaw": -2.5
+    },
+    {
+      "mode": "video",
+      "round": "12",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "46cec44affedcd6c026373bcd9c6902638d6a8cff57313205543abc6f6f673fe",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "07ca0efc20e789da7e53b2f7675afda23fceb33c7e79870ae965850c2c2d7500",
+      "rewriteSeconds": 34.561,
+      "reviewSeconds": [
+        131.948,
+        112.604
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "A",
+        "score": 90,
+        "points": [
+          17.5,
+          12,
+          11,
+          10,
+          9.5,
+          12,
+          13.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              17,
+              12,
+              11,
+              10,
+              9,
+              12,
+              14,
+              4
+            ]
+          },
+          {
+            "score": 91,
+            "points": [
+              18,
+              12,
+              11,
+              10,
+              10,
+              12,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 583.782,
+        "renderSeconds": 271.5,
+        "masterSha256": "6d01e9d258e51ab08ba509c370403174f4aad615151a7f45a47f8e359f17c60f"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "13",
+      "stage": "confirm",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "46cec44affedcd6c026373bcd9c6902638d6a8cff57313205543abc6f6f673fe",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "db4c2b1b14440e8bef49461bbea3005f482019a6153811b2feabc7bf8b8b71d7",
+      "rewriteSeconds": 29.7,
+      "reviewSeconds": [
+        237.844,
+        311.778
+      ],
+      "raw": {
+        "label": "A",
+        "score": 89.5,
+        "points": [
+          18,
+          13,
+          10,
+          11,
+          9,
+          10.5,
+          13,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              18,
+              13,
+              10,
+              11,
+              9,
+              10,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 90,
+            "points": [
+              18,
+              13,
+              10,
+              11,
+              9,
+              11,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 252.132,
+        "renderSeconds": 181.7,
+        "masterSha256": "9f2667282ce5fad57fe23b49346f4759874f45ce28e75c4c0be5209dc91baf4d"
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 87,
+        "points": [
+          16,
+          10.5,
+          11,
+          9.5,
+          9,
+          11.5,
+          14.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              16,
+              11,
+              11,
+              9,
+              9,
+              11,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 88,
+            "points": [
+              16,
+              10,
+              11,
+              10,
+              9,
+              12,
+              15,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 412.605,
+        "renderSeconds": 143.2,
+        "masterSha256": "fd53daf31e67e77ba6544f4ad8fbe97ae6ca592038e0f2625626c37bd679e2ec"
+      },
+      "enhancedMinusRaw": -2.5
+    },
+    {
+      "mode": "video",
+      "round": "14",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "40ab19be1eea8c8296e42ab4a8edd2490bf1bc40e1ef1d557c4ead7793c45560",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "dd55de4b13d614c455503bb65ca87f13ad90cbbfb426e717d2998b56fcb1d553",
+      "rewriteSeconds": 27.351,
+      "reviewSeconds": [
+        25.938,
+        33.625
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "B",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 428.507,
+        "renderSeconds": null,
+        "masterSha256": null
+      },
+      "enhancedMinusRaw": null,
+      "note": "No playable export."
+    },
+    {
+      "mode": "video",
+      "round": "15",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "368d09ecb0a58f3e58bfe0a97103be29644ba08f692497400b6184c93952202c",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "5e787af98244a8e5a6ac065697661fe68b9eb5c30edce9a2b1cac21e208515f7",
+      "rewriteSeconds": 35.234,
+      "reviewSeconds": [
+        111.169,
+        99.947
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "A",
+        "score": 85.5,
+        "points": [
+          16,
+          12,
+          9.5,
+          10.5,
+          9.5,
+          11.5,
+          12,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              16,
+              12,
+              9,
+              10,
+              10,
+              11,
+              12,
+              5
+            ]
+          },
+          {
+            "score": 86,
+            "points": [
+              16,
+              12,
+              10,
+              11,
+              9,
+              12,
+              12,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 338.165,
+        "renderSeconds": 135.8,
+        "masterSha256": "f09d32776431228e49e552e951f288085d6e569b366edeb093752040e4ae0040"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "16",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "53cbca1e714d2c965d8be9b6604de7bc5363edee9ba1032cc04e89d505afe241",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "2c83fe40a0a44ce23c4e0ae6634c63966967447d162f54e3ae971b29710d8589",
+      "rewriteSeconds": 43.769,
+      "reviewSeconds": [
+        125.067,
+        142.018
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "A",
+        "score": 92.5,
+        "points": [
+          18,
+          12,
+          11,
+          11,
+          10,
+          11.5,
+          14,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 93,
+            "points": [
+              18,
+              12,
+              11,
+              11,
+              10,
+              12,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 92,
+            "points": [
+              18,
+              12,
+              11,
+              11,
+              10,
+              11,
+              14,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 302.277,
+        "renderSeconds": 71.3,
+        "masterSha256": "24efe2de8f06e4bfa08fef5fc4f1c00862658cddc266a0dbc1338610da1d813f"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "17",
+      "stage": "confirm",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "53cbca1e714d2c965d8be9b6604de7bc5363edee9ba1032cc04e89d505afe241",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "e6d98cf81bff137a1d984cae1d98d570aea6236a0f6f76948e590572f1d1614d",
+      "rewriteSeconds": 30.116,
+      "reviewSeconds": [
+        250.303,
+        311.367
+      ],
+      "raw": {
+        "label": "B",
+        "score": 88.5,
+        "points": [
+          17,
+          13,
+          9.5,
+          11.5,
+          9,
+          10,
+          14,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              17,
+              13,
+              10,
+              12,
+              9,
+              10,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 87,
+            "points": [
+              17,
+              13,
+              9,
+              11,
+              9,
+              10,
+              14,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 236.324,
+        "renderSeconds": 128.8,
+        "masterSha256": "f7aa08d95df836436961a6d899580f4a7539804d989b865a44027f40f959cc9b"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 85,
+        "points": [
+          17.5,
+          11,
+          10.5,
+          8,
+          8,
+          12,
+          13.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              17,
+              11,
+              10,
+              8,
+              8,
+              12,
+              14,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              18,
+              11,
+              11,
+              8,
+              8,
+              12,
+              13,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 403.993,
+        "renderSeconds": 137.1,
+        "masterSha256": "30fd4eaf08f405c8f92213da1103d4ca956b585ce8f0c0abdf209e1b898585df"
+      },
+      "enhancedMinusRaw": -3.5
+    },
+    {
+      "mode": "video",
+      "round": "18",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "e5a550020462a4f871c125b40cec1af6f96d11a62eb32930fcf764c04cad90d7",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "3296cc9e847d14c851ed60344c7799ad149a0d32be4291faf3040164c9e8a8f4",
+      "rewriteSeconds": 32.393,
+      "reviewSeconds": [
+        123.891,
+        111.827
+      ],
+      "frozenRaw": 87,
+      "enhanced": {
+        "label": "B",
+        "score": 88,
+        "points": [
+          18,
+          12,
+          11,
+          9,
+          10,
+          12,
+          12,
+          4
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              18,
+              12,
+              11,
+              9,
+              10,
+              12,
+              12,
+              4
+            ]
+          },
+          {
+            "score": 88,
+            "points": [
+              18,
+              12,
+              11,
+              9,
+              10,
+              12,
+              12,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 221.557,
+        "renderSeconds": 122.6,
+        "masterSha256": "5ce8ee95379607c793a518f18de321696d8565dcbedd84012e7be1b52e59accf"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "19",
+      "stage": "confirm",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "e5a550020462a4f871c125b40cec1af6f96d11a62eb32930fcf764c04cad90d7",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "01e6bf8e3c5cb81e3a0108d102f76c9e8a6650e9da739de8ed31695b7e79f9c9",
+      "rewriteSeconds": 21.424,
+      "reviewSeconds": [
+        306.5,
+        276.369
+      ],
+      "raw": {
+        "label": "A",
+        "score": 90.5,
+        "points": [
+          18,
+          12.5,
+          10,
+          11,
+          9,
+          11,
+          14.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              18,
+              12,
+              10,
+              11,
+              9,
+              11,
+              14,
+              4
+            ]
+          },
+          {
+            "score": 92,
+            "points": [
+              18,
+              13,
+              10,
+              11,
+              9,
+              11,
+              15,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 292.295,
+        "renderSeconds": 162.5,
+        "masterSha256": "f39c44e8039e5a641250237cb3dd6261023f4d1da53dbf05be817dcb6695964b"
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 89.5,
+        "points": [
+          18,
+          12,
+          11,
+          10,
+          9.5,
+          12,
+          12.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              18,
+              12,
+              11,
+              10,
+              9,
+              12,
+              12,
+              4
+            ]
+          },
+          {
+            "score": 91,
+            "points": [
+              18,
+              12,
+              11,
+              10,
+              10,
+              12,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 361.284,
+        "renderSeconds": 105.5,
+        "masterSha256": "71c4c4e924ab47d13632d11dee1068cce0ce801bb23d33755aed4b1ae749304f"
+      },
+      "enhancedMinusRaw": -1
+    },
+    {
+      "mode": "video",
+      "round": "21",
+      "stage": "first",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "4727336271d8c3653746c1d0f51dfd34de14fa9aa5f6d55982c68bd58f57688d",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "7d60284d91c0870d3c95bf6899db82edc67dfb83ef933bb75ae505261bbae560",
+      "rewriteSeconds": 14.263,
+      "reviewSeconds": [
+        230.571,
+        278.064
+      ],
+      "raw": {
+        "label": "A",
+        "score": 72,
+        "points": [
+          14.5,
+          9.5,
+          6.5,
+          9,
+          8.5,
+          7.5,
+          12.5,
+          4
+        ],
+        "reviews": [
+          {
+            "score": 69,
+            "points": [
+              14,
+              9,
+              6,
+              9,
+              8,
+              7,
+              12,
+              4
+            ]
+          },
+          {
+            "score": 75,
+            "points": [
+              15,
+              10,
+              7,
+              9,
+              9,
+              8,
+              13,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 240.303,
+        "renderSeconds": 92.7,
+        "masterSha256": "6230db176f275001b79a89ce66556b9f724dfe12fc0661c223b4f82f7394c2a3"
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 76,
+        "points": [
+          16,
+          9,
+          10,
+          7,
+          7.5,
+          11,
+          11.5,
+          4
+        ],
+        "reviews": [
+          {
+            "score": 75,
+            "points": [
+              16,
+              9,
+              10,
+              7,
+              7,
+              11,
+              11,
+              4
+            ]
+          },
+          {
+            "score": 77,
+            "points": [
+              16,
+              9,
+              10,
+              7,
+              8,
+              11,
+              12,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 652.111,
+        "renderSeconds": 149.9,
+        "masterSha256": "7ea7397d85558be07cc0447edce8b1aa7a50558063c9a7731b0da0ae9b1cb137"
+      },
+      "enhancedMinusRaw": 4,
+      "note": "The Raw audio step failed. The picture was evaluated without a substituted soundtrack."
+    },
+    {
+      "mode": "video",
+      "round": "22",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "4727336271d8c3653746c1d0f51dfd34de14fa9aa5f6d55982c68bd58f57688d",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "62b651cd4c4fae1c57f59e23386aacbaf7a943f7e7846051af2b63bf265ad8c8",
+      "rewriteSeconds": 14.205,
+      "reviewSeconds": [
+        242.262,
+        226.707
+      ],
+      "raw": {
+        "label": "B",
+        "score": 73.5,
+        "points": [
+          17,
+          8,
+          6,
+          7.5,
+          8,
+          9,
+          13,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 73,
+            "points": [
+              17,
+              8,
+              6,
+              7,
+              8,
+              9,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 74,
+            "points": [
+              17,
+              8,
+              6,
+              8,
+              8,
+              9,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 769.077,
+        "renderSeconds": 181.3,
+        "masterSha256": "340d429f0385acd84ea4bc69ef48c90750bd542155dd7b1c94475a5aa89b3e74"
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 82,
+        "points": [
+          15.5,
+          11,
+          11,
+          10,
+          8,
+          11,
+          10.5,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 83,
+            "points": [
+              16,
+              11,
+              11,
+              10,
+              8,
+              11,
+              11,
+              5
+            ]
+          },
+          {
+            "score": 81,
+            "points": [
+              15,
+              11,
+              11,
+              10,
+              8,
+              11,
+              10,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 579.067,
+        "renderSeconds": 123.6,
+        "masterSha256": "f7033af43c1380c57464b237445e5a9da1a83d4414316c39ffc0da1fbb631c2c"
+      },
+      "enhancedMinusRaw": 8.5,
+      "note": "Capture initially assumed a canvas and missed DOM content. Both unchanged films were recaptured and rejudged. Incomplete observations are excluded."
+    },
+    {
+      "mode": "video",
+      "round": "23",
+      "stage": "revision",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "985f2665da89df734bbeffbacba4d5294a910c2ebba241863691248d4a4ede80",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "5e7d5d8f894510927f60046b3842caa1fd5c671d716f6087fd98ae51a54f9f51",
+      "rewriteSeconds": 13.494,
+      "reviewSeconds": [
+        20.103,
+        18.581
+      ],
+      "frozenRaw": 72,
+      "enhanced": {
+        "label": "B",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 417.092,
+        "renderSeconds": null,
+        "masterSha256": null
+      },
+      "enhancedMinusRaw": null,
+      "note": "No playable export."
+    },
+    {
+      "mode": "video",
+      "round": "24",
+      "stage": "revision",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7a9c03e75ac20c5d15f733f62ffa9e590a800520ca3f25aadd9e2c9d06975c15",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "16920b95a533e453fa2042ba226bda943451b1f57ecf20483646de98d6ea25c9",
+      "rewriteSeconds": 18.898,
+      "reviewSeconds": [
+        115.351,
+        117.716
+      ],
+      "frozenRaw": 72,
+      "enhanced": {
+        "label": "B",
+        "score": 86,
+        "points": [
+          17,
+          11,
+          11,
+          8.5,
+          9,
+          12,
+          13,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 87,
+            "points": [
+              17,
+              11,
+              11,
+              9,
+              9,
+              12,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 85,
+            "points": [
+              17,
+              11,
+              11,
+              8,
+              9,
+              12,
+              13,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 1203.429,
+        "renderSeconds": 198.9,
+        "masterSha256": "c9b08c24a8f57edcc150345781ad884e3be636c952a8ed6eb20c947bee1dd0ed"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "25",
+      "stage": "revision",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "19d9c2aed3d0ce6eed6e7053bb4fbb5a41c51d72fd21482317c3ed9dff14580b",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "1e9b9b9430cb2c6e5919781183167e2ef3240ee4cd8493e14e5c6cef85ea2d91",
+      "rewriteSeconds": 17.864,
+      "reviewSeconds": [
+        93.664,
+        107.809
+      ],
+      "frozenRaw": 72,
+      "enhanced": {
+        "label": "B",
+        "score": 77,
+        "points": [
+          14.5,
+          10,
+          10.5,
+          8,
+          7.5,
+          10,
+          12,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 75,
+            "points": [
+              14,
+              10,
+              10,
+              8,
+              7,
+              10,
+              12,
+              4
+            ]
+          },
+          {
+            "score": 79,
+            "points": [
+              15,
+              10,
+              11,
+              8,
+              8,
+              10,
+              12,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 805.95,
+        "renderSeconds": 143.9,
+        "masterSha256": "d969757821e41186101fcb8f02431b74dd56edc51def5be1e11fc6b5df7c63af"
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "video",
+      "round": "26",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "19d9c2aed3d0ce6eed6e7053bb4fbb5a41c51d72fd21482317c3ed9dff14580b",
+      "rawPromptSha256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+      "enhancedPromptSha256": "8cdbdd357caf524566eb8802da9cb2f323aaf9e2988ea8123a5f489d430ccf9b",
+      "rewriteSeconds": 17.448,
+      "reviewSeconds": [
+        234.079,
+        263.066
+      ],
+      "raw": {
+        "label": "A",
+        "score": 74,
+        "points": [
+          15.5,
+          9,
+          7,
+          8,
+          8.5,
+          8,
+          13,
+          5
+        ],
+        "reviews": [
+          {
+            "score": 73,
+            "points": [
+              15,
+              9,
+              7,
+              8,
+              8,
+              8,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 75,
+            "points": [
+              16,
+              9,
+              7,
+              8,
+              9,
+              8,
+              13,
+              5
+            ]
+          }
+        ],
+        "generationSeconds": 322.947,
+        "renderSeconds": 202.1,
+        "masterSha256": "866c8db86794013910943d1f2c5ce4e8a8a93282a1caf48097cb9e595986cf5f",
+        "reviewCopySha256": "fc57143cae91941cd67b29658693fbc7ed79d85634259364f250ffbbb727db46"
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 89,
+        "points": [
+          18,
+          12,
+          10,
+          11,
+          9,
+          12,
+          12.5,
+          4.5
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              18,
+              12,
+              10,
+              11,
+              9,
+              12,
+              13,
+              5
+            ]
+          },
+          {
+            "score": 88,
+            "points": [
+              18,
+              12,
+              10,
+              11,
+              9,
+              12,
+              12,
+              4
+            ]
+          }
+        ],
+        "generationSeconds": 348.075,
+        "renderSeconds": 116.1,
+        "masterSha256": "5868156352813a19082afef139f85318037d4203ae69376b790cb5e2aa937549",
+        "reviewCopySha256": "10cadb34c40d56f86361aaa928746819fdafdf44998c9542620d59df425fbcfc"
+      },
+      "enhancedMinusRaw": 15,
+      "note": "Technical scores reflect pre-export observations. Both 1080p masters were subsequently verified at 900 frames and 15 seconds."
+    },
+    {
+      "mode": "design",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "eeba6a8e81d7447cd9df0e51778c1dd00153d5329c739243544ea3b952c2d23a",
+      "rawPromptSha256": "a6c09d8c3bf48d5df20d65ad0083eb32892042bea9b58a79ab46a3f255c5ff91",
+      "enhancedPromptSha256": "6f2df3393a7795d0e7a88110f7a401b3ad2a15ce265dae9067c51a287f65b65b",
+      "rewriteSeconds": 33.176,
+      "reviewSeconds": [
+        134.136
+      ],
+      "raw": {
+        "label": "B",
+        "score": 85,
+        "points": [
+          21,
+          22,
+          18,
+          15,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              21,
+              22,
+              18,
+              15,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 677.07
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 88,
+        "points": [
+          19,
+          23,
+          16,
+          16,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              19,
+              23,
+              16,
+              16,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 786.08
+      },
+      "enhancedMinusRaw": 3
+    },
+    {
+      "mode": "game",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "987091549132ab324abd67488bc6805dcb5aef6fe2c954fbb01201e90c88e267",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "6baa95f66b437fe29f87f907335e68bff6543617f4fa098397e62163b6527dba",
+      "rewriteSeconds": 30.48,
+      "reviewSeconds": [
+        103.379
+      ],
+      "raw": {
+        "label": "A",
+        "score": 91,
+        "points": [
+          16,
+          20,
+          17,
+          16,
+          12,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 91,
+            "points": [
+              16,
+              20,
+              17,
+              16,
+              12,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 738.534
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 85,
+        "points": [
+          15,
+          19,
+          17,
+          14,
+          9,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              15,
+              19,
+              17,
+              14,
+              9,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 808.635
+      },
+      "enhancedMinusRaw": -6
+    },
+    {
+      "mode": "game",
+      "round": "02",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "8a24a18f55fc12955bc7faaab4f063736ccd1c582952523140f9ecfc0e787a8d",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "b60c0fa70cd9046ed93bdc2d3fe440e2ef43c25e227ebd476696c0c32ffb09c7",
+      "rewriteSeconds": 28.055,
+      "reviewSeconds": [
+        99.81
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "B",
+        "score": 80,
+        "points": [
+          16,
+          19,
+          13,
+          14,
+          9,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 80,
+            "points": [
+              16,
+              19,
+              13,
+              14,
+              9,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 807.041
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "game",
+      "round": "03",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "15012139d518952bf5a882bd16543ee15fd493cefb87e3f2a2fefd8af9069658",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "925957f7131055502a5d1126c8df0edbce0d1874e4db49a6e5974aeaedf89191",
+      "rewriteSeconds": 28.305,
+      "reviewSeconds": [
+        72.044
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "A",
+        "score": 87,
+        "points": [
+          16,
+          19,
+          15,
+          16,
+          11,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 87,
+            "points": [
+              16,
+              19,
+              15,
+              16,
+              11,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 883.673
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "game",
+      "round": "04",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "15012139d518952bf5a882bd16543ee15fd493cefb87e3f2a2fefd8af9069658",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "c2da0ea181d50c5d3c360560c653d7af7e1e7b77bb7e077f5aa6128aede1af10",
+      "rewriteSeconds": 24.185,
+      "reviewSeconds": [
+        113.84
+      ],
+      "raw": {
+        "label": "B",
+        "score": 87,
+        "points": [
+          16,
+          20,
+          15,
+          14,
+          11,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 87,
+            "points": [
+              16,
+              20,
+              15,
+              14,
+              11,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 760.232
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 86,
+        "points": [
+          17,
+          15,
+          18,
+          16,
+          11,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              17,
+              15,
+              18,
+              16,
+              11,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 839.056
+      },
+      "enhancedMinusRaw": -1
+    },
+    {
+      "mode": "game",
+      "round": "05",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "1e0eab54815c76a7072a28294db5270563cdded37429e1b98aedb09bf6b5a74d",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "c36318db32fce20ad9d32743acee65fa8ffa7bf7776585fc6a823385a384d12e",
+      "rewriteSeconds": 32.128,
+      "reviewSeconds": [
+        80.867
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "B",
+        "score": 90,
+        "points": [
+          17,
+          20,
+          16,
+          15,
+          11,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              17,
+              20,
+              16,
+              15,
+              11,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 944.323
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "game",
+      "round": "06",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "1e0eab54815c76a7072a28294db5270563cdded37429e1b98aedb09bf6b5a74d",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "ec9cdd6c355ccc07f49d8ba4306b1239cafd6118ea2252165a67ec4de254b41c",
+      "rewriteSeconds": 24.42,
+      "reviewSeconds": [
+        136.992
+      ],
+      "raw": {
+        "label": "A",
+        "score": 76,
+        "points": [
+          13,
+          16,
+          14,
+          12,
+          10,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 76,
+            "points": [
+              13,
+              16,
+              14,
+              12,
+              10,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 742.344
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 92,
+        "points": [
+          17,
+          21,
+          17,
+          15,
+          12,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 92,
+            "points": [
+              17,
+              21,
+              17,
+              15,
+              12,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 858.091
+      },
+      "enhancedMinusRaw": 16
+    },
+    {
+      "mode": "game",
+      "round": "07",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "8dae47a4736b45226bfcdf03cd68ac6f5aaea4342564d1bd471fecb7b3be4bd5",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "2165a856c18d00555d88964dc971e99a57b279ac61022c59ef8c571893c16b19",
+      "rewriteSeconds": 36.999,
+      "reviewSeconds": [
+        76.648
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "A",
+        "score": 84,
+        "points": [
+          15,
+          18,
+          15,
+          14,
+          12,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              15,
+              18,
+              15,
+              14,
+              12,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 1038.745
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "game",
+      "round": "08",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "8dae47a4736b45226bfcdf03cd68ac6f5aaea4342564d1bd471fecb7b3be4bd5",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "9def7d77ae85bae54eec320b43fe69a7c3ed1409730681ffb760a772327fd413",
+      "rewriteSeconds": 25.364,
+      "reviewSeconds": [
+        212.692
+      ],
+      "raw": {
+        "label": "B",
+        "score": 86,
+        "points": [
+          15,
+          18,
+          16,
+          16,
+          11,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              15,
+              18,
+              16,
+              16,
+              11,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 479.377
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 60,
+        "points": [
+          12,
+          11,
+          8,
+          11,
+          11,
+          7
+        ],
+        "reviews": [
+          {
+            "score": 60,
+            "points": [
+              12,
+              11,
+              8,
+              11,
+              11,
+              7
+            ]
+          }
+        ],
+        "generationSeconds": 1078.781
+      },
+      "enhancedMinusRaw": -26
+    },
+    {
+      "mode": "game",
+      "round": "09",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7c155f008131280be6624430564e025eb927550a95d1cfaab65a6d34ce3d437a",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "4f4b64bace523f16f2b27a4699a168127ae7a2748bfe222c27b50525170b54c3",
+      "rewriteSeconds": 23.453,
+      "reviewSeconds": [
+        93.923
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "A",
+        "score": 89,
+        "points": [
+          16,
+          19,
+          17,
+          14,
+          12,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              16,
+              19,
+              17,
+              14,
+              12,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 606.669
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "game",
+      "round": "10",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7c155f008131280be6624430564e025eb927550a95d1cfaab65a6d34ce3d437a",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "a1db963843cb23b48bbc03e321deefcbb7ec118382d29b5df1cf8958a9618b89",
+      "rewriteSeconds": 25.803,
+      "reviewSeconds": [
+        192.097
+      ],
+      "raw": {
+        "label": "A",
+        "score": 85,
+        "points": [
+          16,
+          16,
+          14,
+          15,
+          12,
+          12
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              16,
+              16,
+              14,
+              15,
+              12,
+              12
+            ]
+          }
+        ],
+        "generationSeconds": 572.804
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 86,
+        "points": [
+          16,
+          19,
+          17,
+          14,
+          11,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              16,
+              19,
+              17,
+              14,
+              11,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 635.733
+      },
+      "enhancedMinusRaw": 1
+    },
+    {
+      "mode": "game",
+      "round": "11",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7ef77a3e2e90c4e79b1e461933c2b261cf24059fa869af83236716a0a66ad8d3",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "bed09cca83f11e37db8f3b5536d95008ca8920d567a1d8b0b94f2c10cace6848",
+      "rewriteSeconds": 29.262,
+      "reviewSeconds": [
+        96.759
+      ],
+      "frozenRaw": 91,
+      "enhanced": {
+        "label": "A",
+        "score": 82,
+        "points": [
+          15,
+          18,
+          14,
+          14,
+          12,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              15,
+              18,
+              14,
+              14,
+              12,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 667.511
+      },
+      "enhancedMinusRaw": null,
+      "note": "The initial page took longer than the navigation timeout. Play continued on the same page."
+    },
+    {
+      "mode": "game",
+      "round": "12",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7ef77a3e2e90c4e79b1e461933c2b261cf24059fa869af83236716a0a66ad8d3",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "bf5469f077de481c45db2bf94aee1d21353835ca621ebcfb5e18e0f450f61d8a",
+      "rewriteSeconds": 25.428,
+      "reviewSeconds": [
+        118.813
+      ],
+      "raw": {
+        "label": "A",
+        "score": 72,
+        "points": [
+          14,
+          13,
+          14,
+          10,
+          10,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 72,
+            "points": [
+              14,
+              13,
+              14,
+              10,
+              10,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 880.615
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 89,
+        "points": [
+          17,
+          19,
+          16,
+          15,
+          11,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              17,
+              19,
+              16,
+              15,
+              11,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 885.341
+      },
+      "enhancedMinusRaw": 17,
+      "note": "Both pages loaded slowly. Timings between inputs include observation delays."
+    },
+    {
+      "mode": "game",
+      "round": "13",
+      "stage": "first",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "7ef77a3e2e90c4e79b1e461933c2b261cf24059fa869af83236716a0a66ad8d3",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "9f8fea8e25a06de2a8d24f15798d32047cb284a302bef3b9932299d712f4890d",
+      "rewriteSeconds": 9.562,
+      "reviewSeconds": [
+        146.296
+      ],
+      "raw": {
+        "label": "A",
+        "score": 10,
+        "points": [
+          7,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        "reviews": [
+          {
+            "score": 10,
+            "points": [
+              7,
+              0,
+              0,
+              0,
+              0,
+              3
+            ]
+          }
+        ],
+        "generationSeconds": 153.647
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 85,
+        "points": [
+          16,
+          18,
+          15,
+          16,
+          11,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 85,
+            "points": [
+              16,
+              18,
+              15,
+              16,
+              11,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 651.879
+      },
+      "enhancedMinusRaw": 75,
+      "note": "Raw showed an introduction but went blank after Start on both layouts. Later fresh pairs used working Raw games."
+    },
+    {
+      "mode": "game",
+      "round": "14",
+      "stage": "first",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "db0496b986ecb7f4878f2c5a5899ffbb536f6b81952b4028f5de367035f641ef",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "c7117a5deae071c38154e25d96b6194d3e101485d3469ff97983acdfed42c89a",
+      "rewriteSeconds": 16.866,
+      "reviewSeconds": [
+        136.653
+      ],
+      "raw": {
+        "label": "B",
+        "score": 82,
+        "points": [
+          15,
+          15,
+          17,
+          14,
+          10,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              15,
+              15,
+              17,
+              14,
+              10,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 336.479
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 95,
+        "points": [
+          17,
+          20,
+          18,
+          17,
+          12,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 95,
+            "points": [
+              17,
+              20,
+              18,
+              17,
+              12,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 471.813
+      },
+      "enhancedMinusRaw": 13
+    },
+    {
+      "mode": "game",
+      "round": "15",
+      "stage": "confirm",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "db0496b986ecb7f4878f2c5a5899ffbb536f6b81952b4028f5de367035f641ef",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "0d67bdac8a5b02cf33b855ba44a520865549e111aff996c4f15f1152960111ac",
+      "rewriteSeconds": 20.542,
+      "reviewSeconds": [
+        107.789
+      ],
+      "raw": {
+        "label": "B",
+        "score": 84,
+        "points": [
+          15,
+          14,
+          18,
+          16,
+          11,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              15,
+              14,
+              18,
+              16,
+              11,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 296.303
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 93,
+        "points": [
+          17,
+          20,
+          17,
+          16,
+          11,
+          12
+        ],
+        "reviews": [
+          {
+            "score": 93,
+            "points": [
+              17,
+              20,
+              17,
+              16,
+              11,
+              12
+            ]
+          }
+        ],
+        "generationSeconds": 442.552
+      },
+      "enhancedMinusRaw": 9
+    },
+    {
+      "mode": "game",
+      "round": "16",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "54cd2bb127fa8175112ab251af391c162ec275849c54f87595f74963d20ff9b2",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "2e766f9565f99c551eb03c97c21694d69c340508a9b0b0af9ca4abe574e0fba5",
+      "rewriteSeconds": 14.709,
+      "reviewSeconds": [
+        150.485
+      ],
+      "raw": {
+        "label": "A",
+        "score": 78,
+        "points": [
+          14,
+          19,
+          16,
+          13,
+          9,
+          7
+        ],
+        "reviews": [
+          {
+            "score": 78,
+            "points": [
+              14,
+              19,
+              16,
+              13,
+              9,
+              7
+            ]
+          }
+        ],
+        "generationSeconds": 104.747
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 84,
+        "points": [
+          16,
+          17,
+          16,
+          15,
+          11,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              16,
+              17,
+              16,
+              15,
+              11,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 339.585
+      },
+      "enhancedMinusRaw": 6
+    },
+    {
+      "mode": "game",
+      "round": "17",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "75f57175560418ed773df86c848705b6e29ed93220aa442d0721ec6eec86c38e",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "467b2bd504b2de6182f44272d1abf33baed0ea778a1d5395c7eb9abd88c3ef44",
+      "rewriteSeconds": 17.036,
+      "reviewSeconds": [
+        149.391
+      ],
+      "raw": {
+        "label": "B",
+        "score": 82,
+        "points": [
+          17,
+          15,
+          17,
+          15,
+          11,
+          7
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              17,
+              15,
+              17,
+              15,
+              11,
+              7
+            ]
+          }
+        ],
+        "generationSeconds": 126.885
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 74,
+        "points": [
+          12,
+          16,
+          14,
+          11,
+          10,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 74,
+            "points": [
+              12,
+              16,
+              14,
+              11,
+              10,
+              11
+            ]
+          }
+        ],
+        "generationSeconds": 286.156
+      },
+      "enhancedMinusRaw": -8,
+      "note": "Automatic correction made a rejected glass harder to diagnose. Raw won."
+    },
+    {
+      "mode": "game",
+      "round": "18",
+      "stage": "revision",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "50da120ba3db9fe6457d814b34b024d917f55e4e0a5911d37fef8fb37264ebce",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "c8fb93ffd9433d66b07de032fc580c861594b20aa0d979853dc686476f0e3fd9",
+      "rewriteSeconds": 12.415,
+      "reviewSeconds": [
+        64.862
+      ],
+      "frozenRaw": 10,
+      "enhanced": {
+        "label": "A",
+        "score": 83,
+        "points": [
+          14,
+          19,
+          16,
+          15,
+          11,
+          8
+        ],
+        "reviews": [
+          {
+            "score": 83,
+            "points": [
+              14,
+              19,
+              16,
+              15,
+              11,
+              8
+            ]
+          }
+        ],
+        "generationSeconds": 284.583
+      },
+      "enhancedMinusRaw": null,
+      "note": "Compared only with the frozen Sonnet control, which had failed after Start. See round 19 for a fresh control."
+    },
+    {
+      "mode": "game",
+      "round": "19",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "50da120ba3db9fe6457d814b34b024d917f55e4e0a5911d37fef8fb37264ebce",
+      "rawPromptSha256": "b5b08b99b8278975166b43438c7794201a12df70edab4092f6db6e6d7dd2dff3",
+      "enhancedPromptSha256": "4d77a941f27f62bb51e485c5792cfc1803deed6d7dee88799a441dfbf9cb707f",
+      "rewriteSeconds": 16.388,
+      "reviewSeconds": [
+        155.568
+      ],
+      "raw": {
+        "label": "A",
+        "score": 66,
+        "points": [
+          12,
+          15,
+          10,
+          12,
+          10,
+          7
+        ],
+        "reviews": [
+          {
+            "score": 66,
+            "points": [
+              12,
+              15,
+              10,
+              12,
+              10,
+              7
+            ]
+          }
+        ],
+        "generationSeconds": 167.248
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 88,
+        "points": [
+          17,
+          19,
+          17,
+          14,
+          12,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              17,
+              19,
+              17,
+              14,
+              12,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 319.057
+      },
+      "enhancedMinusRaw": 22
+    },
+    {
+      "mode": "polish",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "c33386b4f8f6530dc1e402eaee1160cc8e5be1449b025a46a5396c172a91db52",
+      "rawPromptSha256": "691bd8443ec84fc8565374e3baf52dc65d6120cc1f2cdaaa8b74a303fe47a70c",
+      "enhancedPromptSha256": "e36a0ee3305bb69d849cfa79d93361772c4c808641570bc319dcdc1caf3ae4ae",
+      "rewriteSeconds": 16.137,
+      "reviewSeconds": [
+        69.27
+      ],
+      "original": {
+        "label": "Original",
+        "score": 68,
+        "points": [
+          15,
+          2,
+          22,
+          18,
+          11
+        ],
+        "reviews": [
+          {
+            "score": 68,
+            "points": [
+              15,
+              2,
+              22,
+              18,
+              11
+            ]
+          }
+        ]
+      },
+      "raw": {
+        "label": "B",
+        "score": 71,
+        "points": [
+          16,
+          14,
+          22,
+          9,
+          10
+        ],
+        "reviews": [
+          {
+            "score": 71,
+            "points": [
+              16,
+              14,
+              22,
+              9,
+              10
+            ]
+          }
+        ],
+        "generationSeconds": 133.002
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 84,
+        "points": [
+          18,
+          17,
+          22,
+          13,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              18,
+              17,
+              22,
+              13,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 84.297
+      },
+      "enhancedMinusRaw": 13
+    },
+    {
+      "mode": "3d",
+      "round": "01",
+      "stage": "first",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "22465c780467503c8fb66ced6eb3d4e3d27287a350ceabe0986483c0cbaeba9c",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "0c166b25771440c79cd699f34954efca1050ec6d414ad7de7b9cf68440ea17e9",
+      "rewriteSeconds": 20.47,
+      "reviewSeconds": [
+        62.911
+      ],
+      "raw": {
+        "label": "B",
+        "score": 82,
+        "points": [
+          19,
+          18,
+          16,
+          17,
+          12
+        ],
+        "reviews": [
+          {
+            "score": 82,
+            "points": [
+              19,
+              18,
+              16,
+              17,
+              12
+            ]
+          }
+        ],
+        "generationSeconds": 1547.038
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 2400.485
+      },
+      "enhancedMinusRaw": -82,
+      "note": "Enhanced timed out without a viewer. A failed SwiftShader observation is excluded; the same Raw model was inspected with Windows WARP."
+    },
+    {
+      "mode": "3d",
+      "round": "02",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "6a83840675c9bd5f43fdc61dad02243ac2af2b10ff126c61a625ed1be5452e3b",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "403ec29a2475fbcfd3d8200bcc92ac11a0602121745ff0700a7502e5bb1b5b60",
+      "rewriteSeconds": 26.525,
+      "reviewSeconds": [
+        97.172
+      ],
+      "frozenRaw": 82,
+      "enhanced": {
+        "label": "B",
+        "score": 86,
+        "points": [
+          18,
+          21,
+          17,
+          16,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              18,
+              21,
+              17,
+              16,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 1551.161
+      },
+      "enhancedMinusRaw": null,
+      "note": "WARP replaced a stalled SwiftShader observation. No model changes."
+    },
+    {
+      "mode": "3d",
+      "round": "03",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "6a83840675c9bd5f43fdc61dad02243ac2af2b10ff126c61a625ed1be5452e3b",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "7b878cb27fc1640f4e964af80e5265d23b53d8b0432293085074eb9f52b6808d",
+      "rewriteSeconds": 25.805,
+      "reviewSeconds": [
+        126.767
+      ],
+      "raw": {
+        "label": "B",
+        "score": 90,
+        "points": [
+          20,
+          21,
+          17,
+          18,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              20,
+              21,
+              17,
+              18,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 1738.806
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 83,
+        "points": [
+          20,
+          18,
+          17,
+          14,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 83,
+            "points": [
+              20,
+              18,
+              17,
+              14,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 2400.343
+      },
+      "enhancedMinusRaw": -7,
+      "note": "Enhanced reached the deadline with usable files. Both viewers were scored as delivered."
+    },
+    {
+      "mode": "3d",
+      "round": "04",
+      "stage": "revision",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "011d617aa2d302819ee52adb9d064916f7ee1c42242fe82f99c00826d481eab9",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "eb800c89641443f4844b4215f227ceeae7b05ff9f8092d0e84740ad4f467263c",
+      "rewriteSeconds": 23.965,
+      "reviewSeconds": [
+        46.014
+      ],
+      "frozenRaw": 82,
+      "enhanced": {
+        "label": "A",
+        "score": 87,
+        "points": [
+          20,
+          19,
+          17,
+          16,
+          15
+        ],
+        "reviews": [
+          {
+            "score": 87,
+            "points": [
+              20,
+              19,
+              17,
+              16,
+              15
+            ]
+          }
+        ],
+        "generationSeconds": 1733.109
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "05",
+      "stage": "confirm",
+      "model": "anthropic/claude-opus-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "011d617aa2d302819ee52adb9d064916f7ee1c42242fe82f99c00826d481eab9",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "85ed83f8bc569f782b431cebca04e787355522af1789f4f010032d6679d5f089",
+      "rewriteSeconds": 24.969,
+      "reviewSeconds": [
+        65.117
+      ],
+      "raw": {
+        "label": "B",
+        "score": 84,
+        "points": [
+          19,
+          18,
+          17,
+          17,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 84,
+            "points": [
+              19,
+              18,
+              17,
+              17,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 1630.455
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 0,
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reviews": [
+          {
+            "score": 0,
+            "points": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "generationSeconds": 2400.185
+      },
+      "enhancedMinusRaw": -84,
+      "note": "Enhanced hit the deadline without delivering a viewer."
+    },
+    {
+      "mode": "3d",
+      "round": "08",
+      "stage": "first",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "ae5fc00ca04ebefc2d6b6f47d7b57f9a3d7afb96845962808122793f108ba588",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "d392468518ea5002f260e29938c57f6a9d6c32962fec22f96567d372423b86aa",
+      "rewriteSeconds": 16.647,
+      "reviewSeconds": [
+        201.106
+      ],
+      "raw": {
+        "label": "A",
+        "score": 79,
+        "points": [
+          19,
+          13,
+          17,
+          17,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 79,
+            "points": [
+              19,
+              13,
+              17,
+              17,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 590.403
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 76,
+        "points": [
+          19,
+          16,
+          15,
+          13,
+          13
+        ],
+        "reviews": [
+          {
+            "score": 76,
+            "points": [
+              19,
+              16,
+              15,
+              13,
+              13
+            ]
+          }
+        ],
+        "generationSeconds": 768.371
+      },
+      "enhancedMinusRaw": -3
+    },
+    {
+      "mode": "3d",
+      "round": "09",
+      "stage": "first",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "6eab5d79737c1bed1949478fe68806b3a5733c9364ad214d94ed41ef6ddb90ea",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "8e0314f0c52964863c9b454de2b808d5208ba95e632f2acb4f810d2cfc25e525",
+      "rewriteSeconds": 21.553,
+      "reviewSeconds": [
+        190.435
+      ],
+      "raw": {
+        "label": "A",
+        "score": 93,
+        "points": [
+          22,
+          21,
+          16,
+          18,
+          16
+        ],
+        "reviews": [
+          {
+            "score": 93,
+            "points": [
+              22,
+              21,
+              16,
+              18,
+              16
+            ]
+          }
+        ],
+        "generationSeconds": 399.567
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 90,
+        "points": [
+          20,
+          18,
+          19,
+          16,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              20,
+              18,
+              19,
+              16,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 498.124
+      },
+      "enhancedMinusRaw": -3
+    },
+    {
+      "mode": "3d",
+      "round": "10",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "d82d253b36c5607d0b67743a7b27d0293f1151dd7366a8f8c09abe148a2b1860",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "51eade632bb7cd0932fef7f77143b9a782176b2432895dcd99e90ef62a6fb62d",
+      "rewriteSeconds": 23.721,
+      "reviewSeconds": [
+        67.819
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "A",
+        "score": 90,
+        "points": [
+          21,
+          21,
+          15,
+          17,
+          16
+        ],
+        "reviews": [
+          {
+            "score": 90,
+            "points": [
+              21,
+              21,
+              15,
+              17,
+              16
+            ]
+          }
+        ],
+        "generationSeconds": 552.355
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "11",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "27a3161075159364d30dcaeb7752328c0813115e19ed777312a7513e99a98dee",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "8aaad3707d606446cf850c37a09152aebabfd25eb6507fdf7a19a93d1ca139af",
+      "rewriteSeconds": 24.201,
+      "reviewSeconds": [
+        64.291
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "B",
+        "score": 88,
+        "points": [
+          20,
+          16,
+          18,
+          17,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              20,
+              16,
+              18,
+              17,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 475.392
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "12",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "685eca38112e9ef334b63dd29100b48f29fc66b720568f24aa812f21fbdee6d4",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "ad58810717c0dced0849c172fcaa35bdb002c3c6f1eb881815c383c396164659",
+      "rewriteSeconds": 31.492,
+      "reviewSeconds": [
+        59.739
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "B",
+        "score": 88,
+        "points": [
+          20,
+          21,
+          18,
+          15,
+          14
+        ],
+        "reviews": [
+          {
+            "score": 88,
+            "points": [
+              20,
+              21,
+              18,
+              15,
+              14
+            ]
+          }
+        ],
+        "generationSeconds": 409.497
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "13",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "d5a7bd92414ca274a18cc2a5012ff1cc8327d171e66785923fb56a2a3a7bbf18",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "0c8b04f1e7172af95a25745ffed8387728046a8b486ceee1e68ad6f64d312fc7",
+      "rewriteSeconds": 25.48,
+      "reviewSeconds": [
+        54.896
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "A",
+        "score": 93,
+        "points": [
+          21,
+          21,
+          18,
+          16,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 93,
+            "points": [
+              21,
+              21,
+              18,
+              16,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 537.43
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "14",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "39658835436876ced89a5ecc78af757a038242228768c1e91f1a5236cc5466e8",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "d95a9aa869beba94a85e65d2b402afb7c8871e988d8a2bb7e5027cab4ea534c2",
+      "rewriteSeconds": 23.335,
+      "reviewSeconds": [
+        62.162
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "A",
+        "score": 95,
+        "points": [
+          21,
+          21,
+          19,
+          17,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 95,
+            "points": [
+              21,
+              21,
+              19,
+              17,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 595.087
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "15",
+      "stage": "confirm",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "39658835436876ced89a5ecc78af757a038242228768c1e91f1a5236cc5466e8",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "aab39a5b22428232c0d5e960577ea00636f43726864771e3ce8cd9f7697ddeed",
+      "rewriteSeconds": 26.927,
+      "reviewSeconds": [
+        176.38
+      ],
+      "raw": {
+        "label": "B",
+        "score": 94,
+        "points": [
+          21,
+          20,
+          19,
+          17,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 94,
+            "points": [
+              21,
+              20,
+              19,
+              17,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 348.098
+      },
+      "enhanced": {
+        "label": "A",
+        "score": 92,
+        "points": [
+          20,
+          21,
+          18,
+          16,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 92,
+            "points": [
+              20,
+              21,
+              18,
+              16,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 541.994
+      },
+      "enhancedMinusRaw": -2
+    },
+    {
+      "mode": "3d",
+      "round": "16",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "b22e45421b43f1003b2e82ea52e348ebb6fc7185da00e2fb7d626468704c5f6a",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "b9c20aa29527b81120b207f1ed992b3fa30fef779585fc00262b6bf516fbbf36",
+      "rewriteSeconds": 27.669,
+      "reviewSeconds": [
+        61.793
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "A",
+        "score": 89,
+        "points": [
+          21,
+          21,
+          15,
+          16,
+          16
+        ],
+        "reviews": [
+          {
+            "score": 89,
+            "points": [
+              21,
+              21,
+              15,
+              16,
+              16
+            ]
+          }
+        ],
+        "generationSeconds": 318.193
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "17",
+      "stage": "revision",
+      "model": "openai-codex/gpt-6.3-astra",
+      "effort": "medium",
+      "modeTemplateSha256": "2bb0bf44982fbdee9fdd409620b9acaca864501ab1d31c1b225e0c3461154041",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "6ae50cc32cac027c07b0ae91f265e6522bc55a4bbc37d697a934589d55ade9e9",
+      "rewriteSeconds": 26.305,
+      "reviewSeconds": [
+        64.469
+      ],
+      "frozenRaw": 93,
+      "enhanced": {
+        "label": "B",
+        "score": 95,
+        "points": [
+          21,
+          20,
+          19,
+          17,
+          18
+        ],
+        "reviews": [
+          {
+            "score": 95,
+            "points": [
+              21,
+              20,
+              19,
+              17,
+              18
+            ]
+          }
+        ],
+        "generationSeconds": 619.078
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "19",
+      "stage": "revision",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "2bb0bf44982fbdee9fdd409620b9acaca864501ab1d31c1b225e0c3461154041",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "3368b8f6b62c7355a8af64c4fe0534c617c75733b4993f31cd41b83ac3ab40f7",
+      "rewriteSeconds": 21.302,
+      "reviewSeconds": [
+        73.223
+      ],
+      "frozenRaw": 79,
+      "enhanced": {
+        "label": "A",
+        "score": 91,
+        "points": [
+          20,
+          20,
+          17,
+          17,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 91,
+            "points": [
+              20,
+              20,
+              17,
+              17,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 1173.529
+      },
+      "enhancedMinusRaw": null
+    },
+    {
+      "mode": "3d",
+      "round": "20",
+      "stage": "confirm",
+      "model": "anthropic/claude-sonnet-5-5",
+      "effort": "medium",
+      "modeTemplateSha256": "2bb0bf44982fbdee9fdd409620b9acaca864501ab1d31c1b225e0c3461154041",
+      "rawPromptSha256": "d5212450fe3af9772ac96c6143ba116d91c9eb275b260239a01c88692742be53",
+      "enhancedPromptSha256": "daeb9cd9d035176bd5bc92a951699ad57256dda1f504f44fce50053b57acfbe7",
+      "rewriteSeconds": 15.389,
+      "reviewSeconds": [
+        131.75
+      ],
+      "raw": {
+        "label": "A",
+        "score": 75,
+        "points": [
+          15,
+          17,
+          17,
+          17,
+          9
+        ],
+        "reviews": [
+          {
+            "score": 75,
+            "points": [
+              15,
+              17,
+              17,
+              17,
+              9
+            ]
+          }
+        ],
+        "generationSeconds": 490.284
+      },
+      "enhanced": {
+        "label": "B",
+        "score": 86,
+        "points": [
+          19,
+          18,
+          17,
+          15,
+          17
+        ],
+        "reviews": [
+          {
+            "score": 86,
+            "points": [
+              19,
+              18,
+              17,
+              15,
+              17
+            ]
+          }
+        ],
+        "generationSeconds": 1126.795
+      },
+      "enhancedMinusRaw": 11
+    }
+  ],
+  "unscored": [
+    {
+      "mode": "3d",
+      "round": "06",
+      "reason": "Stopped during a model change. Not scored."
+    },
+    {
+      "mode": "3d",
+      "round": "07",
+      "reason": "Stopped during a model change. Not scored."
+    },
+    {
+      "mode": "video",
+      "round": "10",
+      "reason": "Stopped to conserve usage before the rewrite or generation."
+    },
+    {
+      "mode": "3d",
+      "round": "18",
+      "reason": "Stopped during a model change. Not scored."
+    },
+    {
+      "mode": "video",
+      "round": "20",
+      "reason": "Stopped during a model change. Not scored."
+    }
+  ],
+  "stills": {
+    "full-raw.jpg": {
+      "mode": "full",
+      "round": "03",
+      "arm": "raw",
+      "capture": "12-tie.jpg"
+    },
+    "full-enhanced.jpg": {
+      "mode": "full",
+      "round": "03",
+      "arm": "enhanced",
+      "capture": "12-tie.jpg"
+    },
+    "max-raw.jpg": {
+      "mode": "max",
+      "round": "01",
+      "arm": "raw",
+      "capture": "poster-2.png"
+    },
+    "max-enhanced.jpg": {
+      "mode": "max",
+      "round": "01",
+      "arm": "enhanced",
+      "capture": "poster-2.png"
+    },
+    "design-raw.jpg": {
+      "mode": "design",
+      "round": "01",
+      "arm": "raw",
+      "capture": "03-list.jpg"
+    },
+    "design-enhanced.jpg": {
+      "mode": "design",
+      "round": "01",
+      "arm": "enhanced",
+      "capture": "02-list.jpg"
+    },
+    "polish-original.jpg": {
+      "mode": "polish",
+      "round": "01",
+      "arm": "original",
+      "capture": "02-key-retry-pending.jpg"
+    },
+    "polish-raw.jpg": {
+      "mode": "polish",
+      "round": "01",
+      "arm": "raw",
+      "capture": "02-key-retry-pending.jpg"
+    },
+    "polish-enhanced.jpg": {
+      "mode": "polish",
+      "round": "01",
+      "arm": "enhanced",
+      "capture": "02-key-retry-pending.jpg"
+    },
+    "3d-raw.jpg": {
+      "mode": "3d",
+      "round": "20",
+      "arm": "raw",
+      "capture": "01-desktop.jpg"
+    },
+    "3d-enhanced.jpg": {
+      "mode": "3d",
+      "round": "20",
+      "arm": "enhanced",
+      "capture": "01-desktop.jpg"
+    },
+    "game-raw.jpg": {
+      "mode": "game",
+      "round": "19",
+      "arm": "raw",
+      "capture": "12-recap.jpg"
+    },
+    "game-enhanced.jpg": {
+      "mode": "game",
+      "round": "19",
+      "arm": "enhanced",
+      "capture": "20-recap.jpg"
+    },
+    "game-17-raw.jpg": {
+      "mode": "game",
+      "round": "17",
+      "arm": "raw",
+      "capture": "02-active.jpg"
+    },
+    "game-17-enhanced.jpg": {
+      "mode": "game",
+      "round": "17",
+      "arm": "enhanced",
+      "capture": "03-first.jpg"
+    },
+    "3d-drag-raw.jpg": {
+      "mode": "3d",
+      "round": "20",
+      "arm": "raw",
+      "capture": "12-drag.jpg"
+    },
+    "3d-drag-enhanced.jpg": {
+      "mode": "3d",
+      "round": "20",
+      "arm": "enhanced",
+      "capture": "12-drag.jpg"
+    }
+  }
+}

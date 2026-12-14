@@ -41,4 +41,10 @@ Run `npm test` offline or preview the five optional live examples with `npm run 
 
 ## Benchmarks
 
+**[Eight modes on one real project](benchmarks/yuva/)** · [Prompts](benchmarks/yuva/prompts.md) · [Scores and timings](benchmarks/yuva/scores.md)
+
+On the first try, Enhanced won **4 of 8** tasks, tied one and lost three. The last pair favoured Enhanced in every mode after tuning on those same tasks. Across all 37 fresh pairs, including retries, Enhanced won 17, tied one and lost 19. Compare the [two films](benchmarks/yuva/#video), [playthroughs](benchmarks/yuva/#game) and [3D views](benchmarks/yuva/#3d) to see what improved and what got worse.
+
+**Earlier coding benchmark**
+
 In [20 paired attempts](benchmarks/), enhanced prompts produced **18/20 complete patches** versus **15/20 raw**. Estimated total cost rose from **$2.58 to $5.76** including enhancement. Only two tasks (four attempts per side) were held out from tuning.
