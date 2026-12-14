@@ -31,7 +31,6 @@ export const files = {
 	creative: path.join(here, 'creative-direction.md'),
 	motion: path.join(here, 'motion.md'),
 	cinematography: path.join(here, 'cinematography.md'),
-	audio: path.join(here, 'audio-direction.md'),
 	quality: path.join(here, 'video-quality.md'),
 	review: path.join(here, 'video-review.md'),
 	reach: path.join(here, 'reach.md'),
@@ -88,7 +87,7 @@ const productBrief = { ...codingBrief, parts: { reach: files.reach, product: fil
 const videoBrief = {
 	parts: {
 		creative: files.creative, cinematography: files.cinematography, motion: files.motion,
-		audio: files.audio, quality: files.quality,
+		quality: files.quality,
 	},
 	goal: 'the viewer’s experience in an open creative brief',
 	detail: 'Give an open piece room for a vivid sequence. Keep targeted edits brief and local.',
@@ -164,8 +163,8 @@ export const modes = {
 	video: {
 		...promptMode(files.systemVideo, 12, { brief: videoBrief, seconds: 480 }),
 		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
-		what: 'a creative brief for code-driven video with art direction, motion, timing and sound where relevant',
-		example: 'create a silent 20-second headphone ad using only code',
+		what: 'a creative brief for code-driven video with art direction, motion and timing',
+		example: 'create a 20-second headphone ad using only code',
 	},
 	design: {
 		...promptMode(files.systemDesign, 12, { brief: designBrief, seconds: 480 }),

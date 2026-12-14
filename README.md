@@ -18,7 +18,7 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
 Review what people see first, how they open a ticket and how a long film title fits on a small screen.
 
-Try `::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.`
+Try `::ev Create a 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.`
 Review the proposed concept and sequence before sending the prompt to your coding agent.
 For [preview renders before export](docs/modes.md#video-review), set `PROMPT_ENHANCER_VIDEO_REVIEW=true`.
 

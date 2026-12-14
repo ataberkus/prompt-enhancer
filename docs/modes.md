@@ -117,7 +117,7 @@ beat before returning the prompt. All of that happens in the same model call.
 Try this in a CLI with prefix support.
 
 ```text
-::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.
+::ev Create a 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.
 ```
 
 One possible storyboard makes quiet visible over 480 frames. The same fine white line against graphite carries
@@ -130,18 +130,18 @@ the action from the first frame to the last.
 | 10–16 s | Hold the camera still. The line settles inside the cup while the free ends keep shaking. | The eye follows the moving ends outward. |
 | 16–20 s | Widen to reveal both cups and hold the silhouette. | The quiet centre remains visible through the last frame. |
 
-The brief adapts to the work. A single gesture can carry a short loop. A film can use changes in light,
-movement and sound to develop the story. These examples illustrate how the emphasis changes.
+The brief adapts to the work. A single gesture can carry a short loop. A film can use changes in light
+and movement to develop the story. These examples illustrate how the emphasis changes.
 
 - **Motion design** — `::ev Make a 6-second seamless loop where the letters in TIDE rise and fall. SVG only.`
   The brief can describe the wave passing through the letters, reading time and continuity across the loop seam.
-- **Short film** — `::ev A small sailboat leaves the harbour at dusk. Make a 12-second film with synthesized sound.`
-  A gust tightens the sail before the hull leans. The creak of a taut rope leads into a wider view where the sounds
-  of the harbour recede. The brief can concentrate detail on the sail and wake if a full ocean simulation is impractical.
+- **Short film** — `::ev A small sailboat leaves the harbour at dusk. Make a 12-second film.`
+  A gust tightens the sail before the hull leans. The camera widens as the boat slips past the harbour wall.
+  The brief can concentrate detail on the sail and wake if a full ocean simulation is impractical.
 - **Targeted edit** — `::ev Fix only the one-frame flash at the cut at 00:08. Keep the rest intact.`
   The brief stays focused on the affected frames and preserves the existing direction.
 
-Specify any fixed duration, frame rate, dimensions, text, audio, assets or renderer. Video respects those decisions.
+Specify any fixed duration, frame rate, dimensions, text, assets or renderer. Video respects those decisions.
 For code-only work it excludes stock footage and external image or video generation. State any exceptions, such as a
 supplied logo. Existing references stay attached according to [host support](hosts.md). An omp video marker preserves
 the reference without giving the enhancer the clip's contents.
@@ -154,7 +154,7 @@ cuts, watch at normal speed when possible, fix problems and verify the affected 
 To review the most demanding shot **before** final export, set `PROMPT_ENHANCER_VIDEO_REVIEW=true` in the environment
 that starts your host, or enable `promptEnhancer.videoReview` in Antigravity IDE. Video then asks the agent to inspect
 key frames, preview the critical movement at lower resolution with the final aspect ratio and frame rate, and refine
-timing, composition or sound sync before exporting. This can take extra rendering time.
+timing or composition before exporting. This can take extra rendering time.
 
 Extra previews are off by default. You can also ask for a preview in the draft. The setting applies only to Video
 and leaves app smoke runs and tests unchanged. Explicit limits such as “no previews” or “source only” take priority.

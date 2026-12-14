@@ -129,7 +129,8 @@ test('all engine payloads include the selected video review policy and keep visu
 		const checks = checkOptions({ PROMPT_ENHANCER_VIDEO_REVIEW: value });
 		for (const [engine, prompt] of Object.entries(enginePrompts('video', checks))) {
 			assert.equal(/low-resolution/i.test(prompt), value === 'yes', engine);
-			for (const subject of [/storyboard/i, /visual identity/i, /simulation/i, /foley/i, /weakest beat/i, /source-only/i]) {
+			assert.doesNotMatch(prompt, /foley|procedural synthesis|sound sync/i, engine);
+			for (const subject of [/storyboard/i, /visual identity/i, /simulation/i, /weakest beat/i, /source-only/i]) {
 				assert.match(prompt, subject, `${engine} missing ${subject}`);
 			}
 		}
@@ -140,8 +141,11 @@ test('game briefs cover decisions, controls, feedback and fair retries across al
 	for (const smoke of [false, true]) {
 		const checks = { smoke, videoReview: true };
 		for (const [engine, prompt] of Object.entries(enginePrompts('game', checks))) {
-			for (const topic of [/core loop/i, /game feel/i, /controls/i, /feedback/i, /difficulty/i, /retry/i]) {
-				assert.match(prompt, topic, engine);
+			for (const topic of [
+				/core loop/i, /game feel/i, /controls/i, /success.*refusal.*expiry/i,
+				/fair miss.*risk.*respond/i, /retry/i,
+			]) {
+				assert.match(prompt, topic, `${engine} missing ${topic}`);
 			}
 			assert.equal(prompt.includes('single permitted playtest'), smoke, engine);
 			assert.equal(prompt.includes('trace the rules statically'), !smoke, engine);
