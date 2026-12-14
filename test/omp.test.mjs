@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { modes } from '../core/enhance.mjs';
 import promptEnhancer, { chipIcons, draftAttachments, enhancerImages, keepAttachments, refersToImages } from '../omp/index.mjs';
 
 test('enhance keeps composer attachments: chips go to the enhancer as markers and come back, dropped ones are appended', () => {
@@ -41,7 +42,7 @@ test('enhance keeps omp <IMG>/<VID> tags and shows the enhancer the image file a
 	}
 });
 
-test('omp exposes video and design shortcuts and commands', t => {
+test('omp registers every mode as both a shortcut and a command', t => {
 	const shortcuts = new Map(), commands = new Map();
 	promptEnhancer({
 		setLabel() {},
@@ -49,8 +50,8 @@ test('omp exposes video and design shortcuts and commands', t => {
 		registerShortcut(key, options) { shortcuts.set(key, options); },
 		registerCommand(name, options) { commands.set(name, options); },
 	});
-	assert.equal(typeof shortcuts.get('alt+shift+v')?.handler, 'function');
-	assert.equal(typeof commands.get('enhance-video')?.handler, 'function');
-	assert.equal(typeof shortcuts.get('alt+shift+d')?.handler, 'function');
-	assert.equal(typeof commands.get('enhance-design')?.handler, 'function');
+	for (const { key, command } of Object.values(modes)) {
+		assert.equal(typeof shortcuts.get(key)?.handler, 'function', key);
+		assert.equal(typeof commands.get(command)?.handler, 'function', command);
+	}
 });

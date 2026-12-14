@@ -1,7 +1,7 @@
 {
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
-  "description": "Fills gaps in coding prompts and preserves ready drafts in Antigravity IDE: full (Alt+E), fast (Alt+Shift+E), max (Alt+Shift+M), video (Alt+Shift+V) or design (Alt+Shift+D).",
+  "description": "Fills gaps in coding prompts and preserves ready drafts. Enhance a selection or draft with Full, Fast, Max, Video, Design and Game.",
   "version": "0.13.0",
   "publisher": "prompt-enhancer",
   "engines": {
@@ -16,6 +16,7 @@
     "onCommand:promptEnhancer.enhanceMax",
     "onCommand:promptEnhancer.enhanceVideo",
     "onCommand:promptEnhancer.enhanceDesign",
+    "onCommand:promptEnhancer.enhanceGame",
     "onCommand:promptEnhancer.cancel",
     "onCommand:promptEnhancer.menu"
   ],
@@ -43,10 +44,13 @@
         "title": "Prompt Enhancer: Enhance (design)"
       },
       {
+        "command": "promptEnhancer.enhanceGame",
+        "title": "Prompt Enhancer: Enhance (game)"
+      },
+      {
         "command": "promptEnhancer.cancel",
         "title": "Prompt Enhancer: Cancel"
-      }
-      ,
+      },
       {
         "command": "promptEnhancer.menu",
         "title": "Prompt Enhancer: Quick Pick & History"
@@ -72,6 +76,10 @@
       {
         "command": "promptEnhancer.enhanceDesign",
         "key": "alt+shift+d"
+      },
+      {
+        "command": "promptEnhancer.enhanceGame",
+        "key": "alt+shift+g"
       }
     ],
     "configuration": {

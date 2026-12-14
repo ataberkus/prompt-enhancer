@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { draftImages, emptyOutput, enhanceEnv, enhancedOutput, failedOutput, hookRequest, parseDraft, transcriptMessages, transcriptModel } from '../claude/index.mjs';
 import { decide, refuse } from '../core/claude-guard.mjs';
-import { claudeArgs, claudeInput, engines } from '../core/enhance.mjs';
+import { claudeArgs, claudeInput, engines, modes } from '../core/enhance.mjs';
 
 test('transcriptMessages keeps only user and assistant chat text from a Claude Code transcript', () => {
 	const jsonl = [
@@ -58,7 +58,7 @@ test('hookRequest picks the mode from the slash command, or from the marker on a
 	assert.equal(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: 'fix it' }), null);
 });
 
-for (const [mode, marker] of [['video', '::ev'], ['design', '::ed']]) {
+for (const [mode, { marker }] of Object.entries(modes)) {
 	test(`Claude dispatches the namespaced ${mode} command and prefix to the same mode`, () => {
 		const name = 'prompt-enhancer:enhance-' + mode;
 		const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));

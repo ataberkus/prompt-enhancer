@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
 	"version": "0.13.0",
-	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::ef or /enhance-fast for essentials, ::e or /enhance-full for the complete flow, ::em or /enhance-max for distinctive features within scope. Use ::ev or /enhance-video for films and motion design. Choose ::ed or /enhance-design for UI/UX briefs. No new tests or smoke runs unless the settings or draft ask for them.",
+	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::e (/enhance-full), ::ef (/enhance-fast), ::em (/enhance-max), ::ev (/enhance-video), ::ed (/enhance-design), ::eg (/enhance-game).",
 	"author": { "name": "ataberkus" },
 	"repository": "https://github.com/ataberkus/prompt-enhancer",
 	"commands": "./claude/commands/"

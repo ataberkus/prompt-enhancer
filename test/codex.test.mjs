@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { modes } from '../core/enhance.mjs';
 import { emptyOutput, hookRequest, transcriptMessages } from '../codex/index.mjs';
 
-for (const [mode, marker] of [['video', '::ev'], ['design', '::ed']]) {
+for (const [mode, { marker }] of Object.entries(modes)) {
 	test(`Codex recognizes explicit ${mode} triggers and excludes them from future context`, () => {
 		const name = 'enhance-' + mode;
 		const triggers = [marker, '$' + name, '$prompt-enhancer:' + name, '/' + name];

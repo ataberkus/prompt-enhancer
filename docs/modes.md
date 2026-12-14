@@ -4,9 +4,8 @@
 
 ## Modes
 
-Fast, Full and Max set how far to look for improvements. Video focuses on moving images. Design focuses on user
-interfaces. All five ask what's already clear, what the agent might miss, what would improve the outcome and
-which decisions to leave open.
+Fast, Full and Max set how far to look for improvements. The other modes focus on particular kinds of work.
+Each mode asks what is already clear, what the agent might miss and which decisions to leave open.
 Only the resulting prompt is returned. A self-contained draft that already covers the task, constraints and
 applicable checks can come back exactly as written. If only a check rule is missing, the enhancer can append it
 without exploring the repository. Both paths use a single model run.
@@ -25,6 +24,7 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 | max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and the hardest relevant quality constraints | 12 |
 | [video](#video) | **Alt+Shift+V**, `/enhance-video` | `::ev`, `/enhance-video` | `::ev`, `$enhance-video` | **Alt+Shift+V**, `Prompt Enhancer: Enhance (video)` | `::ev`, `/enhance-video` | A creative brief for code-driven film, motion design or animation | 12 |
 | [design](#design) | **Alt+Shift+D**, `/enhance-design` | `::ed`, `/enhance-design` | `::ed`, `$enhance-design` | **Alt+Shift+D**, `Prompt Enhancer: Enhance (design)` | `::ed`, `/enhance-design` | A UI/UX brief covering visual identity, layout and interaction | 12 |
+| [Game](#game) | **Alt+Shift+G**, `/enhance-game` | `::eg`, `/enhance-game` | `::eg`, `$enhance-game` | **Alt+Shift+G**, `Prompt Enhancer: Enhance (game)` | `::eg`, `/enhance-game` | A playable loop, responsive controls, choices and fair challenges | 12 |
 
 ### Design
 
@@ -49,6 +49,23 @@ a ticket should make the selected screening unmistakable. Returning should resto
 For UI changes, Design defaults to static checks. With [smoke](#checks-and-settings) enabled, the brief asks the
 agent to inspect the most demanding layout and interaction state in a single run. An explicit request in the draft
 takes priority. The Video preview setting has no effect on Design.
+
+### Game
+
+Use Game for a new game, a prototype, a mechanic or a change to an existing game. A brief can cover a whole loop
+in a few lines. It explains how the player learns a rule and when they might want to break a habit.
+
+```text
+::eg Make a one-button game about bringing a flock of paper birds home through a storm.
+```
+
+Holding the button could pull the birds into a tight, fast formation. Releasing it could let them spread their
+wings and climb on a rising current. A wide first gap gives the player time to learn both actions. A low bridge
+followed by a gust rewards a well-timed release. The silhouette of the flock shows which action is in effect.
+
+For `::eg Fix the extra jump when I restart with the button held`, the brief can focus on that exact sequence
+and the first intentional jump after release. Other movement and scoring stay intact. Game defaults to static
+checks. With [smoke](#checks-and-settings) enabled, the agent can check the critical action and recovery in one playtest.
 
 ### Video
 

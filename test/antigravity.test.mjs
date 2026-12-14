@@ -110,13 +110,12 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.equal(hookRequest({ lastUserInput: '::en fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '::ef fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '::em music player' }), { mode: 'max', draft: 'music player' });
-	for (const command of ['::ev', '/enhance-video', '/prompt-enhancer:enhance-video']) {
-		assert.deepEqual(hookRequest({ lastUserInput: command + ' title sequence' }), { mode: 'video', draft: 'title sequence' });
+	for (const [mode, { marker, command }] of Object.entries(modes)) {
+		for (const trigger of [marker, '/' + command, '/prompt-enhancer:' + command]) {
+			assert.deepEqual(hookRequest({ lastUserInput: trigger + ' festival' }), { mode, draft: 'festival' });
+		}
+		assert.ok(emptyOutput(mode).injectSteps[0].errorMessage.userMessage.includes(`${marker} or /${command}`));
 	}
-	for (const command of ['::ed', '/enhance-design', '/prompt-enhancer:enhance-design']) {
-		assert.deepEqual(hookRequest({ lastUserInput: command + ' gallery' }), { mode: 'design', draft: 'gallery' });
-	}
-	assert.match(emptyOutput('design').injectSteps[0].errorMessage.userMessage, /::ed.*\/enhance-design/);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full fix login' }), { mode: 'full', draft: 'fix login' });
 	assert.equal(hookRequest({ lastUserInput: '/enhance-notest fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-fast fix login' }), { mode: 'fast', draft: 'fix login' });
@@ -305,6 +304,7 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	for (const [id, letter, command] of [
 		['video', 'v', 'promptEnhancer.enhanceVideo'],
 		['design', 'd', 'promptEnhancer.enhanceDesign'],
+		['game', 'g', 'promptEnhancer.enhanceGame'],
 	]) {
 		const key = contributes.keybindings.find(b => b.key === 'alt+shift+' + letter);
 		assert.equal(key?.command, command);
@@ -358,12 +358,7 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 		'extension/antigravity/extension.cjs',
 		'extension/antigravity/index.mjs',
 		'extension/core/enhance.mjs',
-		'extension/core/system-video.md',
-		'extension/core/system-design.md',
-		'extension/core/visual-design.md',
-		'extension/core/interaction-design.md',
-		'extension/core/audio-direction.md',
-		'extension/core/video-review.md',
+		...fs.readdirSync(new URL('../core/', import.meta.url)).filter(f => f.endsWith('.md')).map(f => 'extension/core/' + f),
 	]) {
 		assert.ok(names.includes(expected), `missing ${expected}`);
 	}

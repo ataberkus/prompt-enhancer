@@ -3,6 +3,6 @@
 	"description": "prompt-enhancer as a local Claude Code marketplace, so it can be installed from a checkout.",
 	"owner": { "name": "ataberkus" },
 	"plugins": [
-		{ "name": "prompt-enhancer", "source": "./", "description": "Fills gaps in coding prompts and preserves ready drafts (::ef essentials, ::e full flow, ::em distinctive features within scope, ::ev films and motion design, ::ed UI/UX)." }
+		{ "name": "prompt-enhancer", "source": "./", "description": "Fills gaps in coding prompts and preserves ready drafts. Choose a mode with ::e Full, ::ef Fast, ::em Max, ::ev Video, ::ed Design, ::eg Game." }
 	]
 }

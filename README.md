@@ -11,6 +11,7 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | Max | Go beyond Full with distinctive features and tougher quality checks, within your scope. | **Alt+Shift+M** | `::em` |
 | [Video](docs/modes.md#video) | Plan a code-driven film or animation with consistent art direction, timed shots and motion. | **Alt+Shift+V** | `::ev` |
 | [Design](docs/modes.md#design) | Shape a web or mobile interface around a clear visual hierarchy and accessible interactions. | **Alt+Shift+D** | `::ed` |
+| [Game](docs/modes.md#game) | Build an original game around a decision that rewards practice. | **Alt+Shift+G** | `::eg` |
 
 Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
 Review what people see first, how they open a ticket and how a long film title fits on a small screen.

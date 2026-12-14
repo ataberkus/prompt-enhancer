@@ -11,17 +11,38 @@ const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression 
 const SMOKE = /the agent may run the app once/;
 const sharedSettings = [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }];
 
-test('max, video and design get the longer prompt deadline in both CLIs', () => {
-	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480], ['video', 480], ['design', 480]]) {
+const expectedModes = {
+	full: ['::e', 'alt+e', 9, 240],
+	fast: ['::ef', 'alt+shift+e', 6, 240],
+	max: ['::em', 'alt+shift+m', 12, 480],
+	video: ['::ev', 'alt+shift+v', 12, 480],
+	design: ['::ed', 'alt+shift+d', 12, 480],
+	game: ['::eg', 'alt+shift+g', 12, 480],
+};
+
+test('every mode has a distinct shortcut, a complete trigger and the advertised CLI budgets', () => {
+	assert.deepEqual(Object.keys(modes), Object.keys(expectedModes));
+	const draft = 'Sadece bu bölümü düzenle.\n[Image #1]';
+	for (const [mode, [marker, key, lookups, seconds]] of Object.entries(expectedModes)) {
+		const command = 'enhance-' + mode;
+		const m = modes[mode];
+		assert.deepEqual([m.marker, m.key, m.command, m.lookups, m.seconds], [marker, key, command, lookups, seconds], mode);
+		assert.deepEqual(parseDraft(' ' + marker + '\n' + draft), { mode, draft });
+		assert.deepEqual(parseDraft(marker), { mode, draft: '' });
+		assert.deepEqual(parseSlashCommand('/' + command + ' ' + draft), { mode, draft });
+		assert.equal(parseDraft(marker + 'x ' + draft), null);
+		assert.equal(parseDraft('text ' + marker), null);
+		assert.equal(parseSlashCommand('/' + command + '-extra'), null);
 		assert.ok(ompArgs({ mode }).includes(`--max-time=${seconds}`), mode);
 		const args = antigravityArgs({ mode });
 		assert.equal(args[args.indexOf('--print-timeout') + 1], `${seconds}s`, mode);
+		assert.match(m.prompt({}), new RegExp(`at most ${lookups} tool calls`), mode);
 	}
+	assert.equal(new Set(Object.values(modes).map(m => m.key)).size, Object.keys(modes).length);
 });
 
 // Every placeholder is filled, whatever the settings; a {{name}} without a part would reach the model as is.
 test('mode prompts: no placeholder is left in any mode with any settings', () => {
-	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max', 'video', 'design']);
 	for (const [id, m] of Object.entries(modes)) {
 		for (const opts of sharedSettings) {
 			for (const videoReview of [false, true]) {
@@ -70,7 +91,7 @@ test('staged video previews do not enable app smoke runs, add tests or change ot
 		assert.match(video, opts.smoke ? SMOKE : NO_SMOKE);
 		assert.match(video, opts.tests ? ADD_TESTS : NO_TESTS);
 		assert.doesNotMatch(modes.video.prompt(opts), /low-resolution/i);
-		for (const id of ['fast', 'full', 'max', 'design']) assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
+		for (const id of Object.keys(modes)) if (id !== 'video') assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
 	}
 });
 
@@ -111,10 +132,17 @@ test('all engine payloads include the selected video review policy and keep visu
 	}
 });
 
-test('mode prompts: repository lookup budgets agree with the enforced limits', () => {
-	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12, video: 12, design: 12 });
-	for (const [id, m] of Object.entries(modes)) {
-		assert.match(m.prompt({}), new RegExp(`at most ${m.lookups} tool calls`), id);
+test('game briefs cover decisions, controls, feedback and fair retries across all four engines', () => {
+	for (const smoke of [false, true]) {
+		const checks = { smoke, videoReview: true };
+		for (const [engine, prompt] of Object.entries(enginePrompts('game', checks))) {
+			for (const topic of [/core loop/i, /game feel/i, /controls/i, /feedback/i, /difficulty/i, /retry/i]) {
+				assert.match(prompt, topic, engine);
+			}
+			assert.equal(prompt.includes('single permitted playtest'), smoke, engine);
+			assert.equal(prompt.includes('trace the rules statically'), !smoke, engine);
+			assert.doesNotMatch(prompt, /low-resolution|## Product scope|## Art direction and visual hierarchy/i, engine);
+		}
 	}
 });
 
@@ -158,7 +186,7 @@ test('video uses its own creative brief and keeps common draft controls', () => 
 	assert.match(video, /<keep-draft\/>/);
 	assert.match(video, /<append-to-draft\/>/);
 	assert.doesNotMatch(video, /## Reach|## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total/);
-	for (const id of ['fast', 'full', 'max', 'design']) assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
+	for (const id of Object.keys(modes)) if (id !== 'video') assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
 });
 
 test('only a complete leading video trigger selects the mode', () => {

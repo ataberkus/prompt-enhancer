@@ -1,5 +1,4 @@
-// Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
-// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max, Alt+Shift+V with video, Alt+Shift+D with design.
+// Antigravity IDE (VS Code-compatible). Each mode can enhance an editor selection or an InputBox draft for Agent chat.
 // Pressing the shortcut again restores the original draft or cancels a running enhance.
 // IDE check settings reach the run through the corresponding CHECK_ENV variables.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -38,6 +37,7 @@ export const COMMANDS = {
 	max: 'promptEnhancer.enhanceMax',
 	video: 'promptEnhancer.enhanceVideo',
 	design: 'promptEnhancer.enhanceDesign',
+	game: 'promptEnhancer.enhanceGame',
 	cancel: 'promptEnhancer.cancel',
 	menu: 'promptEnhancer.menu',
 };
@@ -47,13 +47,16 @@ export const MODES = Object.fromEntries(
 	Object.entries(modes).map(([id, { key, command, verb, what, title }]) => [id, { mode: id, key, command, verb, what, title, commandId: COMMANDS[id] }]),
 );
 
-const KEY_LABEL = {
-	'alt+e': 'Alt+E',
-	'alt+shift+e': 'Alt+Shift+E',
-	'alt+shift+m': 'Alt+Shift+M',
-	'alt+shift+v': 'Alt+Shift+V',
-	'alt+shift+d': 'Alt+Shift+D',
-};
+const keyLabel = key => key.replace(/\b[a-z]/g, letter => letter.toUpperCase());
+
+function modeItem(mode, icon, description) {
+	const { key, title } = MODES[mode];
+	return {
+		label: `$(${icon}) ${mode === 'full' ? 'Enhance (full)' : title}`,
+		description: `${keyLabel(key)} — ${description}`,
+		action: 'mode', mode,
+	};
+}
 
 export function resolveConfig(vscode, env = process.env, overrides = {}) {
 	const cfg = vscode.workspace?.getConfiguration?.('promptEnhancer');
@@ -258,7 +261,7 @@ export function activateWith(context, vscode, {
 	async function runMode(id) {
 		if (cancelRunning()) return;
 		const M = MODES[id];
-		const keyHint = KEY_LABEL[M.key] || M.key;
+		const keyHint = keyLabel(M.key);
 		const editor = vscode.window.activeTextEditor;
 
 		if (last && await tryRestore(editor)) return;
@@ -380,11 +383,12 @@ export function activateWith(context, vscode, {
 		let cfg;
 		try { cfg = resolveConfig(vscode, env, sessionOverrides); } catch { cfg = { engine: 'antigravity', model: '' }; }
 		const items = [
-			{ label: '$(sparkle) Enhance (full)', description: 'Alt+E — complete the requested flow', action: 'mode', mode: 'full' },
-			{ label: '$(zap) Enhance (fast)', description: 'Alt+Shift+E — fill essential gaps only', action: 'mode', mode: 'fast' },
-			{ label: '$(star-full) Enhance (max)', description: 'Alt+Shift+M — distinctive features within scope', action: 'mode', mode: 'max' },
-			{ label: '$(play) Enhance (video)', description: 'Alt+Shift+V — art direction, motion and timing', action: 'mode', mode: 'video' },
-			{ label: '$(paintcan) Enhance (design)', description: 'Alt+Shift+D — visual hierarchy and responsive UI/UX', action: 'mode', mode: 'design' },
+			modeItem('full', 'sparkle', 'complete the requested flow'),
+			modeItem('fast', 'zap', 'fill essential gaps only'),
+			modeItem('max', 'star-full', 'distinctive features within scope'),
+			modeItem('video', 'play', 'art direction, motion and timing'),
+			modeItem('design', 'paintcan', 'visual hierarchy and responsive UI/UX'),
+			modeItem('game', 'rocket', 'core loop, controls and difficulty'),
 			{ label: `$(gear) Switch Engine`, description: `current: ${cfg.engine}`, action: 'engine' },
 			{ label: `$(symbol-property) Set Model Override`, description: `current: ${cfg.model || 'auto'}`, action: 'model' },
 			...history.map((h, i) => ({

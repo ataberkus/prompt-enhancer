@@ -1,7 +1,7 @@
 {
 	"name": "prompt-enhancer",
 	"version": "0.13.0",
-	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::ef or $enhance-fast for essentials, ::e or $enhance-full for the complete flow, ::em or $enhance-max for distinctive features within scope. Use ::ev or $enhance-video for films and motion design. Choose ::ed or $enhance-design for UI/UX briefs. No new tests or smoke runs unless the settings or draft ask for them.",
+	"description": "Fills gaps in coding prompts and preserves ready drafts. Use ::e ($enhance-full), ::ef ($enhance-fast), ::em ($enhance-max), ::ev ($enhance-video), ::ed ($enhance-design), ::eg ($enhance-game).",
 	"author": { "name": "ataberkus" },
 	"repository": "https://github.com/ataberkus/prompt-enhancer",
 	"keywords": ["prompt", "prompt-engineering", "spec", "codex"],
@@ -10,7 +10,7 @@
 	"interface": {
 		"displayName": "Prompt Enhancer",
 		"shortDescription": "Fill gaps in coding prompts and preserve complete drafts",
-		"longDescription": "Each enhancement runs in a separate read-only session. Use ::e to complete the requested flow, ::ef for essential gaps, ::em for distinctive features, ::ev ($enhance-video) for motion and timing or ::ed ($enhance-design) for UI/UX and visual hierarchy. The draft is not submitted to the coding session. The result is shown and copied to the clipboard.",
+		"longDescription": "Each enhancement runs in a separate read-only session. Choose a mode with ::e Full, ::ef Fast, ::em Max, ::ev Video, ::ed Design, ::eg Game. You can also invoke its $enhance-* skill. Review the result before you send it.",
 		"developerName": "ataberkus",
 		"category": "Coding",
 		"capabilities": ["Read"],

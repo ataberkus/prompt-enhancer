@@ -22,6 +22,7 @@ export const files = {
 	systemMax: path.join(here, 'system-max.md'),
 	systemVideo: path.join(here, 'system-video.md'),
 	systemDesign: path.join(here, 'system-design.md'),
+	systemGame: path.join(here, 'system-game.md'),
 	visual: path.join(here, 'visual-design.md'),
 	interaction: path.join(here, 'interaction-design.md'),
 	coding: path.join(here, 'coding.md'),
@@ -102,6 +103,14 @@ const designBrief = {
 		: 'For UI changes, use static layout and style checks. Only request a live visual check or screenshots if the user explicitly asks for them.',
 };
 
+const gameBrief = {
+	goal: 'the player’s decisions and the feel of an open game',
+	detail: 'Lead with the playable idea and show a consequential choice. Keep a targeted change local.',
+	review: ({ smoke }) => smoke
+		? 'For a playable change, use the single permitted playtest to check the critical action, its consequence and recovery, then stop what was started.'
+		: 'For a playable change, trace the rules statically. Only request a playtest if the user explicitly asks for one.',
+};
+
 function promptMode(file, lookups, { brief = codingBrief, seconds = 240 } = {}) {
 	return {
 		lookups, seconds,
@@ -145,6 +154,12 @@ export const modes = {
 		key: 'alt+shift+d', command: 'enhance-design', marker: '::ed', verb: 'Developing design brief', title: 'Enhance (design)',
 		what: 'a UI/UX brief with art direction, visual hierarchy and responsive interactions',
 		example: 'design a mobile ticket wallet for a film festival',
+	},
+	game: {
+		...promptMode(files.systemGame, 12, { brief: gameBrief, seconds: 480 }),
+		key: 'alt+shift+g', command: 'enhance-game', marker: '::eg', verb: 'Developing game brief', title: 'Enhance (game)',
+		what: 'a game brief with a playable core loop, responsive controls and fair difficulty',
+		example: 'make a one-button arcade game about guiding a swarm of fireflies',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
