@@ -4,8 +4,9 @@
 
 ## Modes
 
-Fast, Full and Max set how far to look for improvements. Video specializes in moving images. All four ask what's
-already clear, what the agent might miss, what would improve the outcome and which decisions to leave open.
+Fast, Full and Max set how far to look for improvements. Video focuses on moving images. Design focuses on user
+interfaces. All five ask what's already clear, what the agent might miss, what would improve the outcome and
+which decisions to leave open.
 Only the resulting prompt is returned. A self-contained draft that already covers the task, constraints and
 applicable checks can come back exactly as written. If only a check rule is missing, the enhancer can append it
 without exploring the repository. Both paths use a single model run.
@@ -23,6 +24,31 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 | full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete the main flow, including [Reach](#reach), recovery and useful additions | 9 |
 | max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and the hardest relevant quality constraints | 12 |
 | [video](#video) | **Alt+Shift+V**, `/enhance-video` | `::ev`, `/enhance-video` | `::ev`, `$enhance-video` | **Alt+Shift+V**, `Prompt Enhancer: Enhance (video)` | `::ev`, `/enhance-video` | A creative brief for code-driven film, motion design or animation | 12 |
+| [design](#design) | **Alt+Shift+D**, `/enhance-design` | `::ed`, `/enhance-design` | `::ed`, `$enhance-design` | **Alt+Shift+D**, `Prompt Enhancer: Enhance (design)` | `::ed`, `/enhance-design` | A UI/UX brief covering visual identity, layout and interaction | 12 |
+
+### Design
+
+Use Design for a new interface, an existing screen or a single component. It develops a prompt for the coding agent.
+For open work, it chooses a visual direction based on who will use the interface and what they need to do. It then
+reviews the experience from the first glance through the main action and revises the weakest part of the brief.
+
+```text
+::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.
+```
+
+One possible brief puts the next screening first. Align the start times so a visitor can scan the schedule in a
+queue. Give the film title enough room to wrap without pushing the venue or the ticket action off screen. Opening
+a ticket should make the selected screening unmistakable. Returning should restore the visitor's place in the list.
+
+- **Local edit** — `::ed Fix only the clipped film titles in the ticket list.` The brief keeps the current layout
+  and calls out a long title at the narrowest supported width with enlarged text.
+- **Reference** — `::ed Match the ticket detail view in ticket.png.` Design preserves the reference and visible
+  proportions. Say when an image is just inspiration. [Image support](hosts.md) depends on the host.
+- **Critique** — `::ed Why do visitors miss the ticket button?` The result stays a question for the agent.
+
+For UI changes, Design defaults to static checks. With [smoke](#checks-and-settings) enabled, the brief asks the
+agent to inspect the most demanding layout and interaction state in a single run. An explicit request in the draft
+takes priority. The Video preview setting has no effect on Design.
 
 ### Video
 

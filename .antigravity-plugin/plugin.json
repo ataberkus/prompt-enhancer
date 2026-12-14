@@ -1,6 +1,6 @@
 {
   "name": "prompt-enhancer",
   "displayName": "Prompt Enhancer",
-  "version": "0.12.0",
-  "description": "Fills gaps in coding prompts and preserves ready drafts (::e / /enhance-full, ::ef / /enhance-fast, ::em / /enhance-max, ::ev / /enhance-video for code-driven films and motion design)."
+  "version": "0.13.0",
+  "description": "Fills gaps in coding prompts and preserves ready drafts (::e / /enhance-full, ::ef / /enhance-fast, ::em / /enhance-max, ::ev / /enhance-video for films, ::ed / /enhance-design for UI/UX)."
 }

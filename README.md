@@ -10,6 +10,10 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | Full | Cover the whole workflow, including affected callers and error recovery. | **Alt+E** | `::e` |
 | Max | Go beyond Full with distinctive features and tougher quality checks, within your scope. | **Alt+Shift+M** | `::em` |
 | [Video](docs/modes.md#video) | Plan a code-driven film or animation with consistent art direction, timed shots and motion. | **Alt+Shift+V** | `::ev` |
+| [Design](docs/modes.md#design) | Shape a web or mobile interface around a clear visual hierarchy and accessible interactions. | **Alt+Shift+D** | `::ed` |
+
+Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
+Review what people see first, how they open a ticket and how a long film title fits on a small screen.
 
 Try `::ev Create a silent 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.`
 Review the proposed concept and sequence before sending the prompt to your coding agent.
@@ -17,7 +21,7 @@ For [preview renders before export](docs/modes.md#video-review), set `PROMPT_ENH
 
 ## Install and try it
 
-Download the [source](https://github.com/ataberkus/prompt-enhancer/archive/refs/heads/master.zip) or clone the repository. Replace `/path/to/prompt-enhancer` with the folder you unpacked or cloned. Use a signed-in CLI. All hosts except omp and its Tern integration need Node.js 20+.
+On GitHub, select the branch you want and choose **Code → Download ZIP**, or clone that branch. Replace `/path/to/prompt-enhancer` with the folder you unpacked or cloned. Use a signed-in CLI. All hosts except omp and its Tern integration need Node.js 20+.
 
 | Host | Install or try | First use |
 | --- | --- | --- |

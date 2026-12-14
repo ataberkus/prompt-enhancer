@@ -1,5 +1,5 @@
 // Antigravity IDE (VS Code-compatible) front end: Alt+E rewrites the selected draft (or an InputBox draft for the
-// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max, Alt+Shift+V with video.
+// Agent sidebar) with the enhancer (full mode), Alt+Shift+E with fast, Alt+Shift+M with max, Alt+Shift+V with video, Alt+Shift+D with design.
 // Pressing the shortcut again restores the original draft or cancels a running enhance.
 // IDE check settings reach the run through the corresponding CHECK_ENV variables.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -37,6 +37,7 @@ export const COMMANDS = {
 	fast: 'promptEnhancer.enhanceFast',
 	max: 'promptEnhancer.enhanceMax',
 	video: 'promptEnhancer.enhanceVideo',
+	design: 'promptEnhancer.enhanceDesign',
 	cancel: 'promptEnhancer.cancel',
 	menu: 'promptEnhancer.menu',
 };
@@ -51,6 +52,7 @@ const KEY_LABEL = {
 	'alt+shift+e': 'Alt+Shift+E',
 	'alt+shift+m': 'Alt+Shift+M',
 	'alt+shift+v': 'Alt+Shift+V',
+	'alt+shift+d': 'Alt+Shift+D',
 };
 
 export function resolveConfig(vscode, env = process.env, overrides = {}) {
@@ -247,7 +249,7 @@ export function activateWith(context, vscode, {
 		return vscode.window.showInputBox({
 			title: `Prompt Enhancer: ${M.title}`,
 			prompt: `Enter your prompt draft (${M.what}). Result is copied to the clipboard for Antigravity Agent chat.`,
-			placeHolder: M.mode === 'video' ? 'e.g. create a silent 20-second headphone ad using only code' : 'e.g. add rate limiting to the upload endpoint',
+			placeHolder: 'e.g. ' + (modes[M.mode].example ?? 'add rate limiting to the upload endpoint'),
 			value: prefill || undefined,
 			ignoreFocusOut: true,
 		});
@@ -382,6 +384,7 @@ export function activateWith(context, vscode, {
 			{ label: '$(zap) Enhance (fast)', description: 'Alt+Shift+E — fill essential gaps only', action: 'mode', mode: 'fast' },
 			{ label: '$(star-full) Enhance (max)', description: 'Alt+Shift+M — distinctive features within scope', action: 'mode', mode: 'max' },
 			{ label: '$(play) Enhance (video)', description: 'Alt+Shift+V — art direction, motion and timing', action: 'mode', mode: 'video' },
+			{ label: '$(paintcan) Enhance (design)', description: 'Alt+Shift+D — visual hierarchy and responsive UI/UX', action: 'mode', mode: 'design' },
 			{ label: `$(gear) Switch Engine`, description: `current: ${cfg.engine}`, action: 'engine' },
 			{ label: `$(symbol-property) Set Model Override`, description: `current: ${cfg.model || 'auto'}`, action: 'model' },
 			...history.map((h, i) => ({

@@ -21,6 +21,9 @@ export const files = {
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
 	systemVideo: path.join(here, 'system-video.md'),
+	systemDesign: path.join(here, 'system-design.md'),
+	visual: path.join(here, 'visual-design.md'),
+	interaction: path.join(here, 'interaction-design.md'),
 	coding: path.join(here, 'coding.md'),
 	creative: path.join(here, 'creative-direction.md'),
 	motion: path.join(here, 'motion.md'),
@@ -73,30 +76,42 @@ export function checks({ tests = false, smoke = false } = {}) {
 const KEEP_DRAFT = '<keep-draft/>';
 const APPEND_DRAFT = '<append-to-draft/>';
 
-const productParts = { reach: files.reach, product: files.product };
-const videoParts = {
-	creative: files.creative, cinematography: files.cinematography, motion: files.motion,
-	audio: files.audio, quality: files.quality,
+const codingBrief = {
+	wrapper: files.coding,
+	goal: 'an open product',
+	detail: "For bounded work lead with the highest-risk omission. Use one short contrast per independent risk, often one to three sentences total. Don't turn edge cases into new features.",
+};
+const productBrief = { ...codingBrief, parts: { reach: files.reach, product: files.product } };
+const videoBrief = {
+	parts: {
+		creative: files.creative, cinematography: files.cinematography, motion: files.motion,
+		audio: files.audio, quality: files.quality,
+	},
+	goal: 'the viewer’s experience in an open creative brief',
+	detail: 'Give an open piece room for a vivid sequence. Keep targeted edits brief and local.',
+	review: ({ videoReview }) => videoReview
+		? text(files.review).trimEnd()
+		: 'Use the requested output or an allowed smoke run for review. Only ask for extra preview renders if the user requests them.',
+};
+const designBrief = {
+	parts: { visual: files.visual, interaction: files.interaction },
+	goal: 'the usability and visual identity of an open design',
+	detail: 'Describe one coherent design direction for open work. Keep a local correction brief and specific.',
+	review: ({ smoke }) => smoke
+		? 'For UI changes, use the single permitted smoke run to inspect the most demanding layout and interaction state. Check the result against the visual brief, correct issues and stop what was started.'
+		: 'For UI changes, use static layout and style checks. Only request a live visual check or screenshots if the user explicitly asks for them.',
 };
 
-function promptMode(file, lookups, { parts = {}, seconds = 240 } = {}) {
-	const video = file === files.systemVideo;
+function promptMode(file, lookups, { brief = codingBrief, seconds = 240 } = {}) {
 	return {
 		lookups, seconds,
 		prompt(opts = checkOptions()) {
-			const fragments = Object.fromEntries(Object.entries(parts).map(([name, path]) => [name, text(path).trimEnd()]));
-			if (video) {
-				fragments.review = opts.videoReview
-					? text(files.review).trimEnd()
-					: 'Use the requested output or an allowed smoke run for review. Only ask for extra preview renders if the user requests them.';
-			}
+			const fragments = Object.fromEntries(Object.entries(brief.parts ?? {}).map(([name, path]) => [name, text(path).trimEnd()]));
+			if (brief.review) fragments.review = brief.review(opts);
 			const mode = fill(text(file), fragments).trimEnd();
 			return fill(text(files.principle), {
-				goal: video ? 'the viewer’s experience in an open creative brief' : 'an open product',
-				detail: video
-					? 'Give an open piece room for a vivid sequence. Keep targeted edits brief and local.'
-					: "For bounded work lead with the highest-risk omission. Use one short contrast per independent risk, often one to three sentences total. Don't turn edge cases into new features.",
-				guidance: video ? mode : fill(text(files.coding), { mode }).trimEnd(),
+				goal: brief.goal, detail: brief.detail,
+				guidance: brief.wrapper ? fill(text(brief.wrapper), { mode }).trimEnd() : mode,
 				lookups, keep: KEEP_DRAFT, append: APPEND_DRAFT, checks: checks(opts),
 			});
 		},
@@ -105,7 +120,7 @@ function promptMode(file, lookups, { parts = {}, seconds = 240 } = {}) {
 
 export const modes = {
 	full: {
-		...promptMode(files.system, 9, { parts: productParts }),
+		...promptMode(files.system, 9, { brief: productBrief }),
 		key: 'alt+e', command: 'enhance-full', marker: '::e', verb: 'Enhancing', title: 'Enhance',
 		what: 'a complete brief for the requested flow',
 	},
@@ -115,17 +130,31 @@ export const modes = {
 		what: 'a lean prompt with only essential gaps filled',
 	},
 	max: {
-		...promptMode(files.systemMax, 12, { parts: productParts, seconds: 480 }),
+		...promptMode(files.systemMax, 12, { brief: productBrief, seconds: 480 }),
 		key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
 		what: 'a focused brief with distinctive features where scope allows',
 	},
 	video: {
-		...promptMode(files.systemVideo, 12, { parts: videoParts, seconds: 480 }),
+		...promptMode(files.systemVideo, 12, { brief: videoBrief, seconds: 480 }),
 		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
 		what: 'a creative brief for code-driven video with art direction, motion, timing and sound where relevant',
+		example: 'create a silent 20-second headphone ad using only code',
+	},
+	design: {
+		...promptMode(files.systemDesign, 12, { brief: designBrief, seconds: 480 }),
+		key: 'alt+shift+d', command: 'enhance-design', marker: '::ed', verb: 'Developing design brief', title: 'Enhance (design)',
+		what: 'a UI/UX brief with art direction, visual hierarchy and responsive interactions',
+		example: 'design a mobile ticket wallet for a film festival',
 	},
 };
 export const MARKERS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.marker, id]));
+
+// Empty submissions stay in the host. Show the spelling it accepts and an example in the selected mode.
+export function draftHint(mode = 'full', sigil = '/') {
+	const { marker, command, example = 'fix the login redirect' } = modes[mode];
+	return `Write a prompt after ${marker} or ${sigil}${command}. Try \`${marker} ${example}\`.`;
+}
+
 // guard.mjs runs inside the omp child and antigravity-guard.mjs inside agy, so they get their limit/counter through the environment.
 export const LOOKUP_LIMIT_ENV = 'PROMPT_ENHANCER_LOOKUP_LIMIT';
 export const GUARD_COUNTER_ENV = 'PROMPT_ENHANCER_GUARD_COUNTER';

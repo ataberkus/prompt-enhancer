@@ -1,0 +1,6 @@
+interface:
+  display_name: "Enhance (design)"
+  short_description: "Plan a distinctive, accessible interface (same as ::ed)"
+  default_prompt: "$enhance-design "
+policy:
+  allow_implicit_invocation: false

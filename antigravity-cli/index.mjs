@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { isEntry } from '../core/entry.mjs';
 import {
 	BIN_ENV, MARKERS, antigravityTranscriptMessages, antigravityTranscriptModel, appendMissingImages, codexAuthHint, copyToClipboard,
-	draftImages as coreDraftImages, engines, findAntigravityBin, findCodexBin, parseDraft, parseSlashCommand, runEnhance,
+	draftHint, draftImages as coreDraftImages, engines, findAntigravityBin, findCodexBin, parseDraft, parseSlashCommand, runEnhance,
 } from '../core/enhance.mjs';
 
 export { MARKERS, copyToClipboard, parseDraft };
@@ -61,10 +61,7 @@ export function enhancedOutput(text, images = []) {
 	return block(appendMissingImages(text, images), { isError: false });
 }
 
-export const emptyOutput = () => block(
-	'Write a prompt after ::e (::ef: fast, ::em: max, ::ev: video) or /enhance-full (/enhance-fast, /enhance-max, /enhance-video) first, e.g. `::e fix the login redirect`.',
-	{ isError: true },
-);
+export const emptyOutput = mode => block(draftHint(mode), { isError: true });
 
 export function failedOutput(e, draft = '', env = process.env) {
 	const suffix = draft ? `\n\nOriginal draft:\n${draft}` : '';
@@ -111,7 +108,7 @@ export async function main() {
 	const { mode, draft } = req;
 
 	let out;
-	if (!draft) out = emptyOutput();
+	if (!draft) out = emptyOutput(mode);
 	else {
 		const ctl = new AbortController();
 		for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => ctl.abort());

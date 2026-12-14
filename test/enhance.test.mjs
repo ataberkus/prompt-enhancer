@@ -11,8 +11,8 @@ const ADD_TESTS = /the agent adds tests for the new behaviour, and a regression 
 const SMOKE = /the agent may run the app once/;
 const sharedSettings = [{}, { tests: true }, { smoke: true }, { tests: true, smoke: true }];
 
-test('max and video get the longer prompt deadline in both CLIs', () => {
-	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480], ['video', 480]]) {
+test('max, video and design get the longer prompt deadline in both CLIs', () => {
+	for (const [mode, seconds] of [['fast', 240], ['full', 240], ['max', 480], ['video', 480], ['design', 480]]) {
 		assert.ok(ompArgs({ mode }).includes(`--max-time=${seconds}`), mode);
 		const args = antigravityArgs({ mode });
 		assert.equal(args[args.indexOf('--print-timeout') + 1], `${seconds}s`, mode);
@@ -21,7 +21,7 @@ test('max and video get the longer prompt deadline in both CLIs', () => {
 
 // Every placeholder is filled, whatever the settings; a {{name}} without a part would reach the model as is.
 test('mode prompts: no placeholder is left in any mode with any settings', () => {
-	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max', 'video']);
+	assert.deepEqual(Object.keys(modes), ['full', 'fast', 'max', 'video', 'design']);
 	for (const [id, m] of Object.entries(modes)) {
 		for (const opts of sharedSettings) {
 			for (const videoReview of [false, true]) {
@@ -62,7 +62,7 @@ test('checkOptions parses independent test, smoke and video review flags', () =>
 	}
 });
 
-test('staged video previews do not enable app smoke runs, add tests or change software prompts', () => {
+test('staged video previews do not enable app smoke runs, add tests or change other modes', () => {
 	for (const opts of sharedSettings) {
 		const enabled = { ...opts, videoReview: true };
 		const video = modes.video.prompt(enabled);
@@ -70,23 +70,39 @@ test('staged video previews do not enable app smoke runs, add tests or change so
 		assert.match(video, opts.smoke ? SMOKE : NO_SMOKE);
 		assert.match(video, opts.tests ? ADD_TESTS : NO_TESTS);
 		assert.doesNotMatch(modes.video.prompt(opts), /low-resolution/i);
-		for (const id of ['fast', 'full', 'max']) assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
+		for (const id of ['fast', 'full', 'max', 'design']) assert.equal(modes[id].prompt(enabled), modes[id].prompt(opts), id);
+	}
+});
+
+function enginePrompts(mode, checks) {
+	const request = { mode, checks, lookups: 'counter' };
+	const claude = claudeArgs(request);
+	const codex = codexArgs(request).find(arg => arg.startsWith('developer_instructions='));
+	return {
+		omp: ompArgs(request).find(arg => arg.startsWith('--system-prompt=')),
+		claude: claude[claude.indexOf('--system-prompt') + 1],
+		codex: JSON.parse(codex.slice('developer_instructions='.length)),
+		antigravity: JSON.parse(antigravityInput('<draft>Bir taslak.</draft>', [], mode, checks)).message.content,
+	};
+}
+
+test('all engine payloads include the selected design review policy without video instructions', () => {
+	for (const smoke of [false, true]) {
+		const checks = checkOptions({ PROMPT_ENHANCER_SMOKE: String(smoke), PROMPT_ENHANCER_VIDEO_REVIEW: 'yes' });
+		for (const [engine, prompt] of Object.entries(enginePrompts('design', checks))) {
+			assert.match(prompt, /visual hierarchy/i, engine);
+			assert.match(prompt, /responsive composition/i, engine);
+			assert.equal(prompt.includes('static layout and style checks'), !smoke, engine);
+			assert.equal(prompt.includes('single permitted smoke run'), smoke, engine);
+			assert.doesNotMatch(prompt, /low-resolution|storyboard/i, engine);
+		}
 	}
 });
 
 test('all engine payloads include the selected video review policy and keep visual direction', () => {
 	for (const value of ['off', 'yes']) {
 		const checks = checkOptions({ PROMPT_ENHANCER_VIDEO_REVIEW: value });
-		const request = { mode: 'video', checks, lookups: 'counter' };
-		const claude = claudeArgs(request);
-		const codex = codexArgs(request).find(arg => arg.startsWith('developer_instructions='));
-		const prompts = {
-			omp: ompArgs(request).find(arg => arg.startsWith('--system-prompt=')),
-			claude: claude[claude.indexOf('--system-prompt') + 1],
-			codex: JSON.parse(codex.slice('developer_instructions='.length)),
-			antigravity: JSON.parse(antigravityInput('<draft>Bir film yap.</draft>', [], 'video', checks)).message.content,
-		};
-		for (const [engine, prompt] of Object.entries(prompts)) {
+		for (const [engine, prompt] of Object.entries(enginePrompts('video', checks))) {
 			assert.equal(/low-resolution/i.test(prompt), value === 'yes', engine);
 			for (const subject of [/storyboard/i, /visual identity/i, /simulation/i, /foley/i, /weakest beat/i, /source-only/i]) {
 				assert.match(prompt, subject, `${engine} missing ${subject}`);
@@ -96,7 +112,7 @@ test('all engine payloads include the selected video review policy and keep visu
 });
 
 test('mode prompts: repository lookup budgets agree with the enforced limits', () => {
-	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12, video: 12 });
+	assert.deepEqual(Object.fromEntries(Object.entries(modes).map(([id, m]) => [id, m.lookups])), { full: 9, fast: 6, max: 12, video: 12, design: 12 });
 	for (const [id, m] of Object.entries(modes)) {
 		assert.match(m.prompt({}), new RegExp(`at most ${m.lookups} tool calls`), id);
 	}
@@ -142,7 +158,7 @@ test('video uses its own creative brief and keeps common draft controls', () => 
 	assert.match(video, /<keep-draft\/>/);
 	assert.match(video, /<append-to-draft\/>/);
 	assert.doesNotMatch(video, /## Reach|## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total/);
-	for (const id of ['fast', 'full', 'max']) assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
+	for (const id of ['fast', 'full', 'max', 'design']) assert.doesNotMatch(modes[id].prompt({}), /signature moment/i);
 });
 
 test('only a complete leading video trigger selects the mode', () => {
@@ -153,6 +169,30 @@ test('only a complete leading video trigger selects the mode', () => {
 	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-video'), { mode: 'video', draft: '' });
 	for (const s of ['::event', '::evx draft', 'try ::ev now', '::ev: video']) assert.equal(parseDraft(s), null);
 	for (const s of ['/enhance-videos', '/enhance-video-x', '$enhance-video', '/enhance-unknown']) assert.equal(parseSlashCommand(s), null);
+});
+
+test('design preserves references and requires a complete leading trigger', () => {
+	const draft = 'Yalnızca ödeme ekranı.\n[Image #1]';
+	const expected = { mode: 'design', draft };
+	assert.deepEqual(parseDraft(' ::ed\n' + draft + ' '), expected);
+	assert.deepEqual(parseDraft('::ed'), { mode: 'design', draft: '' });
+	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-design ' + draft), expected);
+	assert.deepEqual(parseSlashCommand('/enhance-design'), { mode: 'design', draft: '' });
+	for (const s of ['::edit now', '::edx', 'try ::ed', '::ed:']) assert.equal(parseDraft(s), null);
+	for (const s of ['/enhance-designer', '/enhance-design-extra', '$enhance-design']) assert.equal(parseSlashCommand(s), null);
+});
+
+test('design gives visual direction and limits UI inspection to the selected smoke policy', () => {
+	for (const opts of sharedSettings) {
+		const brief = modes.design.prompt(opts);
+		assert.match(brief, /visual hierarchy/i);
+		assert.match(brief, /typography/i);
+		assert.match(brief, /reduced motion/i);
+		assert.match(brief, /<keep-draft\/>/);
+		assert.match(brief, /<append-to-draft\/>/);
+		assert.doesNotMatch(brief, /## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total|final render/);
+		assert.equal(/single permitted smoke run/i.test(brief), !!opts.smoke);
+	}
 });
 
 test('the former notest triggers stay retired', () => {

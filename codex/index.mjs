@@ -3,7 +3,7 @@
 // shows the result and copies it to the clipboard.
 import { isEntry } from '../core/entry.mjs';
 import {
-	BIN_ENV, CHILD_ENV, MARKERS, appendMissingImages, codexAuthHint, codexTranscriptMessages, codexTranscriptModel, copyToClipboard, engines,
+	BIN_ENV, CHILD_ENV, MARKERS, appendMissingImages, codexAuthHint, codexTranscriptMessages, codexTranscriptModel, copyToClipboard, draftHint, engines,
 	findAntigravityBin, findCodexBin, modes, parseDraft, parseSlashCommand, readCodexTranscript, resolveDraftWithImages, runEnhance,
 } from '../core/enhance.mjs';
 
@@ -65,7 +65,7 @@ export function enhancedOutput(text, images = [], { copied = false, mode = 'full
 	return block(`✨ ${what}. ${copied ? `Copied to the clipboard: ${PASTE}` : `Copy it from here: ${PASTE}`}\n\n${body}`);
 }
 
-export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max, ::ev: video) or $enhance-full ($enhance-fast, $enhance-max, $enhance-video) first, e.g. `::e fix the login redirect`.');
+export const emptyOutput = mode => block(draftHint(mode, '$'));
 
 export function failedOutput(e, draft = '', env = process.env) {
 	const suffix = draft ? `\n\nYour draft (not sent):\n${draft}` : '';
@@ -101,7 +101,7 @@ export async function main() {
 	const { mode, draft } = req;
 
 	let out;
-	if (!draft) out = emptyOutput();
+	if (!draft) out = emptyOutput(mode);
 	else {
 		const ctl = new AbortController();
 		for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => ctl.abort());

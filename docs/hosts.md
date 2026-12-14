@@ -27,8 +27,8 @@ omp plugin link /path/to/prompt-enhancer
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
 - `/enhance-full <prompt>`: same thing for a prompt you type after the command.
-- Try the [other modes](modes.md#modes) with **Alt+Shift+E** (`/enhance-fast`), **Alt+Shift+M** (`/enhance-max`)
-  or **Alt+Shift+V** (`/enhance-video`). Press the same key again to restore or cancel.
+- Try the [other modes](modes.md#modes) with **Alt+Shift+E** (`/enhance-fast`), **Alt+Shift+M** (`/enhance-max`),
+  **Alt+Shift+V** (`/enhance-video`) or **Alt+Shift+D** (`/enhance-design`). Press the same key again to restore or cancel.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 To request a preview before a final render in Video, start omp with [`PROMPT_ENHANCER_VIDEO_REVIEW=true`](modes.md#video-review).
@@ -61,8 +61,8 @@ claude plugin marketplace add /path/to/prompt-enhancer
 claude plugin install prompt-enhancer@prompt-enhancer
 ```
 
-The submit hook exits at once unless the prompt starts with `::e`, `::ef`, `::em` or `::ev`.
-The slash-command hook runs only for `/enhance-fast`, `/enhance-full`, `/enhance-max` and `/enhance-video`.
+The submit hook exits at once unless the prompt starts with `::e`, `::ef`, `::em`, `::ev` or `::ed`.
+The slash-command hook runs only for `/enhance-fast`, `/enhance-full`, `/enhance-max`, `/enhance-video` and `/enhance-design`.
 
 ### Using Claude Code
 
@@ -76,7 +76,8 @@ The slash-command hook runs only for `/enhance-fast`, `/enhance-full`, `/enhance
 - If the enhance fails or is cancelled, the message says so (`Enhance failed: …` / `Enhance cancelled.`) and shows your
   draft. Nothing is sent to Claude.
 - `::e` or `/enhance-full` with nothing after it only shows a reminder.
-- Use `::ef` / `/enhance-fast`, `::em` / `/enhance-max` or `::ev` / `/enhance-video` for the [other modes](modes.md#modes).
+- Use `::ef` / `/enhance-fast`, `::em` / `/enhance-max`, `::ev` / `/enhance-video` or `::ed` / `/enhance-design`
+  for the [other modes](modes.md#modes).
   Claude Code can show the plugin prefix, as in `/prompt-enhancer:enhance-video`.
 - Cloud sessions (an environment other than this computer) don't load locally installed plugins, so neither works there:
   `::e` goes to Claude as written and `/enhance-full` only says the hook didn't run.
@@ -130,17 +131,17 @@ codex plugin marketplace add C:\path\to\prompt-enhancer; codex plugin add prompt
 ```
 
 Then start `codex`, open `/hooks` and trust prompt-enhancer's `UserPromptSubmit` hook. It runs on every prompt but exits at
-once unless the prompt starts with `::e`, `::ef`, `::em`, `::ev` or an `enhance-*` skill.
+once unless the prompt starts with `::e`, `::ef`, `::em`, `::ev`, `::ed` or an `enhance-*` skill.
 
 ### Using Codex
 
 The plugin ships `.codex-plugin/plugin.json`, a `UserPromptSubmit` hook (`codex/hooks.json` → `codex/index.mjs`) and
-four skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
+five skills (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6.
 
-1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`, `$enhance-video`) followed by your
-   draft, e.g. `::e add rate limiting to the upload endpoint`. Codex CLI has no plugin slash commands, so the `/enhance-*`
-   names are skills, mentioned with `$`; `/enhance-full …` and `$prompt-enhancer:enhance-full …` are accepted too where a
-   Codex app lists skills in its slash menu.
+1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`, `::ed`) or `$enhance-full` (`$enhance-fast`, `$enhance-max`, `$enhance-video`,
+   `$enhance-design`) followed by your draft, e.g. `::e add rate limiting to the upload endpoint`.
+   In the Codex CLI, mention skills with `$`. Codex apps with a slash menu for skills can also accept
+   `/enhance-full …` or `$prompt-enhancer:enhance-full …`.
 2. The hook blocks the prompt, so the main conversation does not receive the draft, and a separate `codex exec` run rewrites it.
 3. The enhanced prompt is shown as the block message (`✨ Enhance (fast) · <model> · N lookups`) and copied to the
    clipboard. Paste it into the composer, edit it if you like, and send.
@@ -193,10 +194,10 @@ You can also enable it per workspace by adding an entry in `.agents/plugins.json
 ### Using Antigravity CLI
 
 Verified against Antigravity CLI (`agy`) 1.5.8. The plugin ships `.antigravity-plugin/plugin.json`, root `hooks.json`
-(`PreInvocation` + `PreToolUse`) and four skills (`skills/enhance-*/SKILL.md`).
+(`PreInvocation` + `PreToolUse`) and five skills (`skills/enhance-*/SKILL.md`).
 
-1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`, `/enhance-video`) followed by your draft,
-   e.g. `::e add rate limiting to the upload endpoint`.
+1. Start your prompt with `::e` (`::ef`, `::em`, `::ev`, `::ed`) or `/enhance-full` (`/enhance-fast`, `/enhance-max`, `/enhance-video`,
+   `/enhance-design`) followed by your draft, e.g. `::e add rate limiting to the upload endpoint`.
 2. The `PreInvocation` hook intercepts the turn before the model runs. Only the separate enhancement run receives your draft.
 3. The enhanced prompt is rendered inline (`metadata.user_markdown`, hidden from the model) and copied to the clipboard
    (`clip` on Windows, `pbcopy` on macOS, `wl-copy` or `xclip` on Linux). Paste it with Ctrl+V, edit if you like, and
@@ -247,7 +248,8 @@ Antigravity IDE (verified on 1.107.0, VS Code-based) loads the extension in `ant
 does not expose a public VS Code extension API to read or write the Agent sidebar's input box or read its active
 conversation transcript, the extension works in two ways:
 
-1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max, **Alt+Shift+V** video)
+1. **Selected text in an editor**: select your draft and press **Alt+E** (**Alt+Shift+E** fast, **Alt+Shift+M** max,
+   **Alt+Shift+V** video, **Alt+Shift+D** design)
    or run `Prompt Enhancer: Enhance` from the Command Palette. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
    place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
@@ -259,7 +261,7 @@ conversation transcript, the extension works in two ways:
 - **Same shortcut again**, before editing the result: restores your original draft (in the editor, or back to the
   clipboard for the input-box flow).
 - **Same shortcut (or clicking the status bar)** while running: cancels (`Enhance cancelled.`).
-- The IDE uses the same shortcuts as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`, `Alt+Shift+V`). On Windows/Linux
+- The IDE uses the same shortcuts as omp (`Alt+E`, `Alt+Shift+E`, `Alt+Shift+M`, `Alt+Shift+V`, `Alt+Shift+D`). On Windows/Linux
   `Alt+E` overrides the Edit menu mnemonic while focused. Rebind any conflicts in Keyboard Shortcuts.
 - **Conversation context**: reads recent turns and the active model when `PROMPT_ENHANCER_TRANSCRIPT`,
   `promptEnhancer.transcriptPath`, `.gemini/transcript.jsonl`, or a workspace-matching JSONL transcript under

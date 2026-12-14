@@ -113,6 +113,10 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	for (const command of ['::ev', '/enhance-video', '/prompt-enhancer:enhance-video']) {
 		assert.deepEqual(hookRequest({ lastUserInput: command + ' title sequence' }), { mode: 'video', draft: 'title sequence' });
 	}
+	for (const command of ['::ed', '/enhance-design', '/prompt-enhancer:enhance-design']) {
+		assert.deepEqual(hookRequest({ lastUserInput: command + ' gallery' }), { mode: 'design', draft: 'gallery' });
+	}
+	assert.match(emptyOutput('design').injectSteps[0].errorMessage.userMessage, /::ed.*\/enhance-design/);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-full fix login' }), { mode: 'full', draft: 'fix login' });
 	assert.equal(hookRequest({ lastUserInput: '/enhance-notest fix login' }), null);
 	assert.deepEqual(hookRequest({ lastUserInput: '/enhance-fast fix login' }), { mode: 'fast', draft: 'fix login' });
@@ -296,22 +300,28 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	assert.equal(clipboardText, 'build a music player');
 	assert.equal(infos.at(-1), 'Restored your draft to the clipboard.');
 
-	// Both the installed keybinding and the Quick Pick must run the video mode.
-	const { contributes } = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
-	const key = contributes.keybindings.find(b => b.key === 'alt+shift+v');
-	assert.equal(key?.command, 'promptEnhancer.enhanceVideo');
-	assert.ok(contributes.commands.some(c => c.command === key.command));
-	inputBoxValue = 'title sequence';
-	const requests = [];
-	enhanceFn = async ({ mode, draft }) => { requests.push({ mode, draft }); return 'Timed title sequence'; };
-	await registered.get(key.command)();
-	assert.match(infos.at(-1), /Alt\+Shift\+V/);
-	await registered.get(key.command)();
-	assert.equal(clipboardText, inputBoxValue);
-	vscode.window.showQuickPick = items => items.find(item => item.mode === 'video');
-	await registered.get(COMMANDS.menu)();
-	assert.deepEqual(requests, Array(2).fill({ mode: 'video', draft: inputBoxValue }));
-	await registered.get(key.command)();
+	// Both the installed keybinding and the Quick Pick must select and restore the same mode.
+	const { contributes, activationEvents } = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
+	for (const [id, letter, command] of [
+		['video', 'v', 'promptEnhancer.enhanceVideo'],
+		['design', 'd', 'promptEnhancer.enhanceDesign'],
+	]) {
+		const key = contributes.keybindings.find(b => b.key === 'alt+shift+' + letter);
+		assert.equal(key?.command, command);
+		assert.ok(contributes.commands.some(c => c.command === command));
+		assert.ok(activationEvents.includes('onCommand:' + command));
+		inputBoxValue = 'my ' + id + ' draft';
+		const requests = [];
+		enhanceFn = async ({ mode, draft }) => { requests.push({ mode, draft }); return 'Enhanced brief'; };
+		await registered.get(command)();
+		assert.ok(infos.at(-1).includes('Alt+Shift+' + letter.toUpperCase()));
+		await registered.get(command)();
+		assert.equal(clipboardText, inputBoxValue);
+		vscode.window.showQuickPick = items => items.find(item => item.mode === id);
+		await registered.get(COMMANDS.menu)();
+		assert.deepEqual(requests, Array(2).fill({ mode: id, draft: inputBoxValue }));
+		await registered.get(command)();
+	}
 
 	// 6. Error handling surfaces Enhance failed
 	inputBoxValue = 'broken';
@@ -349,6 +359,9 @@ test('packVsix creates a valid ZIP archive containing manifest, extension and co
 		'extension/antigravity/index.mjs',
 		'extension/core/enhance.mjs',
 		'extension/core/system-video.md',
+		'extension/core/system-design.md',
+		'extension/core/visual-design.md',
+		'extension/core/interaction-design.md',
 		'extension/core/audio-direction.md',
 		'extension/core/video-review.md',
 	]) {

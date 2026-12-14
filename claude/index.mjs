@@ -3,7 +3,7 @@
 // The hook blocks the submit and copies the result to the clipboard.
 import { readFileSync } from 'node:fs';
 import { isEntry } from '../core/entry.mjs';
-import { MARKERS, appendMissingImages, contentText, copyToClipboard, draftImages as coreDraftImages, parseDraft, parseSlashCommand, runEnhance } from '../core/enhance.mjs';
+import { MARKERS, appendMissingImages, contentText, copyToClipboard, draftHint, draftImages as coreDraftImages, parseDraft, parseSlashCommand, runEnhance } from '../core/enhance.mjs';
 
 export { MARKERS, copyToClipboard, parseDraft };
 export const ENV = { claude: 'PROMPT_ENHANCER_CLAUDE', model: 'PROMPT_ENHANCER_MODEL', effort: 'PROMPT_ENHANCER_EFFORT', token: 'PROMPT_ENHANCER_OAUTH_TOKEN' };
@@ -60,7 +60,7 @@ const block = (reason, keepDraft) => ({ decision: 'block', reason, hookSpecificO
 export function enhancedOutput(text, images = []) {
 	return block(appendMissingImages(text, images), false);
 }
-export const emptyOutput = () => block('Write a prompt after ::e (::ef: fast, ::em: max, ::ev: video) or /enhance-full (/enhance-fast, /enhance-max, /enhance-video) first, e.g. `::e fix the login redirect`.', true);
+export const emptyOutput = mode => block(draftHint(mode), true);
 export function failedOutput(e, env = process.env) {
 	if (e?.name === 'AbortError') return block('Enhance cancelled.', true);
 	// spawn without a shell finds claude.exe but not an npm claude.cmd shim on Windows, and reports only `spawn claude ENOENT`.
@@ -87,7 +87,7 @@ export async function main() {
 	const { mode, draft } = req;
 
 	let out;
-	if (!draft) out = emptyOutput();
+	if (!draft) out = emptyOutput(mode);
 	else {
 		const ctl = new AbortController();
 		for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => ctl.abort());

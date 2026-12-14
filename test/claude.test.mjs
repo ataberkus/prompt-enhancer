@@ -58,16 +58,19 @@ test('hookRequest picks the mode from the slash command, or from the marker on a
 	assert.equal(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: 'fix it' }), null);
 });
 
-test('Claude dispatches the namespaced video command and prefix to the same mode', () => {
-	const name = 'prompt-enhancer:enhance-video';
-	const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));
-	const matches = command => hooks.UserPromptExpansion.some(h => new RegExp(h.matcher).test(command));
-	assert.ok(matches(name));
-	assert.ok(!matches(name + 's'));
-	const expected = { mode: 'video', draft: 'title sequence' };
-	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: ' title sequence' }), expected);
-	assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: '::ev title sequence' }), expected);
-});
+for (const [mode, marker] of [['video', '::ev'], ['design', '::ed']]) {
+	test(`Claude dispatches the namespaced ${mode} command and prefix to the same mode`, () => {
+		const name = 'prompt-enhancer:enhance-' + mode;
+		const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url)));
+		const matches = command => hooks.UserPromptExpansion.some(h => new RegExp(h.matcher).test(command));
+		assert.ok(matches(name));
+		assert.ok(!matches(name + 's'));
+		const expected = { mode, draft: 'festival' };
+		assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: ' festival' }), expected);
+		assert.deepEqual(hookRequest({ hook_event_name: 'UserPromptSubmit', prompt: marker + ' festival' }), expected);
+		assert.ok(emptyOutput(mode).reason.includes(`${marker} or /enhance-${mode}`));
+	});
+}
 
 test('hook outputs always block; only a success hides the draft', () => {
 	assert.deepEqual(enhancedOutput('# Request\nx'), {

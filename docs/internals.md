@@ -22,12 +22,15 @@ Unresolved slots fail the run. The enhancer gets your draft and the last 6 turns
   `core/audio-direction.md` and `core/video-quality.md`. One model run chooses a direction and revises the brief.
   When `videoReview` is enabled, `core/video-review.md` adds [preview instructions](modes.md#video-review) for the
   coding agent. The enhancer keeps the same read-only tools, lookup limit and deadline.
+- `core/system-design.md` combines `core/visual-design.md` and `core/interaction-design.md`. Design uses the
+  existing `smoke` setting to choose between static checks and a single live UI check. The visual critique
+  happens in the same enhancement run.
 
-Max and video allow 480 s for prompt generation. Fast and full allow 240 s. The omp and Antigravity CLIs receive these limits
-directly. For every engine the parent stops the run after a further 30 s (510 s in max and video, 270 s otherwise). Shared host
+Max, video and design allow 480 s for prompt generation. Fast and full allow 240 s. The omp and Antigravity CLIs receive these limits
+directly. For every engine the parent stops the run after a further 30 s (510 s in max, video and design, 270 s otherwise). Shared host
 hooks allow 540 s.
 
-- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 9 lookups (6 in fast mode, 12 in max and video) and no `.env` files
+- **omp** (`omp -p`): only `read`, `grep` and `glob`, inside the repository, at most 9 lookups (6 in fast mode, 12 in max, video and design) and no `.env` files
   (`core/guard.mjs`); every discovery provider, MCP, memory and other tools are off (`core/overlay.yml`).
 - **Claude Code** (`claude -p`): only `Read`, `Grep` and `Glob`, with the same rules enforced by a `PreToolUse` hook
   (`core/claude-guard.mjs`). No settings files are loaded (`--setting-sources ''`), so no user hooks, plugins or MCP
@@ -57,7 +60,7 @@ session's model and Claude Code's default effort. In Codex it uses those variabl
 `PROMPT_ENHANCER_EFFORT`, or the session's model from `transcriptPath`; in Antigravity IDE it uses IDE settings or those
 environment variables.
 
-`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video', env, … })`,
+`core/enhance.mjs` has no host-specific code: `runEnhance({ engine: 'omp' | 'claude' | 'antigravity' | 'codex', mode: 'full' | 'fast' | 'max' | 'video' | 'design', env, … })`,
 where `env` may override `PROMPT_ENHANCER_TESTS`, `PROMPT_ENHANCER_SMOKE` and `PROMPT_ENHANCER_VIDEO_REVIEW` from `process.env`.
 `omp/index.mjs` (omp extension), `claude/index.mjs` (Claude Code `UserPromptSubmit` and `UserPromptExpansion` hook, wired
 up in `hooks/hooks.json`; `claude/commands/enhance-*.md`, declared as `commands` in `.claude-plugin/plugin.json`, define

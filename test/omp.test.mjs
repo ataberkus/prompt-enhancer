@@ -41,7 +41,7 @@ test('enhance keeps omp <IMG>/<VID> tags and shows the enhancer the image file a
 	}
 });
 
-test('omp exposes the video shortcut and command together', t => {
+test('omp exposes video and design shortcuts and commands', t => {
 	const shortcuts = new Map(), commands = new Map();
 	promptEnhancer({
 		setLabel() {},
@@ -51,4 +51,6 @@ test('omp exposes the video shortcut and command together', t => {
 	});
 	assert.equal(typeof shortcuts.get('alt+shift+v')?.handler, 'function');
 	assert.equal(typeof commands.get('enhance-video')?.handler, 'function');
+	assert.equal(typeof shortcuts.get('alt+shift+d')?.handler, 'function');
+	assert.equal(typeof commands.get('enhance-design')?.handler, 'function');
 });
