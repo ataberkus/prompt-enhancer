@@ -1,6 +1,6 @@
 {
   "name": "prompt-enhancer",
   "displayName": "Prompt Enhancer",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Fills gaps in coding prompts and preserves ready drafts. Use ::e (/enhance-full), ::ef (/enhance-fast), ::em (/enhance-max), ::ev (/enhance-video), ::ed (/enhance-design), ::eg (/enhance-game), ::ep (/enhance-polish), ::e3 (/enhance-3d)."
 }

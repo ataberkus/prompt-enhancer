@@ -18,7 +18,9 @@ export function enhanceEnv(env = process.env) {
 // hooks.json matches the plugin's namespaced commands on UserPromptExpansion.
 export function hookRequest(input) {
 	if (input?.hook_event_name !== 'UserPromptExpansion') return parseDraft(input?.prompt);
-	return { mode: parseSlashCommand(`/${input.command_name ?? ''}`)?.mode ?? 'full', draft: String(input.command_args ?? '').trim() };
+	const command = parseSlashCommand(`/${input.command_name ?? ''}`);
+	if (!command || command.draft) return null;
+	return { mode: command.mode, draft: String(input.command_args ?? '').trim() };
 }
 
 export const draftImages = (draft, cwd) => coreDraftImages(draft, cwd, { hostName: 'Claude Code', examplePrefix: '::e' });

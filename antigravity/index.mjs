@@ -185,6 +185,12 @@ function endPositionFor(start, text) {
 		: { line: start.line + lines.length - 1, character: lines.at(-1).length };
 }
 
+// The editor can leave the new text selected or collapse the selection at its end.
+function matchesTarget(selection, range) {
+	const same = (a, b) => a.line === b.line && a.character === b.character;
+	return same(selection.end, range.end) && (selection.isEmpty || same(selection.start, range.start));
+}
+
 let activeDeactivate = null;
 
 export function activateWith(context, vscode, {
@@ -194,7 +200,7 @@ export function activateWith(context, vscode, {
 	readTranscript = readTranscriptContext,
 } = {}) {
 	let job = null;
-	// last: { kind: 'editor', uri, range, draft, text } | { kind: 'clipboard', draft, text }
+	// Only the mode that produced this result can restore it.
 	let last = null;
 	let lastPendingDraft = '';
 	const history = [];
@@ -213,34 +219,33 @@ export function activateWith(context, vscode, {
 
 	const cancelRunning = () => {
 		if (!job) return false;
-		job.abort();
+		job.ctl.abort();
 		return true;
 	};
 
-	async function tryRestore(editor) {
-		if (!last) return false;
-		if (last.kind === 'editor' && editor && editor.document.uri.toString() === last.uri) {
-			const current = editor.document.getText(last.range);
-			if (current === last.text) {
-				const draft = last.draft;
-				const ok = await editor.edit(eb => eb.replace(last.range, draft));
-				if (ok) {
-					last = null;
-					vscode.window.showInformationMessage('Restored your draft.');
-					return true;
-				}
-			}
+	async function restoreClipboard(entry) {
+		if (job || last !== entry) return false;
+		const clip = await vscode.env.clipboard.readText();
+		// A notification may outlive its result, even when a later run produced identical text.
+		if (job || last !== entry || clip !== entry.text) return false;
+		await vscode.env.clipboard.writeText(entry.draft);
+		if (last === entry) last = null;
+		vscode.window.showInformationMessage('Restored your draft to the clipboard.');
+		return true;
+	}
+
+	async function tryRestore(editor, entry) {
+		if (entry.kind === 'clipboard') {
+			return (!editor || editor.selection.isEmpty) && restoreClipboard(entry);
 		}
-		if (last.kind === 'clipboard' && (!editor || editor.selection.isEmpty)) {
-			const clip = await vscode.env.clipboard.readText();
-			if (clip === last.text) {
-				await vscode.env.clipboard.writeText(last.draft);
-				last = null;
-				vscode.window.showInformationMessage('Restored your draft to the clipboard.');
-				return true;
-			}
+		if (!editor || editor.document.uri.toString() !== entry.uri || !matchesTarget(editor.selection, entry.range)) return false;
+		if (editor.document.getText(entry.range) !== entry.text) return false;
+		const ok = await editor.edit(eb => eb.replace(entry.range, entry.draft));
+		if (ok) {
+			if (last === entry) last = null;
+			vscode.window.showInformationMessage('Restored your draft.');
 		}
-		return false;
+		return ok;
 	}
 
 	async function inputBoxDraft(M) {
@@ -248,7 +253,8 @@ export function activateWith(context, vscode, {
 		if (!prefill) {
 			try {
 				const clip = String(await vscode.env.clipboard.readText() ?? '').trim();
-				if (clip && clip.length <= 2000 && clip !== last?.text) prefill = clip;
+				if (clip && clip === last?.text && last.mode !== M.mode) prefill = clip;
+				else if (clip && clip.length <= 2000 && clip !== last?.text) prefill = clip;
 			} catch {}
 		}
 		return vscode.window.showInputBox({
@@ -260,13 +266,21 @@ export function activateWith(context, vscode, {
 		});
 	}
 
+	function warnBusy() {
+		vscode.window.showWarningMessage(`An enhancement is already running. Press ${keyLabel(MODES[job.mode].key)} to cancel it.`);
+	}
+
 	async function runMode(id) {
-		if (cancelRunning()) return;
+		if (job) {
+			if (job.mode === id) cancelRunning();
+			else warnBusy();
+			return;
+		}
 		const M = MODES[id];
 		const keyHint = keyLabel(M.key);
 		const editor = vscode.window.activeTextEditor;
 
-		if (last && await tryRestore(editor)) return;
+		if (last?.mode === id && await tryRestore(editor, last)) return;
 
 		const hasSelection = Boolean(editor && !editor.selection.isEmpty);
 		let rawDraft, targetRange = null;
@@ -291,11 +305,14 @@ export function activateWith(context, vscode, {
 			return;
 		}
 
+		// Another shortcut may have started a run while the input box was open.
+		if (job) return warnBusy();
 		const cwd = workspaceCwd(vscode, editor);
 		let draft = rawDraft, images = [];
 		try {
 			({ draft, images } = resolveDraftWithImages(rawDraft, cwd, { readClipboardImage }));
 		} catch (e) {
+			if (!hasSelection) lastPendingDraft = rawDraft;
 			vscode.window.showWarningMessage(e.message);
 			return;
 		}
@@ -304,7 +321,12 @@ export function activateWith(context, vscode, {
 		const model = cfg.model || (cfg.engine === 'antigravity' ? transcript.model : undefined);
 
 		const ctl = new AbortController();
-		job = ctl;
+		job = { mode: id, ctl };
+		const finish = () => {
+			if (job?.ctl !== ctl) return;
+			job = null;
+			hideStatus();
+		};
 		const modelLabel = model || cfg.engine;
 		showStatus(`✨ ${M.verb} with ${modelLabel}… (${keyHint} cancels)`);
 
@@ -344,7 +366,10 @@ export function activateWith(context, vscode, {
 					const newRange = vscode.Range && vscode.Position
 						? new vscode.Range(targetRange.start, new vscode.Position(end.line, end.character))
 						: { start: targetRange.start, end };
-					last = { kind: 'editor', uri: editor.document.uri.toString(), range: newRange, draft: rawDraft, text: enhanced };
+					last = {
+						kind: 'editor', mode: id, uri: editor.document.uri.toString(), range: newRange,
+						draft: rawDraft, text: editor.document.getText(newRange),
+					};
 					await vscode.env.clipboard.writeText(enhanced);
 					vscode.window.showInformationMessage(`Prompt enhanced (and copied to clipboard). Press ${keyHint} to restore your draft.`);
 					return;
@@ -352,7 +377,10 @@ export function activateWith(context, vscode, {
 			}
 
 			await vscode.env.clipboard.writeText(enhanced);
-			last = { kind: 'clipboard', draft: rawDraft, text: enhanced };
+			const entry = { kind: 'clipboard', mode: id, draft: rawDraft, text: enhanced };
+			last = entry;
+			// The result is delivered. A non-modal notification must not keep the run active.
+			finish();
 			const action = await vscode.window.showInformationMessage(
 				`Prompt enhanced and copied to the clipboard. Paste into the Agent chat (Ctrl+V), or press ${keyHint} to restore your draft.`,
 				'Open Result',
@@ -362,21 +390,21 @@ export function activateWith(context, vscode, {
 				const doc = await vscode.workspace.openTextDocument({ content: enhanced, language: 'markdown' });
 				await vscode.window.showTextDocument(doc, { preview: false });
 			} else if (action === 'Restore Draft') {
-				await vscode.env.clipboard.writeText(rawDraft);
-				last = null;
-				vscode.window.showInformationMessage('Restored your draft to the clipboard.');
+				if (!await restoreClipboard(entry)) {
+					vscode.window.showWarningMessage('A newer result or clipboard change prevented restoring this draft.');
+				}
 			}
 		} catch (e) {
+			finish();
 			lastPendingDraft = rawDraft;
 			if (e?.name === 'AbortError') {
 				vscode.window.showInformationMessage('Enhance cancelled.');
 			} else {
 				const action = await vscode.window.showErrorMessage(formatError(e, cfg, env), 'Copy Original Draft');
-				if (action === 'Copy Original Draft') await vscode.env.clipboard.writeText(rawDraft);
+				if (action === 'Copy Original Draft' && !job && lastPendingDraft === rawDraft) await vscode.env.clipboard.writeText(rawDraft);
 			}
 		} finally {
-			if (job === ctl) job = null;
-			hideStatus();
+			finish();
 		}
 	}
 
@@ -431,6 +459,7 @@ export function activateWith(context, vscode, {
 			return;
 		}
 		if (picked.action === 'history') {
+			if (last?.kind === 'clipboard') last = null;
 			await vscode.env.clipboard.writeText(picked.entry.enhanced);
 			const action = await vscode.window.showInformationMessage('Copied enhanced prompt to clipboard.', 'Open Result');
 			if (action === 'Open Result') {

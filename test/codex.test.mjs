@@ -13,8 +13,11 @@ for (const [mode, { marker }] of Object.entries(modes)) {
 		}
 		assert.equal(hookRequest({ prompt: `$${name}s festival` }), null);
 		assert.ok(emptyOutput(mode).reason.includes(`${marker} or $${name}`));
-		const jsonl = [...prompts, 'Keep the logo'].map(message =>
+		const foreign = ['$other:' + name + ' test', '/other:' + name + ' test'];
+		for (const prompt of foreign) assert.equal(hookRequest({ prompt }), null);
+		const keep = [...foreign, 'Keep the logo'];
+		const jsonl = [...prompts, ...keep].map(message =>
 			JSON.stringify({ type: 'event_msg', payload: { type: 'user_message', message } })).join('\n');
-		assert.deepEqual(transcriptMessages(jsonl), [{ role: 'user', text: 'Keep the logo' }]);
+		assert.deepEqual(transcriptMessages(jsonl), keep.map(text => ({ role: 'user', text })));
 	});
 }

@@ -111,6 +111,7 @@ test('antigravity-cli hookRequest, transcript parsing and outputs', t => {
 	assert.deepEqual(hookRequest({ lastUserInput: '::ef fix login' }), { mode: 'fast', draft: 'fix login' });
 	assert.deepEqual(hookRequest({ lastUserInput: '::em music player' }), { mode: 'max', draft: 'music player' });
 	for (const [mode, { marker, command }] of Object.entries(modes)) {
+		assert.equal(hookRequest({ lastUserInput: '/another-plugin:' + command + ' festival' }), null);
 		for (const trigger of [marker, '/' + command, '/prompt-enhancer:' + command]) {
 			assert.deepEqual(hookRequest({ lastUserInput: trigger + ' festival' }), { mode, draft: 'festival' });
 		}
@@ -212,7 +213,11 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 		window: {
 			activeTextEditor: {
 				document: { uri: { toString: () => 'file:///draft.md' }, getText: () => editorText },
-				get selection() { return { isEmpty: selectionEmpty, start: { line: 0, character: 0 }, end: { line: 0, character: editorText.length } }; },
+				get selection() {
+					const lines = editorText.split('\n');
+					const end = { line: lines.length - 1, character: lines.at(-1).length };
+					return { isEmpty: selectionEmpty, start: selectionEmpty ? end : { line: 0, character: 0 }, end };
+				},
 				edit: async fn => { fn({ replace: (_r, txt) => { editorText = txt; } }); return true; },
 			},
 			createStatusBarItem: () => ({
@@ -274,6 +279,9 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	});
 	const running = registered.get(COMMANDS.max)();
 	await ready;
+	await registered.get(COMMANDS.video)();
+	assert.equal(aborted, false);
+	assert.match(warns.at(-1), /Alt\+Shift\+M/);
 	await registered.get(COMMANDS.max)();
 	await running;
 	assert.equal(aborted, true);

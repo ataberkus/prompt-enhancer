@@ -90,8 +90,10 @@ virtual `B:\~BUN\…` path as `argv[1]`, and a throw there would fail the omp ex
 npm test
 ```
 
-`npm test` runs the plugin tests. The [recorded A/B studies](../benchmarks/) are separate: recounting them
-doesn't need model credentials, and browser replays run outside this checkout.
+`npm test` runs the offline plugin tests. Preview five Turkish examples with `npm run test:live -- --list`.
+`npm run test:live` uses your signed-in CLI for up to five billable enhancements and saves prompts and checklists
+in `.prompt-enhancer-results/`. See the [Turkish test guide](testing-tr.md) for single-mode and engine options.
+Recounting the [recorded A/B studies](../benchmarks/) doesn't need model credentials. Browser replays run outside this checkout.
 
 The three software prompts also live in omp-companion in `companion/enhance-prompts.mjs`: `core/system-fast.md`, `core/system.md` and
 `core/system-max.md` are the `system` of its `ENHANCE_MODES` fast, full and max. Shared rules live in

@@ -6,16 +6,19 @@ Use the path to your local checkout in the commands below. For hosts that copy t
 
 [omp](#omp) · [Claude Code](#claude-code) · [Codex](#codex) · [Antigravity CLI](#antigravity-cli) · [Antigravity IDE](#antigravity-ide) · [Tern](#tern)
 
-| Mode | omp and IDE | Claude Code, Codex and agy | omp, Claude Code and agy | Codex skill |
-| --- | --- | --- | --- | --- |
-| Full | **Alt+E** | `::e` | `/enhance-full` | `$enhance-full` |
-| Fast | **Alt+Shift+E** | `::ef` | `/enhance-fast` | `$enhance-fast` |
-| Max | **Alt+Shift+M** | `::em` | `/enhance-max` | `$enhance-max` |
-| Video | **Alt+Shift+V** | `::ev` | `/enhance-video` | `$enhance-video` |
-| Design | **Alt+Shift+D** | `::ed` | `/enhance-design` | `$enhance-design` |
-| Game | **Alt+Shift+G** | `::eg` | `/enhance-game` | `$enhance-game` |
-| Polish | **Alt+Shift+P** | `::ep` | `/enhance-polish` | `$enhance-polish` |
-| 3D | **Alt+Shift+3** | `::e3` | `/enhance-3d` | `$enhance-3d` |
+| Mode | omp | Antigravity IDE | Claude Code, Codex and agy | omp, Claude Code and agy | Codex skill |
+| --- | --- | --- | --- | --- | --- |
+| Full | **Alt+E** | **Alt+E** | `::e` | `/enhance-full` | `$enhance-full` |
+| Fast | **Alt+Shift+E** | **Alt+Shift+E** | `::ef` | `/enhance-fast` | `$enhance-fast` |
+| Max | **Alt+Shift+M** | **Alt+Shift+M** | `::em` | `/enhance-max` | `$enhance-max` |
+| Video | **Alt+Shift+F** | **Alt+Shift+V** | `::ev` | `/enhance-video` | `$enhance-video` |
+| Design | **Alt+Shift+D** | **Alt+Shift+D** | `::ed` | `/enhance-design` | `$enhance-design` |
+| Game | **Alt+Shift+G** | **Alt+Shift+G** | `::eg` | `/enhance-game` | `$enhance-game` |
+| Polish | **Alt+Shift+R** | **Alt+Shift+P** | `::ep` | `/enhance-polish` | `$enhance-polish` |
+| 3D | **Alt+Shift+3** | **Alt+Shift+3** | `::e3` | `/enhance-3d` | `$enhance-3d` |
+
+The CLI hooks accept bare commands and commands qualified with `prompt-enhancer:` for the forms above.
+They leave commands addressed to other plugins alone.
 
 ## omp
 
@@ -38,8 +41,10 @@ omp plugin link /path/to/prompt-enhancer
 - **Alt+E** again, before you edit the result: puts your original draft back.
 - **Alt+E** while it runs: cancels.
 - `/enhance-full <prompt>`: same thing for a prompt you type after the command.
-- The [mode table](modes.md#modes) lists each shortcut and its slash command. Press the same key again to restore
-  or cancel.
+- Press the same mode's shortcut to restore an unchanged result or cancel a running enhancement. A different
+  shortcut processes the completed result in the new mode. During a run it shows which shortcut cancels the run.
+- Video uses **Alt+Shift+F** and Polish uses **Alt+Shift+R**. omp reserves **Alt+Shift+V** for raw paste and
+  **Alt+Shift+P** for plan mode.
 
 If you change the composer while an enhance is running, you're asked before your text is replaced.
 To request a preview before a final render in Video, start omp with [`PROMPT_ENHANCER_VIDEO_REVIEW=true`](modes.md#video-review).
@@ -163,6 +168,8 @@ one skill per mode (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6
 - **Images**: write existing image paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`); they are
   attached with `--image` and kept in the result. A pasted `[Image #N]` is saved from the clipboard into a gitignored
   `.prompt-enhancer-tmp/` folder when the clipboard still holds it; otherwise you are asked for a file path.
+  You can refer to the same number more than once. Different numbers stop the request before the clipboard image
+  is read. Use a separate path for each image, e.g. `::ed Take colours from palette.png and layout from layout.png`.
 - **The hook needs trust**: Codex skips plugin hooks until you review them. Open `/hooks` once after installing and trust
   prompt-enhancer's hook; until then `$enhance-*` answers that the hook didn't run.
 - **Binary discovery**: `PROMPT_ENHANCER_CODEX`, then the native binary of the npm package Codex runs from, `codex` on
@@ -264,10 +271,13 @@ conversation transcript, the extension works in two ways:
    input box for your draft. The enhanced prompt is copied to the clipboard (`Ctrl+V` into the Agent chat) and a
    notification offers **Open Result** (opens an untitled Markdown tab) and **Restore Draft**.
 
-- **Same shortcut again**, before editing the result: restores your original draft (in the editor, or back to the
-  clipboard for the input-box flow).
-- **Same shortcut (or clicking the status bar)** while running: cancels (`Enhance cancelled.`).
-- The IDE uses the [same shortcuts as omp](modes.md#modes). On Windows/Linux
+- To restore an unchanged result in the editor, press the same mode's shortcut with that result selected or
+  the cursor at its end. To refine the result in a different mode, select it and use the new mode's shortcut.
+- In the input-box flow the same shortcut restores the draft while its result is still on the clipboard.
+  Choosing another mode prefills the box with that result. You can use the next shortcut with the notification
+  still open. **Restore Draft** skips stale results and clipboard changes.
+- During a run, press the same shortcut or click the status bar to cancel. Other modes show a reminder.
+- In the IDE, Video uses **Alt+Shift+V** and Polish uses **Alt+Shift+P**. On Windows/Linux
   `Alt+E` overrides the Edit menu mnemonic while focused. Rebind any conflicts in Keyboard Shortcuts.
 - **Conversation context**: reads recent turns and the active model when `PROMPT_ENHANCER_TRANSCRIPT`,
   `promptEnhancer.transcriptPath`, `.gemini/transcript.jsonl`, or a workspace-matching JSONL transcript under
@@ -275,7 +285,8 @@ conversation transcript, the extension works in two ways:
 - **Images**: write image file paths in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`). Existing files
   are forwarded to the enhancer and kept in the result. If a draft contains `[Image #N]` and an image is on the
   clipboard, it is saved to a gitignored `.prompt-enhancer-tmp/` folder in the workspace; otherwise a warning asks for a
-  file path.
+  file path. Use separate paths for different images. Multiple distinct marker numbers stop the enhancement
+  before it reads an image from the clipboard.
 - **Quick Pick & History**: run `Prompt Enhancer: Quick Pick & History` from the Command Palette to launch a mode,
   switch engine or model, or re-open/copy recent enhanced prompts from the current session.
 - **Settings**: configure `promptEnhancer.engine` (`antigravity`, `claude`, `omp`, `codex`), `promptEnhancer.binary`,
@@ -299,7 +310,7 @@ omp's composer.
 - **omp**: open an agent block (**New agent block**, ⇧⌘A / Ctrl+Shift+A; its command is `omp` unless you changed it) or run
   `omp` in a shell pane. Tern draws omp's composer natively; the keys, slash commands, restore, cancel and attachment chips
   work as in a terminal. If Tern or another plugin intercepts a shortcut, use the matching slash command.
-  For example, `/enhance-video <prompt>` also works when **Alt+Shift+V** is taken.
+  For example, `/enhance-video <prompt>` also works when **Alt+Shift+F** is taken.
 - The enhancer runs with the omp binary of the session it was started from, Tern's managed omp (**Install omp** in the
   palette) included, so it never depends on which `omp` is on `PATH`.
 - Closing an agent block (or Tern stopping it) while an enhance runs cancels the enhance.

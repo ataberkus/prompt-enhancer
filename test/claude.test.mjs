@@ -49,6 +49,8 @@ test('parseDraft takes the text after a leading mode marker and ignores other pr
 
 test('hookRequest picks the mode from the slash command, or from the marker on a submit', () => {
 	const expand = (name, args) => hookRequest({ hook_event_name: 'UserPromptExpansion', command_name: name, command_args: args });
+	assert.equal(expand('another-plugin:enhance-game', 'test'), null);
+	assert.equal(expand('prompt-enhancer:enhance-unknown', 'test'), null);
 	assert.deepEqual(expand('prompt-enhancer:enhance-full', ' fix it '), { mode: 'full', draft: 'fix it' });
 	assert.deepEqual(expand('prompt-enhancer:enhance-fast', 'fix it'), { mode: 'fast', draft: 'fix it' });
 	assert.deepEqual(expand('prompt-enhancer:enhance-fast'), { mode: 'fast', draft: '' });

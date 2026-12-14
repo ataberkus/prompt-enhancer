@@ -599,11 +599,11 @@ export function parseDraft(prompt) {
 }
 
 const SLASH_COMMANDS = Object.fromEntries(Object.entries(modes).map(([id, m]) => [m.command, id]));
-// → { mode, draft } for a registered /enhance-* command (optionally namespaced), or null. `sigils` are
+// → { mode, draft } for a registered /enhance-* command (bare or qualified with prompt-enhancer:), or null. `sigils` are
 // the characters that may start the command: Codex mentions a skill as `$enhance-full`.
 export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
 	const lead = `[${sigils.replace(/[\\\]^-]/g, '\\$&')}]`;
-	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:[a-z0-9_-]+:)?(enhance-[a-z0-9_-]+)(?:\\s+([\\s\\S]*))?$`, 'i'));
+	const m = String(prompt ?? '').match(new RegExp(`^\\s*${lead}(?:prompt-enhancer:)?(enhance-[a-z0-9_-]+)(?:\\s+([\\s\\S]*))?$`, 'i'));
 	if (!m) return null;
 	const mode = SLASH_COMMANDS[m[1].toLowerCase()];
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
@@ -681,12 +681,16 @@ export function saveClipboardImage(cwd, { platform = process.platform, spawnSync
 // Resolves image file paths in `draft`; a pasted `[Image #N]` marker becomes the image on the clipboard when there is one.
 export function resolveDraftWithImages(draft, cwd, { readClipboardImage = saveClipboardImage, hostName = 'Antigravity IDE', examplePrefix = '' } = {}) {
 	let resolvedDraft = String(draft);
-	if (/\[Image #\d+\]/.test(resolvedDraft)) {
+	const markers = new Set(resolvedDraft.match(/\[Image #\d+\]/g) ?? []);
+	if (markers.size > 1) {
+		throw new Error(`${hostName} can read only one image from the clipboard. Save each image separately and use the file paths in place of ${[...markers].join(', ')}.`);
+	}
+	if (markers.size === 1) {
 		const clipFile = readClipboardImage?.(cwd);
 		if (clipFile) {
 			const rel = path.relative(cwd, clipFile).replace(/\\/g, '/');
 			const ref = rel.startsWith('..') ? clipFile : rel;
-			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, ref.includes(' ') ? `"${ref}"` : ref);
+			resolvedDraft = resolvedDraft.replace(/\[Image #\d+\]/g, () => ref.includes(' ') ? `"${ref}"` : ref);
 		}
 	}
 	const images = draftImages(resolvedDraft, cwd, { hostName, examplePrefix });
