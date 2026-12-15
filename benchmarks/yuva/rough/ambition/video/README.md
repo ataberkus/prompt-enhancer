@@ -4,6 +4,8 @@
 
 Two prompts, eight independent productions. We ran the real `::ev` **once per prompt** on the same 627-file Yuva snapshot (`10cf142`). We passed the exact same rewrite to all three enhanced arms. Two of them received one extra line; nothing else was changed.
 
+**Version note:** “Current” here means the Video prompt at `76bcbc9`. [Video mode](../../../../../docs/modes.md#video) now asks for the showreel line only on eligible briefs that lack a similar direction. These scores measure the appended line, not how reliably the mode decides when to include it.
+
 | Arm | What the author received | Mean / 100 |
 |---|---|---:|
 | Raw | Original request only | 70.5 |
