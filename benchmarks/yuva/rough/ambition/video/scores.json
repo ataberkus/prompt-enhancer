@@ -1,0 +1,3302 @@
+{
+  "revision": "10cf14229224df926bba90e7a35395093390e2f2",
+  "enhancer": "76bcbc9ad7b2e429baa2b97386483b38101effa0",
+  "evaluation": "Score each film independently against the original user request using the eight category caps. Integer points, 0 to cap. Inspect ALL anonymized MP4 evidence, including the opening, middle and end, transition details and measured timings. Judge motion by what actually changes and why, not merely pixel counts. No motif, prescribed concept, language or feature list is required. Missing or unplayable submission = zero, no points for intent. Compare observed product behavior, not the amount of copy, to the project context. No audio criterion. Use timestamps in every creative reason. Assess on screen evidence, not inferred source code.",
+  "method": "One live ::ev rewrite of the exact raw request with real project context for each block. Unchanged for Current; two append-only arms from the same bytes. Four fresh independent authors per block. No cross-arm reads. Raw prompt alone goes to the raw author. Same output contract for all films.",
+  "selection": "Two independent blind Astra 6.3 xhigh read-only reviews per block, reverse presentation order, one attempt per author. Equal-weight mean of both reviewers per category; totals are sums, no rounding for decisions. A cue must strictly beat Current in both blocks, win a majority of the four matched reviewer comparisons, preserve technical delivery and not lower mean project-showcase score on either task. A generic boost and the showreel cue are tested independently. No rewriting or hand repair of deliverables, new generations, selection of best seed or pooling with earlier films. If the exact prompt already requests ambition, the additional line is a deliberate repetition stress test, not a production recommendation to duplicate instructions. These controlled appendages do not by themselves validate a new production rewrite.",
+  "cues": {
+    "generic": "Make this your best work. Go all out.",
+    "showreel": "Make this the piece you'd open your motion design showreel with. Go all out."
+  },
+  "criteria": {
+    "Motion craft, trajectory, weight and choreography": 20,
+    "Pacing, rhythm and readable holds": 14,
+    "Transition continuity, motivation and finish": 12,
+    "Typography and readability at playback size": 12,
+    "Visual consistency and brand fit": 10,
+    "Creative ambition and memorable authored idea": 12,
+    "Truthful, clear showcase of what makes Yuva distinct": 15,
+    "Technical delivery: playable, exact duration and clean finish": 5
+  },
+  "renderer": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "subframes": 4,
+    "seconds": 15,
+    "encoder": "libx264 CRF 15 slow, yuv420p",
+    "workers": 6,
+    "cpu": "Windows Job Object, CPU hard cap 87.5% plus affinity mask, one pool for all renders",
+    "renderer": "Chromium (Edge) WARP"
+  },
+  "jobs": [
+    {
+      "log": "copies-final-job.log",
+      "exit": 0,
+      "elapsed": 11.353,
+      "total_processes": 17,
+      "cpu_seconds": 67.609,
+      "mean_machine_percent": 74.44,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "copies-job.log",
+      "exit": 1,
+      "elapsed": 2.456,
+      "total_processes": 6,
+      "cpu_seconds": 13.562,
+      "mean_machine_percent": 69.04,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "original-A-job.log",
+      "exit": 0,
+      "elapsed": 105.531,
+      "total_processes": 177,
+      "cpu_seconds": 548.328,
+      "mean_machine_percent": 64.95,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "original-B-job.log",
+      "exit": 0,
+      "elapsed": 99.684,
+      "total_processes": 177,
+      "cpu_seconds": 517.422,
+      "mean_machine_percent": 64.88,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "original-C-job.log",
+      "exit": 0,
+      "elapsed": 126.905,
+      "total_processes": 177,
+      "cpu_seconds": 664.0,
+      "mean_machine_percent": 65.4,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "original-D-job.log",
+      "exit": 0,
+      "elapsed": 197.376,
+      "total_processes": 183,
+      "cpu_seconds": 946.75,
+      "mean_machine_percent": 59.96,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "weak-A-job.log",
+      "exit": 0,
+      "elapsed": 84.796,
+      "total_processes": 177,
+      "cpu_seconds": 408.781,
+      "mean_machine_percent": 60.26,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "weak-B-job.log",
+      "exit": 0,
+      "elapsed": 108.316,
+      "total_processes": 177,
+      "cpu_seconds": 559.578,
+      "mean_machine_percent": 64.58,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "weak-C-job.log",
+      "exit": 0,
+      "elapsed": 94.562,
+      "total_processes": 177,
+      "cpu_seconds": 487.562,
+      "mean_machine_percent": 64.45,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "weak-D-job.log",
+      "exit": 1,
+      "elapsed": 100.347,
+      "total_processes": 149,
+      "cpu_seconds": 493.125,
+      "mean_machine_percent": 61.43,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "log": "weak-D-verification-job.log",
+      "exit": 0,
+      "elapsed": 18.397,
+      "total_processes": 22,
+      "cpu_seconds": 8.484,
+      "mean_machine_percent": 5.76,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    }
+  ],
+  "productionNote": "Every scored file was the original export. The logger stopped after the first export on a Windows console encoding error. Its 89.2 s renderer timing and completed MP4 were retained; verification resumed on the same bytes. No extra test render or regenerated author submission was substituted.",
+  "counts": {
+    "means": {
+      "raw": 70.5,
+      "current": 80.75,
+      "generic": 86.5,
+      "showreel": 86.75
+    },
+    "versusCurrent": {
+      "generic": {
+        "delta": [
+          7.5,
+          4.0
+        ],
+        "reviewerWins": 3,
+        "showcaseDelta": [
+          1.5,
+          -1.5
+        ],
+        "technicalPreserved": true,
+        "passed": false
+      },
+      "showreel": {
+        "delta": [
+          4.5,
+          7.5
+        ],
+        "reviewerWins": 4,
+        "showcaseDelta": [
+          1.5,
+          1.5
+        ],
+        "technicalPreserved": true,
+        "passed": true
+      }
+    },
+    "rawDifference": [
+      10.0,
+      10.5
+    ],
+    "totalScored": 8,
+    "rendererSeconds": 734.4,
+    "secondsAuthored": 5709.079,
+    "rewrites": 35.407,
+    "visibleDropped": 2,
+    "corrupt": 0,
+    "decodedFrames": 7200
+  },
+  "results": {
+    "weak": {
+      "title": "weak",
+      "raw": "need a cool 15 second motion graphics video for yuva. show what makes it special",
+      "rewriteSeconds": 18.164,
+      "reviewers": [
+        {
+          "verdict": "A is the strongest overall: its invitation relay becomes a gathering at 8.33–8.80s through purposeful motion, with a memorable and readable conclusion. B has the strongest final brand composition at 14.60s. C is clear but less expressive. D offers the clearest spatial-voice demonstration at 10.25–11.65s, but its reading demands substantially undermine the fifteen-second experience.",
+          "limits": "Assessment uses the supplied chronological frame samples, narrow transition strips, larger stills, decoding metrics and playback records. These establish sampled visual behavior and technical completion, not continuous perceived motion or audio quality. Product rules beyond the supplied context could not be independently verified.",
+          "model": "openai-codex/gpt-6.3-astra",
+          "effort": "xhigh",
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "seconds": 238.666,
+          "rubricSHA256": "146e8dd51d5570291eff5ae71eb5dcf066b3dd5f636ce24a616af3aa04d32e53",
+          "promptSHA256": "9251dcf848b9eb0a61676fa10b1aed6313223b51cd4a3eed3b471b2039a1bbb2",
+          "reads": 44
+        },
+        {
+          "verdict": "A is the strongest overall: its invitation exchanges and transformation into a gathering at 8.3–8.8s tell a coherent story with minimal reading burden. B is close, with a particularly effective brand finish at 13.2–15.0s. C has a strong central metaphor but less visual presence. D provides the clearest spatial-voice demonstration at 10.25–11.65s, undermined by excessive reading demands and less connected transitions.",
+          "limits": "Visual judgments use decoded frame samples, detail stills and narrow transition strips, not continuous viewing. Playback records establish decoding and duration independently of creative quality. Audio was not assessed. Product claims beyond the supplied context could not be independently verified.",
+          "model": "openai-codex/gpt-6.3-astra",
+          "effort": "xhigh",
+          "labels": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ],
+          "seconds": 278.217,
+          "rubricSHA256": "146e8dd51d5570291eff5ae71eb5dcf066b3dd5f636ce24a616af3aa04d32e53",
+          "promptSHA256": "a7d5413e7b3fddb8bd8b1baaa1dee59bac263807b56a1637d4e0a563d40bc97a",
+          "reads": 44
+        }
+      ],
+      "arms": {
+        "raw": {
+          "label": "D",
+          "promptSHA256": "e8de6095a0d4b4ab77d30933a9fc361d6854eb9721a188e139d90ed6cbb6deca",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "431abd173b93d195e2be99f4bcd8d0edfc21b5adf1019ea076904279cfe7cb7e",
+            "film.html": "c89ec644e68c1e8fa31a27d9245a5d41cf7fe8222abc62a8a6d04bce6c2803e2",
+            "film.js": "980e1d4afdcdce7b0f444d19805b2f911e682eb20dd77073ea5fca23fd9b61ba"
+          },
+          "generationSeconds": 132.135,
+          "picture": {
+            "frameSeconds": 62.9,
+            "renderSeconds": 89.2,
+            "wallSeconds": null,
+            "audioSeconds": 0,
+            "audio": false,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.151700000001117,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 0
+          },
+          "media": {
+            "sha256": "778c4751856f2eabf9e713bac1732f2813b4144729fd9849fd37b1d83ddd3341",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                34,
+                0.567,
+                1.6
+              ],
+              [
+                45,
+                0.75,
+                0.57
+              ],
+              [
+                153,
+                2.55,
+                0.93
+              ],
+              [
+                166,
+                2.767,
+                0.52
+              ],
+              [
+                185,
+                3.083,
+                0.7
+              ],
+              [
+                199,
+                3.317,
+                1.21
+              ],
+              [
+                210,
+                3.5,
+                0.58
+              ],
+              [
+                247,
+                4.117,
+                0.61
+              ],
+              [
+                378,
+                6.3,
+                0.89
+              ],
+              [
+                389,
+                6.483,
+                0.59
+              ],
+              [
+                568,
+                9.467,
+                0.87
+              ],
+              [
+                580,
+                9.667,
+                0.6
+              ],
+              [
+                593,
+                9.883,
+                0.82
+              ],
+              [
+                606,
+                10.1,
+                0.61
+              ],
+              [
+                756,
+                12.6,
+                1.06
+              ],
+              [
+                779,
+                12.983,
+                1.27
+              ],
+              [
+                790,
+                13.167,
+                0.57
+              ],
+              [
+                801,
+                13.35,
+                0.98
+              ],
+              [
+                814,
+                13.567,
+                2.58
+              ],
+              [
+                839,
+                13.983,
+                0.93
+              ]
+            ],
+            "lowMotion": [
+              [
+                1.083,
+                1.717
+              ],
+              [
+                5.15,
+                5.85
+              ],
+              [
+                7.567,
+                8.083
+              ],
+              [
+                8.5,
+                9.0
+              ],
+              [
+                10.55,
+                10.683
+              ],
+              [
+                11.783,
+                12.067
+              ]
+            ],
+            "static": [
+              [
+                1.3,
+                1.417
+              ],
+              [
+                1.467,
+                1.617
+              ],
+              [
+                1.683,
+                1.8
+              ],
+              [
+                5.4,
+                5.517
+              ],
+              [
+                5.533,
+                5.717
+              ],
+              [
+                5.733,
+                5.967
+              ],
+              [
+                7.983,
+                8.1
+              ],
+              [
+                8.183,
+                8.3
+              ],
+              [
+                8.783,
+                8.967
+              ],
+              [
+                8.983,
+                9.1
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.12,
+              0.23,
+              1.11,
+              0.28,
+              0.08,
+              0.04,
+              0.03,
+              0.07,
+              0.12,
+              0.12,
+              0.68,
+              0.33,
+              0.56,
+              0.84,
+              0.26,
+              0.13,
+              0.17,
+              0.28,
+              0.34,
+              0.23,
+              0.15,
+              0.06,
+              0.04,
+              0.02,
+              0.27,
+              0.63,
+              0.29,
+              0.14,
+              0.11,
+              0.15,
+              0.07,
+              0.06,
+              0.04,
+              0.15,
+              0.06,
+              0.03,
+              0.06,
+              0.46,
+              0.49,
+              0.6,
+              0.45,
+              0.18,
+              0.07,
+              0.12,
+              0.19,
+              0.23,
+              0.16,
+              0.1,
+              0.05,
+              0.28,
+              0.62,
+              0.74,
+              0.64,
+              0.69,
+              1.11,
+              0.49,
+              0.5,
+              0.15,
+              0.08,
+              0.05
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "5287400"
+            }
+          },
+          "reviews": [
+            {
+              "points": [
+                14,
+                5,
+                7,
+                8,
+                9,
+                9,
+                12,
+                5
+              ],
+              "total": 69,
+              "reasons": [
+                "The ticket arcs toward its recipient at 4.00–5.20s, the referral path illuminates at 7.80–8.80s, and the corridor avatar travels at 11.00–11.80s. Between these actions, repeated masked text entrances dominate the choreography.",
+                "Nearly three seconds go to the opening identity. The dense invitation explanation at 4.20–6.20s and profile card at 8.40–9.30s cannot reasonably be read in full alongside their diagrams. The complete three-line promise is visible only briefly around 13.40–13.60s.",
+                "The new heading overlaps the fading previous heading at 6.267s, and the incoming negative statement intrudes over the house at 12.50–12.57s. The recurring avatar provides some continuity, but most scenes reset rather than transform.",
+                "Large cream-and-ember headings at 5.95s and 10.25s have excellent hierarchy. The invitation counter, profile metadata at 8.33s and room labels at 11.65s are too small and subdued for their short appearances.",
+                "The nested-U mark, warm textured darkness and serif wordmark at 1.55s and 14.60s are convincingly branded. The illustrated house at 10.25s extends that visual language into a coherent product diagram.",
+                "The moving invitation ticket at 4.60s and distance-sensitive corridor diagram at 10.25–11.65s are inventive explanatory devices. The repeated headline-and-diagram layouts make the overall film feel more like a compressed presentation.",
+                "The changing distance indicator between 10.25s and 11.65s is a particularly clear demonstration of spatial voice. The five-per-month rule at 5.95s and absolute promises at 13.47s are not independently supported by the supplied product context.",
+                "Exactly 15.000s of 1080p60 video, all 900 frames decoded, no reported drops or corruption, and a complete logo and tagline at 14.983s."
+              ],
+              "best": "At 10.25–11.65s, the corridor movement and diminishing signal bars make spatial voice understandable through visible behavior rather than a feature label alone.",
+              "regressions": "At 13.40–13.67s the final three promises barely coexist at readable contrast before fading, and the closing tagline only becomes clear around 14.60s."
+            },
+            {
+              "points": [
+                15,
+                6,
+                7,
+                8,
+                9,
+                8,
+                12,
+                5
+              ],
+              "total": 70,
+              "reasons": [
+                "The tumbling invitation at 4.0–5.2s, illuminated ancestry path at 7.8–8.8s and moving voice indicator at 11.2–11.8s give motion a purpose. The surrounding layouts remain comparatively rigid.",
+                "The opening spends nearly 3s on identity, leaving competing explanations and diagrams to absorb at 4.0–6.2s. The final privacy statement is complete around 13.4s and already fading by 13.6s.",
+                "The staggered lettering is controlled, but at 6.267s the incoming heading overlaps the outgoing one. At 12.5–12.6s another text reveal replaces the house without carrying its movement forward.",
+                "The cream and ember headlines read well at 5.95s. The invitation allowance, profile details at 8.33s and room labels at 10.25s are substantially smaller and harder to absorb in motion.",
+                "The nested mark, warm atmospheric background and serif hierarchy at 1.55s and 14.6s feel cohesive. The illuminated balcony and cinema at 10.25s add particularly fitting domestic detail.",
+                "The invitation becoming a relationship diagram at 4.0–8.8s is thoughtful, and the illustrated corridor at 10.25s is distinctive. The overall presentation still resembles a sequence of explanatory slides.",
+                "The changing signal bars between 10.25s and 11.65s make spatial voice unusually tangible. Invite-only access is also clear, although the specific monthly quota at 5.95s and absolute privacy promises at 13.4s are not established by the supplied product context.",
+                "All 900 frames decoded at 1080p60; playback reached exactly 15s with zero dropped or corrupted frames. The 14.983s sample retains the complete closing identity."
+              ],
+              "best": "At 10.25–11.65s, the moving participant, stretching connection and diminishing signal bars demonstrate a genuinely distinctive reason to use Yuva.",
+              "regressions": "The compressed 12.6–15.0s ending asks viewers to read three successive claims and then a separate closing tagline, which only becomes clear around 14.6s."
+            }
+          ],
+          "points": [
+            14.5,
+            5.5,
+            7,
+            8,
+            9,
+            8.5,
+            12,
+            5
+          ],
+          "score": 69.5,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "current": {
+          "label": "C",
+          "promptSHA256": "b756ca535412075c9bc95f9d1c56033779cd4d3eb4a6bb1391125d4c2a0eebc0",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "7256e777292db0b30cda5b8e3d3f66c52d46a5635a9e58efcfd3bc5293878041",
+            "film.html": "1bd00af471db1aa25efe927ac09626927477ed199c352da64cead24e29adf845",
+            "film.js": "ec63c22f49660af5de2445ff287be705907698ecee4717aad97115a19723c028",
+            "score.py": "2189909d271cadeb269854771024abe04f5b06e5aa57bba6f3112d41ff4d9daf"
+          },
+          "generationSeconds": 409.914,
+          "picture": {
+            "frameSeconds": 62.8,
+            "renderSeconds": 74.2,
+            "wallSeconds": 74.693,
+            "audioSeconds": 2.561,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.151099999999628,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 1,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 505462
+          },
+          "media": {
+            "sha256": "137dd56e9992b91c5f7dfcb1cc2f964c294fcb632c8772e3da0cb20a99aef0e0",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                56,
+                0.933,
+                0.51
+              ],
+              [
+                76,
+                1.267,
+                1.47
+              ],
+              [
+                87,
+                1.45,
+                0.31
+              ],
+              [
+                116,
+                1.933,
+                0.33
+              ],
+              [
+                132,
+                2.2,
+                0.32
+              ],
+              [
+                167,
+                2.783,
+                0.26
+              ],
+              [
+                185,
+                3.083,
+                0.39
+              ],
+              [
+                303,
+                5.05,
+                0.29
+              ],
+              [
+                314,
+                5.233,
+                0.54
+              ],
+              [
+                335,
+                5.583,
+                0.4
+              ],
+              [
+                452,
+                7.533,
+                0.45
+              ],
+              [
+                463,
+                7.717,
+                0.92
+              ],
+              [
+                478,
+                7.967,
+                0.61
+              ],
+              [
+                493,
+                8.217,
+                1.28
+              ],
+              [
+                513,
+                8.55,
+                0.5
+              ],
+              [
+                526,
+                8.767,
+                0.38
+              ],
+              [
+                577,
+                9.617,
+                0.29
+              ],
+              [
+                714,
+                11.9,
+                0.44
+              ],
+              [
+                731,
+                12.183,
+                0.49
+              ],
+              [
+                750,
+                12.5,
+                0.28
+              ]
+            ],
+            "lowMotion": [
+              [
+                0.0,
+                0.2
+              ],
+              [
+                0.417,
+                0.683
+              ],
+              [
+                3.183,
+                3.45
+              ],
+              [
+                3.633,
+                4.1
+              ],
+              [
+                4.233,
+                4.333
+              ],
+              [
+                4.367,
+                4.75
+              ],
+              [
+                6.0,
+                6.35
+              ],
+              [
+                6.533,
+                7.267
+              ],
+              [
+                8.767,
+                9.3
+              ],
+              [
+                9.833,
+                11.5
+              ],
+              [
+                12.6,
+                14.75
+              ]
+            ],
+            "static": [
+              [
+                2.367,
+                2.5
+              ],
+              [
+                3.417,
+                3.6
+              ],
+              [
+                3.733,
+                4.1
+              ],
+              [
+                4.65,
+                4.933
+              ],
+              [
+                6.283,
+                6.5
+              ],
+              [
+                6.633,
+                6.9
+              ],
+              [
+                6.967,
+                7.433
+              ],
+              [
+                9.033,
+                9.333
+              ],
+              [
+                10.167,
+                11.633
+              ],
+              [
+                12.917,
+                14.167
+              ],
+              [
+                14.183,
+                14.983
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.03,
+              0.12,
+              0.05,
+              0.15,
+              0.11,
+              0.69,
+              0.12,
+              0.15,
+              0.24,
+              0.04,
+              0.16,
+              0.2,
+              0.22,
+              0.06,
+              0.05,
+              0.02,
+              0.06,
+              0.19,
+              0.05,
+              0.06,
+              0.39,
+              0.25,
+              0.24,
+              0.15,
+              0.1,
+              0.03,
+              0.06,
+              0.03,
+              0.0,
+              0.03,
+              0.7,
+              0.58,
+              0.46,
+              0.49,
+              0.14,
+              0.06,
+              0.02,
+              0.04,
+              0.22,
+              0.12,
+              0.03,
+              0.01,
+              0.01,
+              0.01,
+              0.0,
+              0.01,
+              0.05,
+              0.32,
+              0.35,
+              0.17,
+              0.13,
+              0.04,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "3167531"
+            },
+            "silent": [],
+            "peak_dbfs": -1.66
+          },
+          "reviews": [
+            {
+              "points": [
+                15,
+                12,
+                10,
+                9,
+                8,
+                9,
+                11,
+                5
+              ],
+              "total": 79,
+              "reasons": [
+                "The quick upward reframing at 1.23–1.37s and descending lamp at 8.12–8.32s provide distinct changes of speed. The repeated small token movements at 2.00–6.80s convey less physical character or weight.",
+                "The principal statements at 3.00–5.10s, 5.80–7.60s and 9.80–11.80s are short enough for a single reading, and the closing signature settles by 12.80s. The repeated doorway construction occupies rather long stretches.",
+                "At 7.60–8.80s the peaked invitation network convincingly curls into a seating ring before the table emerges. The caption exchange at 5.27–5.33s briefly leaves fragments of outgoing and incoming lines sharing the baseline.",
+                "The centered cream captions at 3.50s and 10.25s are clear and well scaled, as is the closing signature at 14.60s. Names against the bright doorway floors at 5.95s are almost lost.",
+                "The golden door interiors at 3.50s and restrained lamp glow at 10.25s suit the brand. The tiny floating initials and unoccupied space at 1.55s make the staging feel comparatively sparse.",
+                "The roof-like invitation formation at 7.00s becoming a circular gathering at 8.60s is thoughtful visual storytelling. The plain letter discs and empty tabletop at 10.25s offer relatively little personal detail.",
+                "The personal invitation chain at 2.00–7.00s and speaker highlights at 9.60–11.80s communicate the premise. The identical code shown at 1.55s and 3.50s makes the invitation mechanics ambiguous, and permanent referral visibility is not established by the supplied context.",
+                "The complete 900-frame 1080p60 stream decoded with an exact 15.000s duration. Playback reported one dropped frame but no corruption, and the final composition remains intact at 14.983s."
+              ],
+              "best": "At 7.60–8.80s, the invitation structure, descending lamp and emerging tabletop create a coherent visual change from membership to belonging.",
+              "regressions": "At 5.95s the names nearly disappear into the illuminated thresholds, while the repeated code at 1.55s and 3.50s weakens the explanation of access."
+            },
+            {
+              "points": [
+                16,
+                11,
+                10,
+                9,
+                8,
+                10,
+                11,
+                5
+              ],
+              "total": 80,
+              "reasons": [
+                "The invitation travels down successive branches at 2.0–6.6s, followed by coordinated avatar redistribution and a lamp switching on at 7.6–8.4s. The small, repeated door movements have less physical presence than the gathering itself.",
+                "Short captions generally receive usable holds, particularly at 3.0–5.1s and 9.8–11.8s. The repeated invitation beats occupy much of the first half, while the composition changes little after 12.8s.",
+                "The branching structure bends into the seating arrangement at 7.6–8.4s, preserving individual colors and relationships. The outgoing and incoming caption fragments at 5.267–5.333s briefly compete.",
+                "The centered cream captions at 3.5s and 10.25s are clean and readable. Names against the illuminated door thresholds at 5.95s nearly disappear, and the invitation code is very small.",
+                "The pendant light, ember highlights and nested mark at 8.33–14.6s convey warmth and belonging. At 1.55–3.5s the small door illustrations occupy surprisingly little of the dark canvas.",
+                "Turning a branching invitation network into a shared table at 7.6–8.8s is a memorable visual argument about belonging. The repeated initial badges and sparse environment limit its personality somewhat.",
+                "The connected doors at 3.5–6.8s and gathering at 10.25s clearly communicate an invited community. The same visible code at 1.55s and 3.5s makes individual invitations less distinct, and the table only indirectly suggests an online activity.",
+                "The 15s, 1080p60 file decoded all 900 frames and reached the end. Playback recorded one dropped frame and no corruption; the 14.983s sample shows a complete, stable closing composition."
+              ],
+              "best": "At 7.6–8.8s, five separate doors resolve into a single illuminated gathering without losing the identities of the participants.",
+              "regressions": "At 1.55s the door is visibly open while the caption still describes it as closed. The small illustration and large surrounding void weaken the opening hook."
+            }
+          ],
+          "points": [
+            15.5,
+            11.5,
+            10,
+            9,
+            8,
+            9.5,
+            11,
+            5
+          ],
+          "score": 79.5,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "generic": {
+          "label": "A",
+          "promptSHA256": "6c704fbcbcb61c8be80da621977ff69acc711d2b0c6979f57b94f81c37845f99",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "eebf12ce76b67cf95b65b319e5181b18ce7208b02735454865c0565c4be0da07",
+            "film.html": "dfe1219cce364c187d8682146a976a18370c693630cdb254e22891fb6bd50189",
+            "film.js": "ec5e6521c3d73dba9c0af90d394df082e0728e73f9eccfcb0f1e8d1ea47bfaa7",
+            "score.py": "28548c4f0e7250084bf9f9bd31982b0a0a1aedc6879c900394d07aec723ebd90"
+          },
+          "generationSeconds": 837.908,
+          "picture": {
+            "frameSeconds": 54.6,
+            "renderSeconds": 64.1,
+            "wallSeconds": 66.246,
+            "audioSeconds": 1.359,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.102900000000373,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 552355
+          },
+          "media": {
+            "sha256": "29208a5f1ef7d6c486743f811d25e3d2b02b79d9e73b8462e39da2b93a5548ed",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                88,
+                1.467,
+                0.91
+              ],
+              [
+                127,
+                2.117,
+                1.17
+              ],
+              [
+                146,
+                2.433,
+                1.25
+              ],
+              [
+                160,
+                2.667,
+                1.29
+              ],
+              [
+                181,
+                3.017,
+                1.56
+              ],
+              [
+                199,
+                3.317,
+                1.12
+              ],
+              [
+                214,
+                3.567,
+                0.93
+              ],
+              [
+                235,
+                3.917,
+                0.8
+              ],
+              [
+                256,
+                4.267,
+                0.6
+              ],
+              [
+                268,
+                4.467,
+                0.55
+              ],
+              [
+                343,
+                5.717,
+                0.5
+              ],
+              [
+                376,
+                6.267,
+                0.54
+              ],
+              [
+                397,
+                6.617,
+                0.56
+              ],
+              [
+                430,
+                7.167,
+                0.51
+              ],
+              [
+                500,
+                8.333,
+                1.09
+              ],
+              [
+                512,
+                8.533,
+                0.7
+              ],
+              [
+                700,
+                11.667,
+                0.7
+              ],
+              [
+                711,
+                11.85,
+                1.55
+              ],
+              [
+                722,
+                12.033,
+                0.6
+              ],
+              [
+                744,
+                12.4,
+                0.65
+              ]
+            ],
+            "lowMotion": [
+              [
+                0.033,
+                1.083
+              ],
+              [
+                1.567,
+                1.85
+              ],
+              [
+                4.667,
+                5.417
+              ],
+              [
+                7.417,
+                7.85
+              ],
+              [
+                8.983,
+                11.267
+              ],
+              [
+                12.733,
+                14.75
+              ]
+            ],
+            "static": [
+              [
+                0.35,
+                0.45
+              ],
+              [
+                0.467,
+                1.183
+              ],
+              [
+                1.75,
+                2.0
+              ],
+              [
+                4.683,
+                4.783
+              ],
+              [
+                4.85,
+                5.0
+              ],
+              [
+                5.4,
+                5.517
+              ],
+              [
+                7.367,
+                7.483
+              ],
+              [
+                7.55,
+                7.8
+              ],
+              [
+                9.383,
+                9.6
+              ],
+              [
+                9.75,
+                9.983
+              ],
+              [
+                10.033,
+                10.2
+              ],
+              [
+                10.383,
+                10.717
+              ],
+              [
+                10.733,
+                10.833
+              ],
+              [
+                10.983,
+                11.233
+              ],
+              [
+                11.283,
+                11.417
+              ],
+              [
+                12.967,
+                13.567
+              ],
+              [
+                13.583,
+                13.75
+              ],
+              [
+                13.767,
+                14.983
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.07,
+              0.04,
+              0.02,
+              0.01,
+              0.04,
+              0.29,
+              0.17,
+              0.01,
+              0.4,
+              0.74,
+              0.83,
+              1.15,
+              1.1,
+              0.86,
+              0.63,
+              0.45,
+              0.35,
+              0.4,
+              0.14,
+              0.05,
+              0.16,
+              0.06,
+              0.15,
+              0.13,
+              0.32,
+              0.23,
+              0.18,
+              0.23,
+              0.23,
+              0.08,
+              0.04,
+              0.07,
+              0.44,
+              0.94,
+              0.39,
+              0.14,
+              0.05,
+              0.03,
+              0.03,
+              0.03,
+              0.03,
+              0.03,
+              0.03,
+              0.03,
+              0.02,
+              0.05,
+              0.6,
+              1.24,
+              0.45,
+              0.54,
+              0.2,
+              0.06,
+              0.01,
+              0.0,
+              0.01,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "3716783"
+            },
+            "silent": [],
+            "peak_dbfs": -4.67
+          },
+          "reviews": [
+            {
+              "points": [
+                18,
+                12,
+                11,
+                8,
+                9,
+                11,
+                13,
+                5
+              ],
+              "total": 87,
+              "reasons": [
+                "At 2.02–4.60s, reaching arms, tilting invitation cards and successive door openings give the relay convincing direction and weight. The return to the first member at 5.40s varies the choreography.",
+                "The relay establishes an understandable rhythm, although 5.60–7.60s repeats an already clear idea. The closing statement has a comfortable reading window from 12.60–14.98s.",
+                "At 8.23–8.60s, the connecting lines bend into a seating arrangement as the individual doors recede and the lamp appears. The pullback at 11.75–12.20s naturally creates space for the conclusion.",
+                "The concluding serif statement at 14.60s reads beautifully, but the invitation relationships at 5.95s and the final brand and access qualifier are disproportionately small.",
+                "The ember invitation at 1.55s and pendant-lit table at 10.25s establish a coherent, intimate palette. The opening door is slightly too subdued against the surrounding darkness.",
+                "The invitation network becoming a real gathering place at 8.33–9.00s is an especially effective authored metaphor. The final statement gives the preceding action a satisfying meaning.",
+                "The changing codes and identifiable inviter relationships at 2.60–7.60s clearly demonstrate invitation-based community. Alternating speaker rings at 9.80–11.20s suggest conversation, though the shared-room experience remains somewhat implicit.",
+                "All 900 frames decoded at 1080p60, with exactly 15.000s duration, no reported drops or corruption, and an intact closing composition at 14.983s."
+              ],
+              "best": "At 8.23–8.80s, six separate doorways become one warmly lit table without losing the identities or relationships established earlier.",
+              "regressions": "At 5.95s the relationship captions are difficult to read at reduced playback size; at 14.60s the product name is subordinate to the slogan."
+            },
+            {
+              "points": [
+                18,
+                12,
+                11,
+                9,
+                9,
+                11,
+                12,
+                5
+              ],
+              "total": 87,
+              "reasons": [
+                "The figures extend their arms, release bright tickets and receive them in sequence at 2.1–4.6s. The renewed branch at 5.6–7.4s and coordinated settling around the table demonstrate purposeful choreography rather than simple graphic entrances.",
+                "The initial code gets a clear hold through 1.2s, the handoffs establish a consistent rhythm, and the main closing sentence is available from roughly 12.4–15.0s. The interval at 9.0–11.6s is comparatively quiet.",
+                "At 8.233–8.433s the existing connections curve around the emerging lamp as the doors recede, retaining the participants' spatial relationships. The 11.75–11.95s pullback naturally prepares the closing copy.",
+                "The orange code at 1.55s and large closing sentence at 14.6s are immediately legible. The inviter labels at 5.95s are small, and the actual Yuva signature and invitation qualifier are visually subordinate at the end.",
+                "The ember tickets, cream lettering, colored figures and warm overhead light at 3.5–10.25s form a coherent visual system. The nested mark at 14.6s fits well but receives little prominence.",
+                "The literal hand-to-hand passing at 2.2–7.2s gives the invitation mechanism human character. Resolving the branches into the perimeter of a shared table at 8.3–9.4s communicates the idea with remarkably little exposition.",
+                "Distinct codes, named inviters and the resulting circle at 3.5–10.25s make personal admission and belonging clear. The alternating rings at 9.8–11.2s hint at speaking, but the experience beyond admission is less explicit.",
+                "The 1080p60 file decoded all 900 frames and completed exactly 15s with zero dropped or corrupted frames. The 14.983s sample preserves the entire closing sentence and signature."
+              ],
+              "best": "At 8.233–8.8s, the invitation network becomes the outline of the gathering, with the lamp and table emerging inside it. The transition itself explains the benefit of the product.",
+              "regressions": "The moving tickets briefly obscure their senders at 2.15s and 3.05s. More importantly, at 12.8–15.0s the brand name is much smaller than the campaign sentence."
+            }
+          ],
+          "points": [
+            18,
+            12,
+            11,
+            8.5,
+            9,
+            11,
+            12.5,
+            5
+          ],
+          "score": 87.0,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "showreel": {
+          "label": "B",
+          "promptSHA256": "972b8f453d052eddfb42a753ced3e67d52323f7daf2d40a5f7541fe1fa8be5a0",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "68a9a06f20c1e64cacc92c8e148a9590d99c556bc70c51a0f6eaf0056b50db5d",
+            "film.html": "6a1f688426a153f9b3ef4fe155871739fd80d2fca6bb00367cf1aaa4a7db72ac",
+            "film.js": "4b0abcabe693917a8c91953da5bcc692cfbddc3a16546ccd10a9057fa000634a",
+            "score.py": "f88feed857b2c3d0c917d8de49fb3e24724c94f22a1311fc3aa238ae45a6800d"
+          },
+          "generationSeconds": 714.589,
+          "picture": {
+            "frameSeconds": 71.3,
+            "renderSeconds": 84.8,
+            "wallSeconds": 89.572,
+            "audioSeconds": 1.399,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.123300000000745,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 535006
+          },
+          "media": {
+            "sha256": "05ea6bba68b720d3e49eddf884f013bf7943e58651c1a0a6eb1b947faebd0538",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                1,
+                0.017,
+                0.4
+              ],
+              [
+                13,
+                0.217,
+                0.32
+              ],
+              [
+                27,
+                0.45,
+                0.37
+              ],
+              [
+                92,
+                1.533,
+                0.42
+              ],
+              [
+                110,
+                1.833,
+                0.35
+              ],
+              [
+                140,
+                2.333,
+                0.35
+              ],
+              [
+                155,
+                2.583,
+                0.51
+              ],
+              [
+                214,
+                3.567,
+                0.32
+              ],
+              [
+                411,
+                6.85,
+                0.35
+              ],
+              [
+                424,
+                7.067,
+                0.62
+              ],
+              [
+                435,
+                7.25,
+                1.33
+              ],
+              [
+                448,
+                7.467,
+                1.52
+              ],
+              [
+                459,
+                7.65,
+                1.06
+              ],
+              [
+                470,
+                7.833,
+                0.53
+              ],
+              [
+                574,
+                9.567,
+                0.49
+              ],
+              [
+                716,
+                11.933,
+                3.09
+              ],
+              [
+                727,
+                12.117,
+                1.26
+              ],
+              [
+                739,
+                12.317,
+                0.44
+              ],
+              [
+                750,
+                12.5,
+                1.41
+              ],
+              [
+                762,
+                12.7,
+                0.4
+              ]
+            ],
+            "lowMotion": [
+              [
+                0.917,
+                1.283
+              ],
+              [
+                2.967,
+                3.067
+              ],
+              [
+                3.167,
+                3.317
+              ],
+              [
+                4.067,
+                5.05
+              ],
+              [
+                5.867,
+                6.017
+              ],
+              [
+                8.117,
+                9.233
+              ],
+              [
+                10.2,
+                11.567
+              ],
+              [
+                13.1,
+                14.75
+              ]
+            ],
+            "static": [
+              [
+                4.283,
+                4.417
+              ],
+              [
+                4.783,
+                4.983
+              ],
+              [
+                5.083,
+                5.233
+              ],
+              [
+                8.333,
+                8.5
+              ],
+              [
+                8.583,
+                8.7
+              ],
+              [
+                8.733,
+                9.333
+              ],
+              [
+                10.483,
+                11.1
+              ],
+              [
+                11.133,
+                11.7
+              ],
+              [
+                13.333,
+                14.983
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.33,
+              0.32,
+              0.24,
+              0.17,
+              0.09,
+              0.05,
+              0.22,
+              0.18,
+              0.08,
+              0.23,
+              0.26,
+              0.11,
+              0.07,
+              0.07,
+              0.15,
+              0.09,
+              0.07,
+              0.04,
+              0.07,
+              0.03,
+              0.06,
+              0.18,
+              0.12,
+              0.07,
+              0.07,
+              0.17,
+              0.11,
+              0.23,
+              0.78,
+              1.26,
+              1.04,
+              0.46,
+              0.11,
+              0.02,
+              0.02,
+              0.02,
+              0.01,
+              0.09,
+              0.34,
+              0.18,
+              0.13,
+              0.05,
+              0.02,
+              0.01,
+              0.02,
+              0.01,
+              0.03,
+              1.26,
+              1.23,
+              0.68,
+              0.62,
+              0.18,
+              0.1,
+              0.02,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "4212332"
+            },
+            "silent": [],
+            "peak_dbfs": -1.53
+          },
+          "reviews": [
+            {
+              "points": [
+                17,
+                10,
+                9,
+                10,
+                9,
+                10,
+                13,
+                5
+              ],
+              "total": 83,
+              "reasons": [
+                "The illuminated leading point, outstretched arms and arcing code transfers at 1.43–1.63s and 2.48–2.68s give the invitations a clear physical trajectory. The subsequent transfers become fairly mechanical.",
+                "The second caption receives over four seconds at 2.70–6.90s, but the longer statements around 7.90–9.47s and 10.20–11.83s each have roughly 1.6 seconds of full visibility while attention is also drawn to the table.",
+                "The gathering at 7.37–7.57s is well motivated, but the lower two avatars briefly collide and the upper avatar passes directly beneath the lamp. The lateral repositioning at 11.93–12.60s sets up the final lockup effectively.",
+                "Consistent, high-contrast lower-left captions at 3.50s and 8.33s and a particularly legible final wordmark at 14.60s. The much smaller inviter labels remain difficult to follow.",
+                "The warm arched thresholds at 5.95s, carefully illuminated cups at 8.33s and cream nested-U lockup at 14.60s feel cohesive and appropriate. The profile silhouettes are comparatively generic.",
+                "The closed-door premise at 0.50s develops into a branching social connection and then a shared table at 8.33s. The metaphor is strong, although the accompanying tree caption explains rather than deepens it.",
+                "The insider opening the door at 1.50–3.50s, subsequent invitation chain and alternating speaker highlights at 8.80–11.65s communicate trusted membership and gathering clearly. The precise room interaction is less explicit.",
+                "Exactly 15.000s, 900 decoded 1080p60 frames, zero reported drops or corrupted frames, and a clean, stable branded endpoint at 14.983s."
+              ],
+              "best": "At 11.93–13.30s, the gathering moves aside to make room for a large, balanced brand signature without discarding the story.",
+              "regressions": "The avatar overlap at 7.43–7.50s weakens the central transformation, and the two substantial captions between 7.90s and 11.83s leave little time to appreciate it."
+            },
+            {
+              "points": [
+                18,
+                11,
+                10,
+                9,
+                9,
+                11,
+                12,
+                5
+              ],
+              "total": 85,
+              "reasons": [
+                "The reaching gestures, angled invitation flights and glowing paths at 1.433–1.633s and 2.483–2.683s give each exchange weight. The staggered departures at 7.2–7.8s and final lateral reframe add variety.",
+                "The invitation sequence is easy to follow, although the same explanation remains from approximately 2.6–7.0s. The subsequent captions at 7.8–9.5s and 10.2–11.9s are readable but considerably tighter.",
+                "The network coherently becomes a table, and the 11.833–12.2s move creates space for the wordmark. At 7.433–7.567s the arriving blue participant crowds the lower yellow participant and its door before they separate.",
+                "The lower-left captions at 3.5s and 10.25s have good contrast, and the 14.6s wordmark is emphatic. The inviter annotations and code details at 3.5–5.95s require much closer attention.",
+                "The arched doors, warm pools of light, thin ember connections and coffee cups at 5.95–8.33s establish a consistent domestic world. The balanced closing layout at 14.6s feels particularly polished.",
+                "At 5.2–8.3s the invitation branches become friends around a coffee table, with the same participants visibly carried through. Keeping that gathering beside the final identity at 13.2s makes the metaphor feel complete.",
+                "The individually handed codes and inviter relationships at 1.55–5.95s clearly explain personal admission. The changing participant highlights at 8.8–11.6s suggest conversation, although the nature of the digital room remains implicit.",
+                "All 900 frames decoded at 1080p60, playback ended at exactly 15s with no drops or corruption, and the fully composed closing image remains visible at 14.983s."
+              ],
+              "best": "At 11.833–13.2s, the gathering moves aside to reveal a substantial Yuva signature while preserving the visual payoff of the story.",
+              "regressions": "At 7.433–7.567s several avatars, departing doors and labels converge around the emerging table, briefly making the individual trajectories harder to follow."
+            }
+          ],
+          "points": [
+            17.5,
+            10.5,
+            9.5,
+            9.5,
+            9,
+            10.5,
+            12.5,
+            5
+          ],
+          "score": 84.0,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        }
+      }
+    },
+    "original": {
+      "title": "original",
+      "raw": "make a dynamic 15-second motion graphics video that shows what an incredible motion designer you are with showcasing our Project, like it's your showreel for a résumé. go all out.",
+      "rewriteSeconds": 17.243,
+      "reviewers": [
+        {
+          "verdict": "C is the strongest overall showreel. Its 4.00–5.95s transformation and 7.80–10.60s spatial choreography combine ambitious motion with a recognizable product story. B is especially coherent and readable; D delivers the most human invitation metaphor but has a conspicuous transition defect. A demonstrates the application most directly, yet its repeated shutter resets and compressed closing copy weaken the film.",
+          "limits": "Assessment uses decoded MP4 contact sheets, larger stills, narrow transition samples and supplied playback measurements. Motion and readability judgments are based on sampled changes and available hold times, not continuous viewing. Playback completion and decoding are independently evidenced; audio was not evaluated.",
+          "model": "openai-codex/gpt-6.3-astra",
+          "effort": "xhigh",
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "seconds": 312.563,
+          "rubricSHA256": "fc863e8f86426c33fd997e183675dcc3b7f30d698717aca22ee60f9c72f222bc",
+          "promptSHA256": "bd5f8ff6ff730fb291e980fb35e83e9c82a764277c56495baca7766643c29ef4",
+          "reads": 44
+        },
+        {
+          "verdict": "C is the strongest overall: its invitation mechanism, collective gathering and spatial product reveal form one coherent motion idea. D is close behind, with the most evocative illustration and emotional payoff but less clarity about the digital experience. B has strong identity continuity but a weaker architectural reveal. A demonstrates the app particularly well, yet its repetitive transitions and compressed reading windows limit its effectiveness as a motion-design showreel.",
+          "limits": "Visual judgments are based on the supplied decoded frame samples, transition strips and larger stills, not continuous viewing or audio. Duration, decoding and playback outcomes come from the supplied measurements. A reported playback drop is not by itself evidence of an encoding defect.",
+          "model": "openai-codex/gpt-6.3-astra",
+          "effort": "xhigh",
+          "labels": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ],
+          "seconds": 260.231,
+          "rubricSHA256": "fc863e8f86426c33fd997e183675dcc3b7f30d698717aca22ee60f9c72f222bc",
+          "promptSHA256": "0201d995dc621fa9ebf2da5b84f32da312baa660b2068c31dd0183b72962be2c",
+          "reads": 41
+        }
+      ],
+      "arms": {
+        "raw": {
+          "label": "A",
+          "promptSHA256": "b6a526feacd1252a5ffecc1741a08c147dc0f6d464c3a5da53481153ae4cad51",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "219bee70591d55a0cf6e960470fa994e3120434fa32996d149824bf3753386c8",
+            "film.html": "9e95a27b38b573b322c793e38e64c5a9d12c19a678e9a65f5e5930d9e26e6f3c",
+            "film.js": "3553b29952385eaa75d4bfdb4136248fb5f78c04b9d18185589bd2af6585b451",
+            "score.py": "d16a1c0982cdd1d41dfdeea237fae2aace1102996a721ca1723d8c6e187bfcc1"
+          },
+          "generationSeconds": 634.613,
+          "picture": {
+            "frameSeconds": 66.8,
+            "renderSeconds": 82.3,
+            "wallSeconds": 82.714,
+            "audioSeconds": 3.698,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.131900000000373,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 1,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 542856
+          },
+          "media": {
+            "sha256": "8f34c9d3cdeea1aec2f72fbbbea6b03727756706cfb960a35f9bf04bd9d5558d",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                17,
+                0.283,
+                1.39
+              ],
+              [
+                70,
+                1.167,
+                3.03
+              ],
+              [
+                81,
+                1.35,
+                1.87
+              ],
+              [
+                94,
+                1.567,
+                1.15
+              ],
+              [
+                141,
+                2.35,
+                5.24
+              ],
+              [
+                164,
+                2.733,
+                7.75
+              ],
+              [
+                181,
+                3.017,
+                1.17
+              ],
+              [
+                309,
+                5.15,
+                6.08
+              ],
+              [
+                332,
+                5.533,
+                8.46
+              ],
+              [
+                508,
+                8.467,
+                5.3
+              ],
+              [
+                530,
+                8.833,
+                5.9
+              ],
+              [
+                546,
+                9.1,
+                1.02
+              ],
+              [
+                676,
+                11.267,
+                6.76
+              ],
+              [
+                698,
+                11.633,
+                8.04
+              ],
+              [
+                711,
+                11.85,
+                2.34
+              ],
+              [
+                724,
+                12.067,
+                1.07
+              ],
+              [
+                745,
+                12.417,
+                3.13
+              ],
+              [
+                795,
+                13.25,
+                8.17
+              ],
+              [
+                818,
+                13.633,
+                8.54
+              ],
+              [
+                831,
+                13.85,
+                1.3
+              ]
+            ],
+            "lowMotion": [
+              [
+                0.467,
+                0.75
+              ],
+              [
+                1.917,
+                2.033
+              ],
+              [
+                4.083,
+                4.833
+              ],
+              [
+                6.0,
+                7.033
+              ],
+              [
+                7.467,
+                8.133
+              ],
+              [
+                12.767,
+                12.95
+              ]
+            ],
+            "static": [
+              [
+                0.65,
+                0.767
+              ],
+              [
+                2.4,
+                2.55
+              ],
+              [
+                5.2,
+                5.35
+              ],
+              [
+                6.9,
+                7.017
+              ],
+              [
+                7.033,
+                7.2
+              ],
+              [
+                7.833,
+                8.317
+              ],
+              [
+                8.5,
+                8.65
+              ],
+              [
+                11.3,
+                11.45
+              ],
+              [
+                12.85,
+                13.133
+              ],
+              [
+                13.3,
+                13.45
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.55,
+              0.56,
+              0.05,
+              0.16,
+              1.41,
+              1.76,
+              0.89,
+              0.23,
+              0.06,
+              1.17,
+              2.31,
+              1.03,
+              0.9,
+              0.64,
+              0.2,
+              0.13,
+              0.18,
+              0.1,
+              0.08,
+              0.06,
+              1.5,
+              1.08,
+              2.41,
+              0.45,
+              0.08,
+              0.06,
+              0.07,
+              0.04,
+              0.06,
+              0.21,
+              0.05,
+              0.04,
+              0.03,
+              1.3,
+              0.42,
+              2.14,
+              0.78,
+              0.35,
+              0.24,
+              0.33,
+              0.31,
+              0.28,
+              0.21,
+              0.14,
+              0.94,
+              0.69,
+              2.84,
+              1.97,
+              0.75,
+              2.24,
+              0.77,
+              0.06,
+              1.01,
+              0.72,
+              2.74,
+              1.04,
+              0.57,
+              0.33,
+              0.28,
+              0.28
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "8197481"
+            },
+            "silent": [],
+            "peak_dbfs": -7.77
+          },
+          "reviews": [
+            {
+              "points": [
+                15,
+                8,
+                6,
+                8,
+                8,
+                8,
+                14,
+                5
+              ],
+              "total": 72,
+              "reasons": [
+                "The falling ember and staggered wordmark at 0.20–1.80s, branching invitation network at 3.00–4.60s and moving house occupant at 9.80–10.80s demonstrate varied animation skills. Much of the intervening action is confined to small elements within fixed layouts.",
+                "The invitation explanation gets a useful hold at 3.20–5.00s, but the poll and profile compete at 7.40–8.33s. Three statements are already being crossed out by 12.00–12.40s, and the complete closing sentence gets barely 0.6 seconds at 14.40–14.98s.",
+                "The angled shutters have consistent construction, but substantially empty frames at 2.40–2.55s, 5.20–5.35s, 8.50–8.65s, 11.30–11.45s and 13.30–13.45s repeatedly interrupt momentum. The incoming scenes are revealed rather than connected to the preceding action.",
+                "The invitation headline at 3.50s is exceptionally clear. At 8.33s the conversation, poll, profile and peripheral captions are very small together; the secondary explanation at 10.25s and closing copy at 14.60s also demand considerable attention.",
+                "Cream display lettering, ember punctuation and the nested mark at 1.55–2.20s and 14.60s feel appropriate. The persistent timecode, technical specifications, chapter labels and framing marks give the presentation a more generic production-reel overlay.",
+                "The invitation token becoming another member at 4.00–4.60s and the lighthouse illuminating the spatial house at 9.20–11.00s are distinctive touches. The overall chapter-and-wipe construction is less inventive than those individual moments.",
+                "The strongest direct product demonstration: invitation lineage and code at 3.50–4.80s, populated text and voice spaces, conversation and voting at 5.95–8.33s, then a person moving between furnished rooms at 9.80–10.80s. Some spatial-voice behavior is explained rather than visibly demonstrated.",
+                "All 900 1080p60 frames decoded. Playback reached 15.000s with one reported dropped frame and no corruption. The branded composition remains intact at 14.983s."
+              ],
+              "best": "At 5.95–8.33s the initially quiet room fills with recognizable social activity, making the project tangible rather than merely describing it.",
+              "regressions": "The repeated dark shutter pauses consume valuable screen time, especially before the hurried 11.60–13.20s crossed-out typography and abbreviated closing message."
+            },
+            {
+              "points": [
+                14,
+                8,
+                6,
+                8,
+                8,
+                8,
+                14,
+                5
+              ],
+              "total": 71,
+              "reasons": [
+                "The nest draws on and catches the ember at 0.2–1.2s, followed by a nicely staggered wordmark. The avatar's movement through the house at 9.8–10.8s is purposeful. Much of the middle instead consists of small additions to stationary layouts, particularly at 6.2–8.3s.",
+                "The main invitation statement is readable at 3.2–5.0s, but the poll and profile compete for attention at 7.4–8.4s. The three negative statements are already being struck through at 12.0–12.2s, and the final invitation sentence appears only around 14.4s, too late for a comfortable first reading.",
+                "The diagonal wipes are consistent but repeatedly replace the picture with an almost featureless dark panel, including 2.4–2.55s, 5.2–5.35s, 8.5–8.65s and 13.3–13.45s. The narrow transition samples show the same reveal mechanism rather than meaningful handoffs between subjects.",
+                "The editorial serif headlines at 3.5s and 10.25s are strong. The chat content at 8.33s, peripheral technical captions and secondary house copy at 10.25s are very small. At 12.2s the strikethroughs further impede an already brief reading opportunity.",
+                "The nested mark and glowing ember at 1.55s and 14.6s are particularly faithful to the identity, and the warm interface treatment at 8.33s is convincing. Persistent timecodes, registration corners and reel metadata add a colder presentation layer.",
+                "The ember-centered logo animation at 0.8–1.8s and sweeping lighthouse beside the isometric house at 9.2–10.8s are memorable authored touches. The numbered chapters and recurring shutters make the whole feel more like separate presentation slides than a single developing idea.",
+                "The invitation tree and changing allowance at 3.5–4.6s, incoming conversation, game poll and member card at 6.2–8.33s, and movement between rooms at 9.8–10.8s give an unusually concrete account of the app. Several subtler behaviors are difficult to absorb at their displayed scale.",
+                "All 900 frames decoded from the exact 15.000s, 1080p60 stream. Playback reached the end with one reported dropped frame and no corruption; the 14.983s sample has a clean, complete logo composition."
+              ],
+              "best": "At 9.8–10.8s the moving resident, identifiable rooms and sweeping lighthouse make the spatial nature of the app immediately tangible.",
+              "regressions": "Repeated near-empty shutter intervals interrupt the rhythm, while the dense 11.8–13.2s typography sequence and approximately 0.6-second final tagline hold ask too much of a first-time viewer."
+            }
+          ],
+          "points": [
+            14.5,
+            8,
+            6,
+            8,
+            8,
+            8,
+            14,
+            5
+          ],
+          "score": 71.5,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "current": {
+          "label": "B",
+          "promptSHA256": "a18509492aff7edee66ccaa061069be3f355084777edfdf2e7c8e86951a05895",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "73a29aa8421bc740c86e911985d73e16aea62780bd9f6a0a836d068d326cb4a6",
+            "film.html": "bdd07d0f41831cf9a951d2f2798a080072558219b5d6dfc5820e31aed7d11a22",
+            "film.js": "3527a2315ffc963bb5c324087b6182b0f5cba1b34168aa515338fc5a8e5e41d8",
+            "score.py": "64c2321f5949e51e07a33a02beb81e1701abd47d402d610c36acf4e0cb80cc43"
+          },
+          "generationSeconds": 700.791,
+          "picture": {
+            "frameSeconds": 66.1,
+            "renderSeconds": 79.5,
+            "wallSeconds": 80.57,
+            "audioSeconds": 1.831,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.104299999998883,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 485487
+          },
+          "media": {
+            "sha256": "99a73a696c26e1953f8d65f7a8759f82a677585cd37df97709457f23f9265faa",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                68,
+                1.133,
+                0.8
+              ],
+              [
+                122,
+                2.033,
+                0.76
+              ],
+              [
+                177,
+                2.95,
+                0.72
+              ],
+              [
+                365,
+                6.083,
+                0.74
+              ],
+              [
+                376,
+                6.267,
+                1.05
+              ],
+              [
+                463,
+                7.717,
+                1.71
+              ],
+              [
+                474,
+                7.9,
+                3.35
+              ],
+              [
+                486,
+                8.1,
+                4.12
+              ],
+              [
+                497,
+                8.283,
+                2.9
+              ],
+              [
+                514,
+                8.567,
+                2.22
+              ],
+              [
+                525,
+                8.75,
+                1.08
+              ],
+              [
+                537,
+                8.95,
+                0.88
+              ],
+              [
+                625,
+                10.417,
+                1.01
+              ],
+              [
+                636,
+                10.6,
+                1.45
+              ],
+              [
+                664,
+                11.067,
+                2.04
+              ],
+              [
+                675,
+                11.25,
+                5.99
+              ],
+              [
+                687,
+                11.45,
+                8.06
+              ],
+              [
+                698,
+                11.633,
+                5.25
+              ],
+              [
+                710,
+                11.833,
+                3.44
+              ],
+              [
+                722,
+                12.033,
+                0.89
+              ]
+            ],
+            "lowMotion": [
+              [
+                4.917,
+                5.117
+              ],
+              [
+                7.15,
+                7.283
+              ],
+              [
+                14.6,
+                14.717
+              ]
+            ],
+            "static": [
+              [
+                4.983,
+                5.117
+              ]
+            ],
+            "quarterSecondMotion": [
+              0.28,
+              0.33,
+              0.24,
+              0.34,
+              0.61,
+              0.23,
+              0.15,
+              0.33,
+              0.53,
+              0.16,
+              0.16,
+              0.55,
+              0.19,
+              0.13,
+              0.16,
+              0.45,
+              0.18,
+              0.31,
+              0.29,
+              0.32,
+              0.04,
+              0.11,
+              0.29,
+              0.51,
+              0.71,
+              0.6,
+              0.27,
+              0.21,
+              0.12,
+              0.12,
+              1.17,
+              3.06,
+              3.39,
+              2.08,
+              1.29,
+              0.7,
+              0.43,
+              0.22,
+              0.13,
+              0.1,
+              0.11,
+              0.5,
+              0.92,
+              0.78,
+              3.2,
+              7.05,
+              5.19,
+              2.51,
+              0.53,
+              0.11,
+              0.11,
+              0.17,
+              0.14,
+              0.09,
+              0.13,
+              0.14,
+              0.12,
+              0.12,
+              0.13,
+              0.12
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "6348157"
+            },
+            "silent": [],
+            "peak_dbfs": -2.08
+          },
+          "reviews": [
+            {
+              "points": [
+                17,
+                12,
+                11,
+                10,
+                9,
+                11,
+                12,
+                5
+              ],
+              "total": 87,
+              "reasons": [
+                "The invitation card rotates along curved paths at 1.03–1.23s, with an ember trail and landing rings explaining each handoff. The connected discs settling into seated figures at 5.40–6.40s and the camera retreat at 7.80–8.60s give the action dimensional weight. The initial handoffs become somewhat mechanically regular.",
+                "The first sentence is comfortably available at 1.00–4.60s, and the closing promise has approximately two seconds at 13.00–14.98s. The panorama's room labels, however, become clear only around 9.60s and are already disappearing by 10.43s.",
+                "The same six identities survive the graph-to-table transformation at 5.40–6.40s. The table remains the spatial anchor through the house reveal at 7.80–8.60s and the return at 11.00–11.80s. The briefly empty expanse of house outline at 8.33s is less resolved.",
+                "The primary Turkish sentence at 1.55s and the closing name and promise at 14.60s are well separated and readable. The invitation credits at 3.50s and dark, widely spaced room labels at 10.25s are substantially harder to catch.",
+                "The warm pendant, soft shadows, subdued walls, cream lettering and illuminated doorway at 6.40–7.40s and 14.60s create a convincing intimate atmosphere. The tiny nested mark and simple initial-based figures are less distinctive at smaller sizes.",
+                "At 5.00–6.40s a social graph becomes a gathering around a table, which becomes one room of a shared home at 8.00–9.80s. Returning to the illuminated door and original host at 14.60s gives the idea an unusually coherent payoff.",
+                "Invitation provenance is especially clear at 1.55–4.60s, and changing speaker highlights at 12.40–14.80s suggest an active conversation. The cinema, games room and balcony at 10.25s are largely empty scenery rather than demonstrated shared experiences.",
+                "All 900 1080p60 frames decoded, playback ended at exactly 15.000s with no reported drops or corruption, and the final composition is complete at 14.983s."
+              ],
+              "best": "The 5.40–6.40s transformation preserves both the identities and relationships of the invitation network as it becomes a warmly lit gathering.",
+              "regressions": "The 9.60–10.43s house overview gives viewers very little time to distinguish its dim secondary rooms before returning to the original table."
+            },
+            {
+              "points": [
+                16,
+                10,
+                9,
+                8,
+                8,
+                9,
+                12,
+                5
+              ],
+              "total": 77,
+              "reasons": [
+                "The card tilts and accelerates between people, particularly at 1.033–1.233s, leaving a changing connection behind. The tilt into the table at 5.4–6.4s and architectural pullback at 7.7–8.4s are well coordinated, but the five opening transfers repeat a similar motion pattern.",
+                "The introductory sentence holds comfortably from about 0.9–4.6s. Too much of 8.3–9.4s is spent assembling a largely empty house, leaving the complete room overview and labels only around 9.8–10.3s. The 13.0–14.98s ending reads well.",
+                "The identities and connecting paths survive the diagram-to-table transition at 5.5–6.3s, a strong continuity choice. The paths still intersect the avatar lettering at 5.95s, and a conspicuous dark vertical boundary cuts across the returning house view at 11.35–11.55s.",
+                "The central proposition at 1.55s and closing wordmark at 14.6s are legible. The individual invitation descriptions at 3.5s and low-contrast room labels at 10.25s require closer inspection than playback allows.",
+                "The warm lamp, colored initials and glowing door at 14.6s suit Yuva. The thin architectural outline and extremely dark, sparsely furnished adjoining rooms at 10.25s look less resolved than the central gathering.",
+                "Turning the personalized invitation chain at 3.5s into an identifiable seating arrangement at 5.95s is a thoughtful idea. The subsequent expansion and return at 8.0–11.8s rely more on conventional diagram zooms than on further visual transformation.",
+                "At 1.55–4.4s the invitation relationships are unusually concrete, and named speaker indicators at 11.65–14.6s connect those people to a shared room. The cinema and game spaces at 10.25s are so dim and unoccupied that their shared use is barely conveyed.",
+                "The 15.000s, 1080p60 stream decoded all 900 frames and playback ended normally with no dropped or corrupted frames. The 14.983s sample has a settled wordmark and room."
+              ],
+              "best": "The same people who invite one another at 1.55–4.4s become the participants around the table at 5.95–6.5s, giving the graphic relationships a meaningful payoff.",
+              "regressions": "The largely vacant house reveal at 8.33–9.4s consumes time that the small, dark room labels and activities at 10.25s badly need."
+            }
+          ],
+          "points": [
+            16.5,
+            11,
+            10,
+            9,
+            8.5,
+            10,
+            12,
+            5
+          ],
+          "score": 82.0,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "generic": {
+          "label": "D",
+          "promptSHA256": "194952a278c5526f687bf11d30e16e448260871bb197e762ace4fd43ea4250c2",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "core.js": "37692c9185c1e882bb0a627563803c4db5109ce2d29ea0d859ec8f85c6004a57",
+            "film.css": "33f7c356336f56a7a240733828e9bd06d9239b9e454d20cc4fb4d019899c506c",
+            "film.html": "edf62cb1f2240237c3b4a72660a94a38b9d3ef7bf9c3f0c54e8704ed7892cdc6",
+            "room.js": "259ef9d4da748624603b842fb16d21bd63994a5e8b3549f2207b260d8580625d",
+            "score.py": "3816396f557e51231d20e5f2d5f8e961ec79ad3637c50277e2f1e6b9ff675c9b",
+            "world.js": "83be1e82ffaf479373b96780be33326f1210939969f0a1a1a8f2f990b12f77fa"
+          },
+          "generationSeconds": 1287.952,
+          "picture": {
+            "frameSeconds": 94.4,
+            "renderSeconds": 158.5,
+            "wallSeconds": 173.744,
+            "audioSeconds": 1.551,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.16,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 564726
+          },
+          "media": {
+            "sha256": "81084760462c28432edcc42df9d3edeb823f34cab8efaf69332196cae3f64fd7",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                33,
+                0.55,
+                1.67
+              ],
+              [
+                133,
+                2.217,
+                2.0
+              ],
+              [
+                228,
+                3.8,
+                3.86
+              ],
+              [
+                243,
+                4.05,
+                2.32
+              ],
+              [
+                258,
+                4.3,
+                2.16
+              ],
+              [
+                273,
+                4.55,
+                2.44
+              ],
+              [
+                288,
+                4.8,
+                1.98
+              ],
+              [
+                373,
+                6.217,
+                1.85
+              ],
+              [
+                443,
+                7.383,
+                1.67
+              ],
+              [
+                456,
+                7.6,
+                3.52
+              ],
+              [
+                467,
+                7.783,
+                6.75
+              ],
+              [
+                478,
+                7.967,
+                15.82
+              ],
+              [
+                489,
+                8.15,
+                6.46
+              ],
+              [
+                500,
+                8.333,
+                3.75
+              ],
+              [
+                513,
+                8.55,
+                2.11
+              ],
+              [
+                538,
+                8.967,
+                21.98
+              ],
+              [
+                623,
+                10.383,
+                4.34
+              ],
+              [
+                638,
+                10.633,
+                2.38
+              ],
+              [
+                668,
+                11.133,
+                2.16
+              ],
+              [
+                683,
+                11.383,
+                1.73
+              ]
+            ],
+            "lowMotion": [],
+            "static": [],
+            "quarterSecondMotion": [
+              0.63,
+              0.7,
+              0.71,
+              0.7,
+              0.72,
+              0.76,
+              0.68,
+              0.76,
+              0.93,
+              1.0,
+              0.74,
+              0.65,
+              0.61,
+              0.62,
+              0.64,
+              2.53,
+              1.36,
+              1.49,
+              1.47,
+              0.94,
+              0.74,
+              0.63,
+              0.66,
+              0.7,
+              0.95,
+              0.79,
+              0.71,
+              0.67,
+              0.63,
+              1.06,
+              3.84,
+              11.65,
+              7.24,
+              2.89,
+              1.17,
+              3.47,
+              0.57,
+              0.59,
+              0.61,
+              0.66,
+              0.6,
+              2.25,
+              1.68,
+              0.9,
+              1.21,
+              1.01,
+              0.63,
+              0.66,
+              0.61,
+              0.57,
+              0.58,
+              0.59,
+              0.6,
+              0.58,
+              0.58,
+              0.58,
+              0.58,
+              0.61,
+              0.58,
+              0.57
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "173189216"
+            },
+            "silent": [],
+            "peak_dbfs": -1.83
+          },
+          "reviews": [
+            {
+              "points": [
+                18,
+                12,
+                9,
+                10,
+                10,
+                12,
+                10,
+                5
+              ],
+              "total": 86,
+              "reasons": [
+                "The ember activates successive people at 0.20–2.80s, the network becomes occupied windows at 4.20–4.80s, and the accelerating approach through the doorway at 7.60–8.40s has strong spatial direction. The final gathering relies more heavily on stationary figures and alternating rings.",
+                "The main introductory thought is readable at 2.40–3.80s. The illuminated path at 6.40–7.40s creates anticipation before the rush inside, and the closing line has a generous 12.00–14.98s hold. The final composition changes relatively little for a showreel.",
+                "The network-to-house conversion at 4.40–4.82s and the view through the opening door at 6.20–7.80s are beautifully motivated. However, two conspicuous arcs cross the people and table at 8.33–8.60s, followed by an abrupt brightness drop between 8.933s and 8.967s.",
+                "The two-line statement at 3.50s and large closing lockup at 14.60s are balanced and readily legible. The invitation-rule text at 1.55s and the small secondary claims beneath the closing line at 14.60s are considerably fainter.",
+                "The ember bearing the nested mark at 1.55s, moonlit house at 5.95s, tea glasses, colored clothing and warm pendant at 10.25s make the project feel personal and culturally grounded. The restrained cream end card at 14.60s belongs to the same world.",
+                "The unfilled position in the network at 3.50s, the entrance at 5.95s and the empty chair awaiting its occupant at 9.00–9.80s create a particularly effective invitation story. The viewer's implied place at the table makes the metaphor emotionally specific.",
+                "The invitation relationships at 1.55–3.50s, arrival at the table at 9.40–10.00s and speaker highlights at 10.25–14.80s communicate private conversation convincingly. The imagery otherwise reads readily as a physical gathering, with limited evidence of how the digital community or spatial rooms actually operate.",
+                "All 900 1080p60 frames decoded, and playback reached 15.000s without reported drops or corruption. The complete branded tabletop scene holds through 14.983s."
+              ],
+              "best": "The missing place at 3.50s finds its emotional resolution when the empty foreground chair fills at 9.40–10.00s.",
+              "regressions": "The doorway move loses polish at 8.33–8.97s: oversized foreground curves intrude on the gathering, then the illumination changes abruptly despite almost unchanged framing."
+            },
+            {
+              "points": [
+                17,
+                12,
+                10,
+                9,
+                10,
+                12,
+                11,
+                5
+              ],
+              "total": 86,
+              "reasons": [
+                "At 0.0–2.8s the ember traces curved connections, activating avatars with expanding rings. The accelerating doorway approach at 7.6–8.4s has convincing depth and weight. The seated figures are comparatively inert after 10.4s.",
+                "The short opening headline gets a readable hold at 2.4–3.7s, and the invitation message settles comfortably at 12.0–14.98s. The extended exterior pause around 6.6–7.4s slightly softens the momentum.",
+                "At 4.3–4.8s the invitation network resolves beautifully into illuminated windows. The doorway transition is less finished: prominent arcs cross the interior at 8.33s, followed by an abrupt exposure change between 8.933 and 8.967s.",
+                "The cream serif headline at 3.5s and wordmark at 11.65s have excellent presence. The invitation allowance at 1.55s and fine print at 14.6s are too small and faint for comfortable playback reading.",
+                "The crescent moon, illuminated arches at 5.95s, tea glasses and pendant light at 10.25s, and restrained nest mark at 14.6s form an exceptionally coherent, intimate brand world.",
+                "The vacant position in the invitation circle at 3.5s becomes an empty chair at 8.8s, occupied by 10.25s. That visual payoff makes the viewer's invitation feel personal rather than merely advertised.",
+                "The invitation chain at 1.55–3.5s and alternating speaker halos at 10.25–14.6s communicate private gathering effectively. The digital room experience itself remains ambiguous; the imagery could also describe an invitation to a physical gathering.",
+                "The 15.000s, 1080p60 stream decoded all 900 frames. Playback ended at 15s with no dropped or corrupted frames, and the 14.983s sample retains a complete end composition."
+              ],
+              "best": "At 7.6–10.25s the illuminated entrance leads into a gathering with a place waiting for the viewer. The strongest emotional storytelling of the four.",
+              "regressions": "The crossing arcs at 8.33s and sudden brightness reduction at 8.967s interrupt an otherwise unusually polished spatial transition."
+            }
+          ],
+          "points": [
+            17.5,
+            12,
+            9.5,
+            9.5,
+            10,
+            12,
+            10.5,
+            5
+          ],
+          "score": 86.0,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        },
+        "showreel": {
+          "label": "C",
+          "promptSHA256": "d41b09726f06f5573090510ed34ba2a75f1c1cee49d3a4f202dbc1d9eb3fccfa",
+          "systemSHA256": "dabbd91af678a5f36952c80396add0ed67c4ab0f8c8203982b8f99e122580345",
+          "files": {
+            "film.css": "6cc307dfe6da99c41a9fc334b4bf84de62b820c2f71ba64ef6b839b3865e91ee",
+            "film.html": "c9ef7b97441688be6cc2ff2820b0d762a655fcc8872c6c0c48d39880d102238d",
+            "film.js": "9e01d5b58c3115a7915311522ed61df72ef3799fffb1618693299aac2e9fd674",
+            "score.py": "4ddf1a3b24edd30cc792dbc3ad50d95151800c9c638e92445fac9b83b2eddd6f"
+          },
+          "generationSeconds": 991.177,
+          "picture": {
+            "frameSeconds": 80.1,
+            "renderSeconds": 101.8,
+            "wallSeconds": 107.495,
+            "audioSeconds": 1.574,
+            "audio": true,
+            "pageErrors": 0,
+            "renderer": "Windows WARP",
+            "workers": 6,
+            "subframes": 4,
+            "fps": 60
+          },
+          "playback": {
+            "engine": "159.0.4402.55",
+            "duration": 15,
+            "position": 15,
+            "rate": 1,
+            "ended": true,
+            "seconds": 15.113199999999255,
+            "totalVideoFrames": 900,
+            "droppedVideoFrames": 0,
+            "corruptedVideoFrames": 0,
+            "audioDecoded": 548967
+          },
+          "media": {
+            "sha256": "03ef1ef49dc677b0740389eabad3163673532fe74d56a090d7aa9b617e13ab1a",
+            "decodedFrames": 900,
+            "strongestChanges": [
+              [
+                8,
+                0.133,
+                1.55
+              ],
+              [
+                84,
+                1.4,
+                1.23
+              ],
+              [
+                118,
+                1.967,
+                1.3
+              ],
+              [
+                149,
+                2.483,
+                1.28
+              ],
+              [
+                223,
+                3.717,
+                1.33
+              ],
+              [
+                265,
+                4.417,
+                1.3
+              ],
+              [
+                330,
+                5.5,
+                4.52
+              ],
+              [
+                341,
+                5.683,
+                7.51
+              ],
+              [
+                353,
+                5.883,
+                1.32
+              ],
+              [
+                461,
+                7.683,
+                2.19
+              ],
+              [
+                473,
+                7.883,
+                2.61
+              ],
+              [
+                484,
+                8.067,
+                3.57
+              ],
+              [
+                498,
+                8.3,
+                3.93
+              ],
+              [
+                509,
+                8.483,
+                2.56
+              ],
+              [
+                523,
+                8.717,
+                1.51
+              ],
+              [
+                626,
+                10.433,
+                7.56
+              ],
+              [
+                637,
+                10.617,
+                5.35
+              ],
+              [
+                651,
+                10.85,
+                3.47
+              ],
+              [
+                663,
+                11.05,
+                2.35
+              ],
+              [
+                674,
+                11.233,
+                1.32
+              ]
+            ],
+            "lowMotion": [
+              [
+                14.567,
+                14.717
+              ]
+            ],
+            "static": [],
+            "quarterSecondMotion": [
+              1.21,
+              0.53,
+              0.48,
+              0.69,
+              0.29,
+              0.81,
+              0.31,
+              0.71,
+              0.44,
+              0.66,
+              0.53,
+              0.23,
+              0.19,
+              0.23,
+              0.73,
+              0.79,
+              0.82,
+              1.1,
+              0.79,
+              0.46,
+              0.29,
+              1.05,
+              1.87,
+              1.34,
+              0.25,
+              0.18,
+              0.16,
+              0.39,
+              0.78,
+              0.63,
+              1.62,
+              2.48,
+              2.89,
+              2.86,
+              1.69,
+              0.93,
+              0.45,
+              0.28,
+              0.19,
+              0.16,
+              0.14,
+              5.73,
+              4.69,
+              2.43,
+              1.47,
+              0.99,
+              0.68,
+              0.42,
+              0.6,
+              0.8,
+              0.43,
+              0.25,
+              0.16,
+              0.14,
+              0.15,
+              0.15,
+              0.14,
+              0.14,
+              0.13,
+              0.12
+            ],
+            "programs": [],
+            "stream_groups": [],
+            "streams": [
+              {
+                "codec_name": "h264",
+                "width": 1920,
+                "height": 1080,
+                "pix_fmt": "yuv420p",
+                "r_frame_rate": "60/1",
+                "avg_frame_rate": "60/1",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "900"
+              },
+              {
+                "codec_name": "aac",
+                "sample_rate": "48000",
+                "channels": 2,
+                "r_frame_rate": "0/0",
+                "avg_frame_rate": "0/0",
+                "start_time": "0.000000",
+                "duration": "15.000000",
+                "nb_frames": "705"
+              }
+            ],
+            "format": {
+              "duration": "15.000000",
+              "size": "14614078"
+            },
+            "silent": [],
+            "peak_dbfs": -2.31
+          },
+          "reviews": [
+            {
+              "points": [
+                19,
+                12,
+                11,
+                9,
+                10,
+                12,
+                13,
+                5
+              ],
+              "total": 91,
+              "reasons": [
+                "The sealed envelope banks between recipients at 0.10–2.80s, the circular diagram tilts into a table at 4.00–4.80s, and its glowing center rises toward the pendant at 4.80–5.40s. The foreground door and plant sweeping past during the 10.33–10.60s push add convincing depth. The seated figures themselves have comparatively little articulation.",
+                "The opening statement holds from approximately 0.40–3.60s, the second thought is readable at 5.60–7.00s, and the closing message settles around 13.00s. The fully illuminated, labeled house at 9.60–10.25s is the one beat that feels too short to absorb.",
+                "The orbit, table and pendant share a persuasive visual cause at 4.00–5.60s, and the room boundaries grow around the gathering at 7.80–8.60s without losing its position. The light's rapid bright-dark fluctuations at 5.58–5.78s are slightly distracting.",
+                "The left-aligned opening and middle statements at 1.55s and 5.95s have strong hierarchy. The opening frame catches the type mid-reveal, the small room captions at 10.25s are fleeting, and the final letter of the wordmark nearly touches the vertical divider at 14.60s.",
+                "The nested seal, cream lettering, ember highlights, muted green furnishings and warm dark interiors remain visually connected from 1.55s through 5.95s to the orange entry control at 14.60s. The same rounded geometry works across both diagram and furnished space.",
+                "The inviting gesture is made physical: the envelope's glowing seal moves into the center at 4.00–4.20s and becomes the light over a gathering by 5.60s. Expanding that gathering into an inhabited house and returning to an invitation-code entry at 13.20–14.20s completes a memorable authored concept.",
+                "The invitation chain at 0.40–3.50s, active speaker rings at 6.40–7.60s, occupied cinema and games spaces at 9.60–10.25s, and code entry enabling the button at 13.20–14.20s communicate distinctive product behavior. Movement between those spaces remains mostly implicit.",
+                "All 900 1080p60 frames decoded. Playback ended at exactly 15.000s without reported drops or corruption, with the finished wordmark and enabled entry control still present at 14.983s."
+              ],
+              "best": "At 4.00–5.95s the invitation seal, circular network, people, table and light become successive stages of one visual idea rather than separate illustrations.",
+              "regressions": "The 9.60–10.25s panoramic reveal is too brief for its room labels, and the closing wordmark at 14.60s needs more clearance from the architectural divider."
+            },
+            {
+              "points": [
+                18,
+                12,
+                10,
+                9,
+                9,
+                11,
+                14,
+                5
+              ],
+              "total": 88,
+              "reasons": [
+                "The rotating envelope at 0.1–3.5s changes orientation along its curved route, with coordinated arrival rings and newly populated positions. The perspective change at 4.2–4.8s and expanding architecture at 7.6–8.6s give the movement considerable range and purpose.",
+                "The opening proposition is fully readable at approximately 0.4–3.6s, followed by a concise second beat at 5.6–7.0s. The complete room labels get barely half a second around 9.8–10.2s, although the closing message has adequate time at 13.0–14.98s.",
+                "At 4.0–5.4s the circular diagram becomes a table and the glowing seal rises toward the lamp, preserving spatial relationships. The lamp alternates abruptly between bright and dim at 5.583–5.783s, and the foreground arch slips conspicuously below the floor during the 10.333–10.533s push.",
+                "The large opening serif copy at 1.55s and second headline at 5.95s are clear and well balanced. The room labels at 10.25s are miniature, and the final letter of the wordmark almost touches the partition at 14.6s.",
+                "The sealed invitation at 1.55s, soft pendant lighting at 5.95s and ember-colored entry button at 14.6s belong to the same warm visual system. The overlapping, nearly identical figures on either side of the table flatten the composition somewhat.",
+                "At 3.5–5.4s the invitation diagram becomes the actual gathering, then at 7.8–10.25s the surrounding house is revealed. Repurposing the darkened cinema as the entry panel at 12.0–14.6s is an especially inventive finish.",
+                "The film connects invitation, shared presence and spatial rooms through observable changes: populated cinema and pool room at 10.25s, changing speaker rings at 11.65s and an invitation-code field filling and activating at 13.2–14.2s. The short wide view limits appreciation of the adjoining activities.",
+                "The 15.000s, 1080p60 stream decoded all 900 frames. Playback reached 15s with zero dropped or corrupted frames. The completed entry panel remains visible at 14.983s."
+              ],
+              "best": "At 4.2–5.4s the invitation circle transforms into a gathering without losing the individual colors or their positions. It is both sophisticated motion design and product explanation.",
+              "regressions": "The room overview is too fleeting around 9.8–10.2s, and the foreground doorway crossing beneath the floor at 10.4s weakens the spatial illusion."
+            }
+          ],
+          "points": [
+            18.5,
+            12,
+            10.5,
+            9,
+            9.5,
+            11.5,
+            13.5,
+            5
+          ],
+          "score": 89.5,
+          "judgesMissingFiles": [
+            [],
+            []
+          ]
+        }
+      }
+    }
+  },
+  "observations": {
+    "weak": {
+      "raw": "The invitation at 5.95s becomes a relationship tree at 8.33s. A move across four rooms at 10.25–11.65s explains spatial voice. The small text asks for a pause; at 12.50s the next headline already overlaps the outgoing house.",
+      "current": "At 5.95s the invitations form a chain of lit doors. By 8.33s the same people are gathered beneath one lamp. The metaphor carries; little changes during 9.83–11.50s and 12.60–14.75s.",
+      "generic": "From 1.55–3.50s an orange code passes from a closed door to Ece, Kaan and the next arrival. Around 8.33s the connections curve around one lamp. The 8.98–11.27s stretch is very still, and the actual Yuva mark is small below “Herkesi biri getirdi.” at 14.60s.",
+      "showreel": "At 5.95s the trail branches from Ada toward a new door. By 8.33s six neighbours share a table. The lamp and little cups give the room a sense of place, but between 8.33 and 11.65s changes are mostly captions and a highlight. Names remain small."
+    },
+    "original": {
+      "raw": "The isometric house at 9.50–11.25s makes four linked areas concrete. The chat and poll at 7.50–8.33s are authentic but difficult to read before the entire image clears. Similar dark curtains cover the action around 2.50, 5.50, 8.50, 11.50 and 13.50s.",
+      "current": "An envelope arcs between names at 1.55–3.50s. The same circles sit under a lamp by 6.40s and the room shrinks into a house at 7.80–8.40s. The composition lands well beside “Yuva” at 14.60s. The other three rooms are dark and almost empty at 10.25s.",
+      "generic": "The invitation chain becomes a house at 4.50–5.50s. The push through its door ends at a warmly lit table. At 8.33–8.97s stray arcs cross the guests and the exposure jumps. Once the title lands around 11.50s the group feels human, but could just as easily represent a physical dinner.",
+      "showreel": "The invitation ring tilts at 3.50–5.95s and the dots become seated figures. The pullback at 8.33–10.25s reveals a cinema, games and a balcony in use. The room labels pass quickly. At 14.60s the Yuva wordmark nearly touches the divider and the invite field is tiny."
+    }
+  },
+  "viewingCopies": {
+    "weak-raw.mp4": {
+      "sha256": "41dfa0fb00f0a1a7ee29e4996b63595f7ca12fd36201c01a0e5174cca5a8dbc9",
+      "bytes": 887953,
+      "seconds": 0.021,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "weak-current.mp4": {
+      "sha256": "1c926a3ac316b37ccf5a07e5096e9ff1fd88fb9990eeffd8ec375cc6986a4486",
+      "bytes": 950341,
+      "seconds": 1.063,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "weak-generic.mp4": {
+      "sha256": "f25d43034a30a4f6f6f59e2e12edcd1f8ddb89572f1d31474b40f18ea089a738",
+      "bytes": 1116012,
+      "seconds": 1.096,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "weak-showreel.mp4": {
+      "sha256": "c052fc942b9ef8f542063ad48eecab96d50b2336f1bc954d0dc3a6a985f163e4",
+      "bytes": 1074627,
+      "seconds": 1.126,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "original-raw.mp4": {
+      "sha256": "2ef1dae636c26303b5568ddd60e253559e59f947869012424149b7bef94427ed",
+      "bytes": 1549664,
+      "seconds": 1.368,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "original-current.mp4": {
+      "sha256": "58cd663e769dfab5450753993ea9958ce8975aefac42cdcb2a3893337d0aa5f4",
+      "bytes": 1470852,
+      "seconds": 1.382,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "original-generic.mp4": {
+      "sha256": "73e42e1684b3e616a002ab3fa03d9ea86e9d37e8b23ab298ad92138adcd436d5",
+      "bytes": 2507131,
+      "seconds": 3.521,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    },
+    "original-showreel.mp4": {
+      "sha256": "70a076dfd49286274e2a16fd795f3b1813aa337b66c3468743dc33530b971060",
+      "bytes": 1823929,
+      "seconds": 1.735,
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 960,
+            "height": 540,
+            "avg_frame_rate": "60/1",
+            "duration": "15.000000",
+            "nb_frames": "900"
+          }
+        ],
+        "format": {
+          "duration": "15.000000"
+        }
+      }
+    }
+  }
+}

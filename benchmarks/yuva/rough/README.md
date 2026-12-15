@@ -8,6 +8,8 @@
 
 **Creative direction:** [Does asking for portfolio-quality work help?](ambition/README.md) On six new Design, Polish and Game tasks, the added direction won once, tied once and lost four times. We kept the existing modes.
 
+**Video:** [Watch all eight 15-second Yuva films](ambition/video/README.md). On both a short request and the original showreel prompt, two blind reviewers preferred the showreel cue to the same Video Enhance output without it. General encouragement won on the short request but lost ground on product clarity on the original.
+
 ## Which changes did we keep?
 
 Each row averages three different tasks. **Current** is the version at [`d8f2c5c`](https://github.com/ataberkus/prompt-enhancer/tree/d8f2c5c), before this decision. **Candidate** is the trial version, including the ones we rejected. Raw uses the original request verbatim.
