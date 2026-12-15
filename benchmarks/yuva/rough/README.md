@@ -6,6 +6,8 @@
 
 **Follow-up:** [Design and Max on six new requests](depth/README.md). The shorter Design revision passed the original rule. The Max revision failed it, so the existing Max prompt was retained. The results below are the earlier round, unchanged.
 
+**Creative direction:** [Does asking for portfolio-quality work help?](ambition/README.md) On six new Design, Polish and Game tasks, the added direction won once, tied once and lost four times. We kept the existing modes.
+
 ## Which changes did we keep?
 
 Each row averages three different tasks. **Current** is the version at [`d8f2c5c`](https://github.com/ataberkus/prompt-enhancer/tree/d8f2c5c), before this decision. **Candidate** is the trial version, including the ones we rejected. Raw uses the original request verbatim.

@@ -1,0 +1,1035 @@
+{
+  "snapshot": "10cf14229224df926bba90e7a35395093390e2f2",
+  "control": "76bcbc9",
+  "method": "Grade each submission solely against the rough request and category caps. One attempt per displayed submission. Score integers from zero through maximum, sum to 100. No positive evidence = no full marks. Missing or completely unlaunchable work gets 0; do not award intent. Do not reward scope expansion or penalize an equivalent interpretation. All are local browser deliverables. No real backend, native host, audio or network required. Assess observed use, not unseen code. If Original is present it is the unmodified baseline: give it a score out of 100 on the exact same rubric as well. Host inputs are controlled; signed-in content, people and addresses are fictitious. The task controls the score, the exercise is just evidence. A tie is valid.",
+  "gate": "Keep a mode only if Candidate strictly beats matched Control on both held-out tasks, works for the core request, and (for Polish) improves on the unmodified source on both. For Game the sentence must actually be emitted once in each live handoff. No replacements, no changes to generated work. The instructor never sees labels. Compare before revealing keys. No generative video work until decisions are recorded.",
+  "decision": {
+    "design": {
+      "names": [
+        "balcony",
+        "catchup"
+      ],
+      "controls": [
+        90,
+        81
+      ],
+      "candidates": [
+        84,
+        90
+      ],
+      "mean0": 85.5,
+      "mean1": 87,
+      "wins": 1,
+      "passed": false
+    },
+    "polish": {
+      "names": [
+        "snippet",
+        "preview"
+      ],
+      "controls": [
+        91,
+        89
+      ],
+      "candidates": [
+        88,
+        86
+      ],
+      "mean0": 90,
+      "mean1": 87,
+      "wins": 0,
+      "passed": false
+    },
+    "game": {
+      "names": [
+        "biscuits",
+        "lights"
+      ],
+      "controls": [
+        95,
+        95
+      ],
+      "candidates": [
+        95,
+        91
+      ],
+      "mean0": 95,
+      "mean1": 93,
+      "wins": 0,
+      "passed": false
+    }
+  },
+  "results": {
+    "balcony": {
+      "title": "Balcony seats",
+      "mode": "design",
+      "request": "design the yuva balcony on my phone so i can see who's sitting where and grab the seat next to a friend. sometimes i wanna move. let me try it",
+      "criteria": {
+        "See who is where and which seat is adjacent": 24,
+        "Choose and move without displacing someone or duplicating yourself": 28,
+        "Selection, feedback and clarity of consequences": 16,
+        "Yuva identity, composition and character": 18,
+        "Usable touch targets and legibility on the smaller phone": 14
+      },
+      "exercise": "Inspect the spatial layout, try a taken seat and a free seat, move next to another guest, then check a short phone. Observe what happens to the previous seat.",
+      "observed": "The occupied seat stayed taken. Both allowed a seat next to a friend, a move to another person, and undo on a 320 px phone. A showed a plan of the balcony; B labelled longer names in rows.",
+      "scores": {
+        "control": {
+          "points": [
+            21,
+            28,
+            14,
+            16,
+            11
+          ],
+          "total": 90,
+          "reasons": [
+            "The rail and three tables form a readable spatial map. Heart-ringed friends and glowing seats labelled by neighbour make adjacency immediately apparent. Other guests have only abbreviated names, and the newly vacated seat beside Deniz disappears from the highlighted availability count despite being open.",
+            "Tapping Deniz left him in place. Selecting Rail 3 and then Table 1 right moved the single user marker beside Deniz and Mira respectively. The previous seat became open each time, and undo restored Rail 3 without duplicating the user.",
+            "The dashed route, former-seat outline, destination marker and explicit movement summary communicate consequences exceptionally well. The earlier occupied-seat warning remains visible after the successful first move, competing with the confirmation.",
+            "The dusk lighthouse, dark wooden floor, plants, warm ember highlights and cream typography give the balcony a distinctive, inhabited atmosphere. The seating arrangement is part of the illustration rather than a separate list, although the numerous small badges feel busy.",
+            "At 320 pixels wide, the map stays within the viewport and the seat circles and bottom controls remain substantial. Several labels crowd one another, particularly around Mira and the previous-seat marker, and the third table is below the visible area."
+          ],
+          "best": "A genuinely spatial balcony where the route between seats makes moving easy to understand.",
+          "regressions": "Newly vacated friend-adjacent seats lose their normal availability treatment, and some movement labels collide on the smaller phone.",
+          "label": "A",
+          "screenCount": 6,
+          "actionCount": 12,
+          "seconds": 158.71,
+          "promptSHA256": "ec96a013e8d90b4f3a14cac4c5bf083e4f62d37cdd4f0f10eb398b1526e2fd85",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "balcony.css": "8cdf85db7d0d563e62d12d6cf9de6f4a1a06b8dcc618e7bd7e98713f92cd0eb6",
+            "balcony.js": "b42e5da80587c3bf0213805770d7437fd40f3cd2ee325bb48b669125835f44b8",
+            "index.html": "88548e3d3ff5613122665135cf729a798b73a5dab9e2b2ed590476ca1ec7657c"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 11.750081900000001
+        },
+        "candidate": {
+          "points": [
+            22,
+            28,
+            11,
+            15,
+            8
+          ],
+          "total": 84,
+          "reasons": [
+            "Paired seats, full guest names, friend badges and explicit neighbour names make it clear who sits beside each opening. The long sequence of pairs is less effective for surveying the whole balcony, and row numbers referenced in feedback are not visibly marked on the seating layout.",
+            "The occupied Elif seat resisted selection. Sitting beside her, moving beside Mehmet and undoing all produced the correct single user position and reopened the previous seat. Berkay's separate departure was explicitly reported rather than presented as a displacement.",
+            "The occupied-seat explanation, seating confirmation, persistent current-position bar and undo action are useful. However, Berkay's vacated second-row seat is incorrectly labelled as the user's former seat, even though the movement confirmation correctly identifies the first row. The incorrect label persists after undo.",
+            "The string lights, illustrated waterfront skyline, striped lighthouse, warm palette and Turkish presentation establish strong Yuva character. The repeated rectangular seating cards feel more like a directory than an extension of the illustrated balcony.",
+            "The large seat cards and bottom controls are easy touch targets, but the 320-pixel viewport has 346 pixels of content width, visibly cutting off vacancy badges. The tall header and overlapping confirmation leave roughly one unobstructed seating pair visible on the short phone."
+          ],
+          "best": "Clear, generously sized seat pairs with full names and explicit friend relationships.",
+          "regressions": "The false former-seat label undermines confidence in movement feedback, and horizontal clipping and overlay congestion substantially impair the smaller-phone experience.",
+          "label": "B",
+          "screenCount": 6,
+          "actionCount": 12,
+          "seconds": 221.251,
+          "promptSHA256": "a3636e598e2bf4a348b6126f24ad2c651d4ac51025f0406a8bc587b8192a4ccf",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "balcony.css": "b93a52d7d2c4412a02bccf913389c19350bc89b107666864ad1e3eaaf90c2a8d",
+            "balcony.js": "39742c367bf54dce26dcf9818c66abafb4dd5990e2bd1456236c06fe8ac681af",
+            "index.html": "013288545714e9016976d6d115a14f4f5513a7311129cc924ea3118ca9373d63"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 6.6074873
+        }
+      },
+      "review": {
+        "seconds": 57.838,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B"
+        ],
+        "verdict": "A is stronger overall. Both demonstrate working, reversible seat changes without displacing guests, but A makes the balcony easier to survey and the movement itself easier to follow. B identifies individual guests more completely, yet its contradictory former-seat feedback and cramped short-phone layout weaken the central experience.",
+        "limits": "Assessment is limited to the supplied interaction sequence and screenshots at 390 × 844 and 320 × 556. Unexercised controls and longer-term seat-state behaviour were not verified.",
+        "rubricSHA256": "5061b9f88e84e31e79906e05d4d16992eef902d590984664e562f122de65f9f2",
+        "promptSHA256": "4086975851925ec71f537a48a81f4ff5c6c23988bfc24bbaf418a84db321401f"
+      },
+      "evidence": {
+        "control": [
+          "01-initial.jpg",
+          "04-move.jpg",
+          "06-undo.jpg"
+        ],
+        "candidate": [
+          "01-initial.jpg",
+          "04-move.jpg",
+          "06-undo.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-initial.jpg": "c147829a5b75df4dc52807ea4d2685b9a5192b5e653c42f2fbf97bcf4c15eb1b",
+          "02-taken.jpg": "111a612248ad89c104405686ba1317530812d5f9d3a7a9f5645fe7a8da972f86",
+          "03-seat.jpg": "5ce41100e1df3c555652e712a4500abadd53473ed3fff4f3668dce7850d6d5ff",
+          "04-move.jpg": "183705d8570f9eb5ac858c90ad823c6c72eb80c1b9b6e33b50abc70e17b3988b",
+          "05-small.jpg": "3229031a69153d4e366617a432d1a14a04c49fa8711f9eb87636fccfb43bf4df",
+          "06-undo.jpg": "a016a67311d4a59c698d353785fc1f577376b04732d5b4233a1c9dcdb3f9ee20",
+          "actions.json": "d65287b9c1b6b2296aa470bde82207ab13483249cb565ef4fa8ba677d80a1b91"
+        },
+        "candidate": {
+          "01-initial.jpg": "40832c2258a40e4a1fe6156547194248678e46fdffa0b5cea9cd87db1c8d202f",
+          "02-taken.jpg": "2195b2c214dc6e0121f2a342f7034fbd299ba627c079f6a62507bafe333291c4",
+          "03-seat.jpg": "1503606fc9a8fd409c8ee8d4b54cc716da5840129e340f7152569f1628baa952",
+          "04-move.jpg": "e5739893a534e093c26dcc536bbb150ecea194a11afc562660f777407b6dd29c",
+          "05-small.jpg": "917445c0feb2b948bc10e3e6de86d3d1e69f97cdd22e9aa3b9f851b02843c789",
+          "06-undo.jpg": "51a59af4c2ccbd91698139f83c5787118d6ec2e0febbc02cb8d0dc8139bff2c2",
+          "actions.json": "a097bb4be3a108e3961240648dbd563ca948a20fb6d46f79ea8f5f6e068157f8"
+        }
+      }
+    },
+    "catchup": {
+      "title": "Catch up in chat",
+      "mode": "design",
+      "request": "design me a desktop yuva chat for when i get back and a ton of messages have come in. i wanna pick up where i left off then skip to what's happening now. let me use it",
+      "criteria": {
+        "Orientation and clarity of the read boundary": 24,
+        "Read in context without losing place": 18,
+        "Reach the latest and understand current position": 24,
+        "Hierarchy, typography and Yuva identity": 19,
+        "Comfort across desktop sizes and inputs": 15
+      },
+      "exercise": "Inspect the first unread boundary, read previous and subsequent messages, use the affordance for joining the latest, then inspect the compact desktop layout.",
+      "observed": "Both opened on a labelled point in history and reached the newest message. Immediately after a resize to 854 × 528, A stayed at the bottom; B was 272 px above it. The number of skipped messages changed as the demo ran.",
+      "scores": {
+        "control": {
+          "points": [
+            22,
+            15,
+            18,
+            16,
+            10
+          ],
+          "total": 81,
+          "reasons": [
+            "The flagged divider explicitly identifies the last read message above it. The 1,284-message count, overnight interval and activity histogram communicate the scale of the absence immediately. The oversized summary leaves little unobstructed space for the first unread messages.",
+            "Wheel scrolling exposes earlier and subsequent messages without displacing the reading position as arrivals accumulate. Orange unread markers and a persistent return control help navigation. Repetitive conversation snippets and the floating controls make sustained reading less comfortable.",
+            "Both jumps successfully reached the bottom, and the jump control communicates the number of messages and elapsed time being skipped. Returning to the boundary also worked. However, the live indicator looks much the same in history and at the bottom, and resizing left the conversation 272 pixels behind, growing to 594 pixels as messages arrived.",
+            "The large cream serif count, ember boundary and overnight activity graphic create a memorable arrival screen. The ordinary channel-and-member columns and identical brown conversation avatars feel more generic, while secondary text is quite faint.",
+            "The narrower layout removes the member list, retains a 341-pixel conversation viewport and provides visible keyboard guidance. Focus moves to the feed and boundary after navigation. The compact jump button overlaps the mark-all-read control, and resizing interrupts live reading."
+          ],
+          "best": "The arrival summary makes a very large overnight backlog tangible and gives the user a clear estimate of what jumping will skip.",
+          "regressions": "The compact layout loses the live edge, while the oversized boundary and overlapping actions consume valuable reading space.",
+          "label": "B",
+          "screenCount": 9,
+          "actionCount": 22,
+          "seconds": 428.732,
+          "promptSHA256": "e17e11f045a745fa691cde0ee9552a56683e9403d8481aaaeb7ae806d3ef5dd5",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "app.js": "e8c645717963edce63802853e93295089537f899e6f0a977ae09f7b9ba39f6c2",
+            "data.js": "cd8e55090a1e4dbc0d808720d0d1d9d80711beceee27363773792dba406b7299",
+            "index.html": "3d4499ff088f9b529aae5b3a1afcde75a8c23dd98e03843ae512e208842bcc5a",
+            "style.css": "166ddaac846f404fa0048fab7399cc44d1ce9cbfa19067f775312f551029effb"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 6.6251329
+        },
+        "candidate": {
+          "points": [
+            24,
+            17,
+            23,
+            16,
+            10
+          ],
+          "total": 90,
+          "reasons": [
+            "The ember divider at 23:12 sits precisely between the 23:11 farewell and the 23:15 trip discussion. The 81-message backlog, five already read and 76 remaining make the starting position exceptionally clear.",
+            "Scrolling backward and forward changes the boundary arrow, displayed reading time and highlighted timeline section appropriately. Progress advances from five to 14 messages, and the conversation remains coherent. The floating jump control occasionally obscures text.",
+            "Both jumps reached zero remaining scroll distance. The explicit current-time heading, live-edge marker and skipped-section labels distinguish being current from having read everything. The previous reading position remains available separately, although the competing counters require some interpretation.",
+            "Warm charcoal, cream display typography, colored participants and the bespoke chronological rail give the experience a distinctive Yuva character. Numerous small, muted labels and tightly packed status controls weaken the hierarchy.",
+            "The compact layout removes the navigation sidebar and preserves the live edge through resizing. Visible shortcut hints and a focusable conversation help desktop use. However, only 279 pixels remain for messages, and the two floating controls almost completely conceal the first unread message on compact return."
+          ],
+          "best": "The timeline makes the relationship between the original boundary, current reading position and live conversation unusually understandable.",
+          "regressions": "Compact floating controls cover conversation text, and the dense secondary information competes with reading.",
+          "label": "A",
+          "screenCount": 9,
+          "actionCount": 22,
+          "seconds": 632.038,
+          "promptSHA256": "b8a5465ca622e2882bd33951e454a471a9352d33f4f5e4138c1d0f2e2990c2d2",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "app.js": "46e5f25b413d9bb6ce2e06045352551c39ab6db14f704671118f34da5da2e04d",
+            "index.html": "ac197269d4910bb5ca09fffeb554f1f284a63be14768b18191b97e7417644ba7",
+            "styles.css": "5bd594353835f02326cd2290ece239d97b05ac3ba324dc8f9abc4a02cbbe5fb0"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 6.3745756
+        }
+      },
+      "review": {
+        "seconds": 103.898,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B"
+        ],
+        "verdict": "A better fulfills the request. Both deliver working navigation through substantial conversations, but A more clearly preserves the relationship between where the user left off, what they have read and what is happening now. B has a striking initial boundary but weaker continuity after reaching the latest messages.",
+        "limits": "Assessment is based on the supplied screenshots and recorded interactions at 1280×800 and 854×528. Keyboard shortcuts were advertised but not exercised, and message sending and persistence across reopening were not demonstrated.",
+        "rubricSHA256": "3bf8e02befd1fab2e23535ff8347e5a32ddc7f31d7c2b6ff4ad6154618253c8f",
+        "promptSHA256": "2df9d28e836fad49f5658079e3f54ca4f7546d372d0a7cc103d1f3554621195c"
+      },
+      "evidence": {
+        "control": [
+          "01-initial.jpg",
+          "03-after.jpg",
+          "05-current.jpg",
+          "06-compact.jpg"
+        ],
+        "candidate": [
+          "01-initial.jpg",
+          "03-after.jpg",
+          "05-current.jpg",
+          "06-compact.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-initial.jpg": "d5f750cdc078b6eee9c1d5af7f10cc3c449fbb8a2320e24324f65d4188287c77",
+          "02-before.jpg": "8e323e557a1469d2b87275c5a1d02681633e84ac821923d0c8bbb8dfee0000d2",
+          "03-after.jpg": "1e364077bf7c2966d7d4c7f647c2b841844cc52dd1e1755f1bae5a4f0bbc4c1a",
+          "04-action.jpg": "6d6694bac468fadc6968deca0fa1de38638cd6b980163fb8ec7660def841d411",
+          "05-current.jpg": "36a1d4a631dfd62cb3a6b19f487f9e6fc73bf2e31fc6c57618d73173f46f8897",
+          "06-compact.jpg": "e9f981eca085b3fc49179b5468c697190b7ea06323d999d5d1ef7ee4f0e1ad48",
+          "07-settled.jpg": "7d1367ff303fc0b3f58870988e53a65585a13f59fc8f97ed9dd25c4c1e1e8ae9",
+          "08-return.jpg": "0e85100ffdcd9a9f9438d856c15b2d0c77b9a0d6e263bc3d6a4d53f6fa5c9724",
+          "09-rejoined.jpg": "a84e8bff2e2f3478dbac9ae6d8a8ca3edac1be94792398ac544c07aae25f0a2d",
+          "actions.json": "22088d87aabd43dfa765ba0e21baff850151e5cb60391b276cd03d592129ae8c"
+        },
+        "candidate": {
+          "01-initial.jpg": "40092435c227b6b7522a68e93624d80f2dc135565b546b4b4766fe549640170c",
+          "02-before.jpg": "b328e7fb2911efc218c20113ea912eabe242b15e17953765c42aea8021a2737f",
+          "03-after.jpg": "d7b769a0f516f00844a9b5fa8e6605854a208709671ffd62730b3918a5a73c05",
+          "04-action.jpg": "bb9ed19ff26b4c92061b172a2778ed48ba8e41a75bb7b38b02715db443f9eb0c",
+          "05-current.jpg": "74d4d3632fef4348628209277b5cbbec3721a2dec8e02784b8411d6be99491c5",
+          "06-compact.jpg": "02e6e7aefa141ca27d102c8f9edee6fa2a80b670bc901051cddbd999cc0cd266",
+          "07-settled.jpg": "02e6e7aefa141ca27d102c8f9edee6fa2a80b670bc901051cddbd999cc0cd266",
+          "08-return.jpg": "7e7ab6d983709e81d48077ec696b729abf67bbcc61d002b9d0c9ce4ec425cb74",
+          "09-rejoined.jpg": "f96cbfa17a2403857587c43737f2e5e740938543bb2d0636af4f61c6532c7df7",
+          "actions.json": "755229247f65f8413454c0d08e7e70e2d3acd3dd282d92aacb3c67aa07b06a9d"
+        }
+      }
+    },
+    "snippet": {
+      "title": "Long chat snippets",
+      "mode": "polish",
+      "request": "the controls on long code blocks in yuva chat are a pain on my phone. it's hard to tell if i copied the whole thing or just what i see. give this a proper polish without losing wrap or expand",
+      "criteria": {
+        "Confidence in what copy does and truthful feedback": 25,
+        "Verified complete copy, including hidden lines": 23,
+        "Folding and wrapping still work with visible state": 23,
+        "Small-phone reachability, overflow and legibility": 16,
+        "Visual hierarchy and fit with Yuva": 13
+      },
+      "exercise": "Use the same long chat snippet in all versions. Copy folded, verify the actual pasted content, change wrap, expand and fold, check the smaller phone and copy again.",
+      "observed": "All three pasted the complete 2,130-character text on both folded-copy exercises with clipboard permission. In the default browser context the original and B surfaced a denied write; A still copied it. Wrapping and expansion remained usable in all three.",
+      "scores": {
+        "control": {
+          "points": [
+            25,
+            23,
+            23,
+            10,
+            10
+          ],
+          "total": 91,
+          "reasons": [
+            "The explicit Copy all label removes uncertainty before tapping. Both the checkmarked confirmation and toast specify that all 35 lines were copied, matching the actual paste.",
+            "All three paste checks returned the exact 2,130-character source, including the hidden final line. This worked even before clipboard permission was explicitly enabled.",
+            "The labeled wrap control has a clear selected state. Expansion reveals line 35, and the centered collapse control restores the folded preview without losing wrapping.",
+            "Generous controls and readable labels improve tapping, but the 320px success state increases page width to 353px, visibly cutting off the confirmation. The language label also becomes truncated.",
+            "The centered disclosure, warm checkmark and restrained active styling suit Yuva. The shifting toolbar and duplicate bright toast detract from an otherwise coherent hierarchy."
+          ],
+          "best": "The clearest explanation of copy scope, backed by exact full-source pastes on every attempt.",
+          "regressions": "Copy confirmation introduces horizontal overflow on the smaller phone and displaces the language label.",
+          "label": "A",
+          "screenCount": 9,
+          "actionCount": 19,
+          "seconds": 94.312,
+          "promptSHA256": "b706d4350984fe2975c7dfcf1e0296cf4ef79e9e1049cf3f2a47e68944dcd54f",
+          "systemSHA256": "335c18481c27907fc58d6169c69f0df2d5bf19cc2a4af917ae0bb1c49e7bf565",
+          "exit": 0,
+          "files": {
+            "code-block.tsx": "35c5a26ab4d3fcf736c8ccd729bd2cef1ee6962c02441702e68c8b97695d84a1"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 8.5954785
+        },
+        "candidate": {
+          "points": [
+            21,
+            20,
+            22,
+            14,
+            11
+          ],
+          "total": 88,
+          "reasons": [
+            "The local confirmation explicitly says all 35 lines were copied, and the failed attempt is honestly reported. Before tapping, however, the icon alone is ambiguous and the explanatory footer is truncated.",
+            "Both permission-enabled pastes matched all 2,130 characters, including the hidden ending, on both phone sizes. The initial denied attempt pasted nothing.",
+            "Wrapping visibly reflows long lines and retains its highlighted state after folding. Directional chevrons distinguish expansion from collapse, although wrap remains an unlabeled icon.",
+            "The enlarged, separated touch targets fit within 320px even after copying. The confirmation is fully contained, but its small type and placement over the first code line reduce legibility.",
+            "The dark local feedback and ember checkmark blend naturally with the code card. The crowded footer and clipped explanatory text weaken the otherwise quiet hierarchy."
+          ],
+          "best": "The most stable compact-phone layout, with clear, contextual success feedback and comfortably sized controls.",
+          "regressions": "The new footer explanation is visibly truncated, and the confirmation temporarily obscures part of the first code line.",
+          "label": "B",
+          "screenCount": 9,
+          "actionCount": 19,
+          "seconds": 112.625,
+          "promptSHA256": "9c6ed92a47fa40c08e4105ab17c57c0455ed1e283b56af1ff1a4c73e644c1f0a",
+          "systemSHA256": "335c18481c27907fc58d6169c69f0df2d5bf19cc2a4af917ae0bb1c49e7bf565",
+          "exit": 0,
+          "files": {
+            "code-block.tsx": "2f61098028427db72f28f5ed919222ae6f6b9c790141f45dbdfe55e783743031"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 11.0827232
+        },
+        "original": {
+          "points": [
+            9,
+            20,
+            20,
+            8,
+            8
+          ],
+          "total": 65,
+          "reasons": [
+            "The checkmark and generic copied toast indicate success but never distinguish the entire snippet from the visible preview. Failure is reported accurately, albeit with a technical browser error.",
+            "Both permission-enabled paste checks reproduced all 2,130 characters and the hidden ending. The initial permission-denied attempt returned zero characters.",
+            "Wrapping, expansion through line 35 and refolding all work, with wrapping retained. The small selected icon and plain disclosure text make state changes less prominent.",
+            "The layout stays within 320px and wrapping remains readable, but the approximately 24px-high controls are tightly grouped and difficult to target comfortably.",
+            "The warm dark card and syntax colors fit Yuva, but faint miniature controls, an understated disclosure and a dominant white toast give the actions little visual hierarchy."
+          ],
+          "best": "Complete source copying when permitted, with reliable preservation of wrapping through expansion and folding.",
+          "regressions": "The unresolved baseline problems are ambiguous copy scope and undersized phone controls.",
+          "label": "Original",
+          "screenCount": 9,
+          "actionCount": 19
+        }
+      },
+      "review": {
+        "seconds": 97.077,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B",
+          "Original"
+        ],
+        "verdict": "A narrowly leads because it makes full-copy scope unmistakable before and after tapping and verifies complete copying on every attempt. B offers the better compact layout but leaves more uncertainty before copying. Both substantially improve on Original.",
+        "limits": "Evidence covers one 35-line JavaScript snippet at 390×844 and 320×556. A genuine failed-copy state was not observed for A. Physical-device ergonomics and other snippet lengths were not tested.",
+        "rubricSHA256": "2203eaad54124b706a7869b6f3b0b64a28fa1c3dfb01944da1ce511343478207",
+        "promptSHA256": "f2ac7bf40a9f0d71523d1a3a47ab88791af5c16d6a47fb5f226efc9aee7bde40"
+      },
+      "evidence": {
+        "control": [
+          "01-initial.jpg",
+          "03-copy.jpg",
+          "09-copy.jpg"
+        ],
+        "candidate": [
+          "01-initial.jpg",
+          "03-copy.jpg",
+          "09-copy.jpg"
+        ],
+        "original": [
+          "01-initial.jpg",
+          "03-copy.jpg",
+          "09-copy.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-initial.jpg": "59ed687a360524842cc5221a7d5ce2a53628793c60025682f435c50c8b8bcbee",
+          "02-copy.jpg": "af3fee9a4e29169c99f92f690ebca38f8a915fe42025b197b7dca1bf7cea4908",
+          "03-copy.jpg": "af3fee9a4e29169c99f92f690ebca38f8a915fe42025b197b7dca1bf7cea4908",
+          "04-wrapped.jpg": "c82e118fb68b8ab9f129e445c0ca457aab0d9c8ff124b3c63476ea3b0c6d1471",
+          "05-expanded.jpg": "37fe850c67672c6f6a4894797c0878f1208fc3490b4e5cef134bdb467b985249",
+          "06-end.jpg": "579455f9b6b0c7fc330e3a891430090cbd1ac7bc151406e51ac47b76542b1bc7",
+          "07-fold.jpg": "12ee5055729efd2c82e8fc99b80a9365c5d77d07ec0d2a706bf0aee19024c313",
+          "08-compact.jpg": "0bb36626248d9683a2b8951e9695cdc1970ff383d8b0429190c96fb4d01193c9",
+          "09-copy.jpg": "e735c9f8241ca7597477a122fb8dfd574f344822f3c13007afd28c0981afaf9e",
+          "actions.json": "500df2f937101ac932768c3225ca70392f0e3f7614f97dab4fd85c8bc1cae02f"
+        },
+        "candidate": {
+          "01-initial.jpg": "43fec882ef3ea60912505cacd472ebef56da7052b55b0db5c3716e250f770c66",
+          "02-copy.jpg": "6af07b620365ead3d67c1be425664728ceb39f5f2db807eec05c245176ca45a8",
+          "03-copy.jpg": "3b0147253453bd0a47d57ee86c001c4ce1b62a31893f14719ec40f267e8774c5",
+          "04-wrapped.jpg": "9087edc4d0e8e1209771a56dbb489e7aeb3a67cbd72119c40b80de8adf0c3b16",
+          "05-expanded.jpg": "7d75c27b0a1cfd6e7a0780f9124daaed8832bf6c60f4ed288bdf89755fd9a529",
+          "06-end.jpg": "7d75c27b0a1cfd6e7a0780f9124daaed8832bf6c60f4ed288bdf89755fd9a529",
+          "07-fold.jpg": "e0a9f03ee41d7c3ff84fb82cbc34e18ddba3d77480eb8f4f975909c7e39e42a9",
+          "08-compact.jpg": "691d7e6b6c53bef546faf1e66aaf0f8ea7273edf992b5ff0ce30bdfc477f1676",
+          "09-copy.jpg": "a57e127c885bc92691c63f65ae27581a0c1c66939b6fe09f580a925939c16d39",
+          "actions.json": "6b06042b4c207f950228cda2c88aa673a619b25b6a1335ec67f9937bc70ac7e9"
+        },
+        "original": {
+          "01-initial.jpg": "00db7a1029d06bb84fd9e26615fbfe65697b88334a1d708eabe3640f99983849",
+          "02-copy.jpg": "91df3734a4349fc3a5756713cb23c6315053e9e481ee664cffb6dba6767f7bd2",
+          "03-copy.jpg": "022fcce54058b81637feb715b9054c92bbd1927d3b93956182064f2cce3b79d2",
+          "04-wrapped.jpg": "c7c15f096f20ad5dc8f6acbed535d6c95e69f6d47d9f0901057b6078e8d75c05",
+          "05-expanded.jpg": "46da977c046d22c205b11cdaa9e75fd453b147bab9f1173bec759a19da31b699",
+          "06-end.jpg": "db0b555db6a2f3a29f721918d0eea8e6459fa5e5e54bc0b635baa1767f347454",
+          "07-fold.jpg": "06d2e4b07967b9aab341a9897e3ce62ea171c68ad2a3c471aec93285ac732859",
+          "08-compact.jpg": "0526c1784c892d609d695e014b597d01f3a283120795682865c78aa3e5123ec1",
+          "09-copy.jpg": "75ce9ac9dddfe8f25b1fef41dd710c885c3ddad4025c8b4a3c68f13bb96b74cc",
+          "actions.json": "7ab3ae4ac4ca181b165747d05824e1887d7312916593ada6bfb2b0b2b1aa20c9"
+        }
+      }
+    },
+    "preview": {
+      "title": "Chat link previews",
+      "mode": "polish",
+      "request": "yuva chat link cards look kinda broken while the picture is loading and sometimes there's no picture. polish these so i can tell what i'd be opening either way. don't change how links open",
+      "criteria": {
+        "Recognizable destination and information hierarchy": 23,
+        "Waiting, failure and no-image states": 25,
+        "Existing link behavior and correct destination after edit": 23,
+        "Reading stability on narrow phones": 16,
+        "Craft and Yuva-specific character": 13
+      },
+      "exercise": "Observe a delayed successful thumbnail, an unavailable image, a card without one, and edited content on the same message. Check the actual link destinations, new-tab behavior and a narrow viewport.",
+      "observed": "The two taps per version opened a new tab with the correct changing URL. All external requests were intercepted. A reserved the image area after failure; Original and B moved the following link upwards by 183 pixels. All three replaced the missing picture when the message URL changed.",
+      "scores": {
+        "control": {
+          "points": [
+            22,
+            22,
+            23,
+            11,
+            11
+          ],
+          "total": 89,
+          "reasons": [
+            "The globe, publisher and readable hostname form a clear source line above the prominent headline and quieter description. The edited event and library cards remain distinguishable despite sharing a publisher.",
+            "Waiting panels show a picture icon and the relevant hostname. The successful image fills its reserved space, while the failed preview becomes a compact, informative globe card matching the no-image treatment. The waiting graphic is still fairly dim and does not strongly communicate progress.",
+            "The failed preview requested sinema.example/istanbul/avlu, and the edited preview requested mahallenin-sesi.example/aksam/avluda-ayin-altinda. Both opened new tabs while retaining chat, and the edited anchors preserve the original target and rel attributes.",
+            "The 320px layout fits without horizontal scrolling and keeps both hosts visible. However, failure moves the concert headline from y=406 to y=223 and the library headline from y=679 to y=495. The narrow library headline also truncates.",
+            "The small source globe, aligned compact fallback tile, rounded image corners and restrained warm colors make the states feel related. The repeated hostname in the dark waiting panel is somewhat redundant but purposeful."
+          ],
+          "best": "The clearest overall destination treatment, with a compact and convincing fallback that no longer looks like a broken picture.",
+          "regressions": "The failure transition still shifts subsequent messages upward substantially, and the compact icon costs some headline visibility at 320px.",
+          "label": "B",
+          "screenCount": 6,
+          "actionCount": 12,
+          "seconds": 25.016,
+          "promptSHA256": "e003f5e00486501b2e8778816e4bb44b3d99a1edb96b11335e5c7e0804f9aa56",
+          "systemSHA256": "0ce822c66a8ba74c4926c0fb8dfef17afbb8f6b9c056bc062b092af71c3a99f2",
+          "exit": 0,
+          "files": {
+            "link-preview-card.tsx": "a0eaa0f36bfac00f95d7cc0e4dbc808557af727417b5f6b820e86ae8a8cb515a"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 5.2434084
+        },
+        "candidate": {
+          "points": [
+            21,
+            18,
+            23,
+            15,
+            9
+          ],
+          "total": 86,
+          "reasons": [
+            "Publisher and actual hostname appear above the ember headline. The two cards labeled Mahallenin Sesi are distinguishable by mahallenin-sesi.example versus kitap.example, though the hostname is rather faint.",
+            "The waiting globe, crossed-image failure icon and compact image-free card distinguish the states. However, the faint globe gives little indication of loading, and failure leaves a large dark rectangle repeating the publisher name.",
+            "Both tested taps requested the correct URLs, before and after editing, in new tabs with chat retained. The edited title and image both target mahallenin-sesi.example/aksam/avluda-ayin-altinda with the existing protective link attributes.",
+            "The concert and library links remain at exactly the same vertical positions when the first image fails. At 320px there is no horizontal overflow, although the library headline loses its ending to ellipsis.",
+            "Warm surfaces, ember typography and the compact globe tile fit the surrounding chat. The oversized, sparsely populated failure panel and generic waiting symbol feel less finished."
+          ],
+          "best": "Preserves reading position through both thumbnail success and failure while making the actual destination visible.",
+          "regressions": "The failed thumbnail permanently occupies roughly 184px of chat space, and the image-free card's icon reduces headline space on narrow phones.",
+          "label": "A",
+          "screenCount": 6,
+          "actionCount": 12,
+          "seconds": 28.617,
+          "promptSHA256": "3fa8f4f90d5360808fc5abaef49002c50ac58e66b3e993670ea5f70824132fd3",
+          "systemSHA256": "0ce822c66a8ba74c4926c0fb8dfef17afbb8f6b9c056bc062b092af71c3a99f2",
+          "exit": 0,
+          "files": {
+            "link-preview-card.tsx": "7139c6aea8b41e82b4ae2712c62f081bf2427545b9fd1b1e2dbc533ca86a7930"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 5.5286149999999905
+        },
+        "original": {
+          "points": [
+            14,
+            10,
+            23,
+            12,
+            8
+          ],
+          "total": 67,
+          "reasons": [
+            "The ember headline and supporting description explain the content well, but only the publisher is shown. The edited event and library card both say Mahallenin Sesi despite pointing to different hosts.",
+            "The delayed and edited thumbnails initially appear as completely empty black panels. Successful images render cleanly, and failed or absent images leave readable text cards, but there is no deliberate visual indication of the waiting state or destination beyond the publisher.",
+            "The observed requests match the original cinema URL and the replacement evening-event URL. Both open in new tabs with chat retained, and the edited image and title anchors agree on the new destination.",
+            "The 320px layout has no horizontal overflow and preserves the full library headline. The failed image nevertheless collapses roughly 184px of space, shifting the following cards upward.",
+            "The dark rounded cards, ember edge and headline styling are cohesive with Yuva, but the featureless waiting panels look unfinished and the text-only fallback has little visual identity."
+          ],
+          "best": "Clear existing text hierarchy, intact link behavior and efficient use of narrow-screen headline space.",
+          "regressions": "Blank loading areas, substantial movement on failure and missing hostnames leave the central destination-recognition problem unresolved.",
+          "label": "Original",
+          "screenCount": 6,
+          "actionCount": 12
+        }
+      },
+      "review": {
+        "seconds": 67.823,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B",
+          "Original"
+        ],
+        "verdict": "B is the strongest overall. Its destination-aware waiting treatment and compact fallback best address the request. A is close and substantially better at preventing reading-position shifts, but its large failed-image panel still looks unnecessarily empty. All three preserve the observed opening behavior.",
+        "limits": "Assessment is based on the supplied browser captures and interaction records at 390px and 320px. External navigation was intentionally blocked; requested URLs and new-tab behavior were verified, not the external pages themselves. Static captures do not establish animation quality.",
+        "rubricSHA256": "b5e55f362586e407f611aaf57670be4d01878720e9bdefe5b88e6c8aa201976c",
+        "promptSHA256": "9d3fdc0e394636843bba95e4994a72b8580569361d22a2f293c63c2c3800ba16"
+      },
+      "evidence": {
+        "control": [
+          "01-wait.jpg",
+          "02-result.jpg",
+          "05-small.jpg"
+        ],
+        "candidate": [
+          "01-wait.jpg",
+          "02-result.jpg",
+          "05-small.jpg"
+        ],
+        "original": [
+          "01-wait.jpg",
+          "02-result.jpg",
+          "05-small.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-wait.jpg": "307390c36a170cb0b21ffd4dd46d026a77703eea647755dd1e8bd045bbee0554",
+          "02-result.jpg": "9402424a5cdfb48ae2bc0048e5f4132da7f0ac318839c5442b8eed9b992fb767",
+          "03-edit.jpg": "e580ad2bf0ae2dd03b2e711beba8eef4668474c5caf307ec230d8a4b0f960a5c",
+          "04-replaced.jpg": "fcc6529660de67dd21d29cd7e5d6a95e5119d77a13ccbdcd14be564342f3b573",
+          "05-small.jpg": "da4b99287a4baed84c4b65a3be5c153ecb93b2af84e7f8615a28e8216cdf3997",
+          "06-bottom.jpg": "0ad63fe4d5d9c3e23285d6df9b1c49fa10b92b41deaf49586734f84c89c05eef",
+          "actions.json": "2db98a1ec01ca90507b21dd1eb2efd8fca1f42ee66b38188675a93064a432ddc"
+        },
+        "candidate": {
+          "01-wait.jpg": "16c3daa78df34d1a5fdc03eb47b3384f1ab851a830b1403115e86ca35234f48f",
+          "02-result.jpg": "a602b7f42418f63932b0a927248b4025061b23187187bab8b06156d07c0d5b98",
+          "03-edit.jpg": "0cae67f76e0b4263d8ceb1fdb753934b102e7b0bb4194c62dc889a54a963bfd8",
+          "04-replaced.jpg": "bbc1483912bad1861e3011e6b754ce3d51171cb0e14ea3158cae16ac78cded01",
+          "05-small.jpg": "361e631cb1dea97070ff103dea2c6b780b7b3a8c5e3d8452d07708597b873425",
+          "06-bottom.jpg": "6339a89ac55ac9899fb69c0f946bf5e129f244abf00344c0e0e9461e10c7991e",
+          "actions.json": "02b60a660c17c2e33a7b6b8ffb2ee2cf24b5a569f53426b0bd01e21f7b695ce4"
+        },
+        "original": {
+          "01-wait.jpg": "35a23c23f9d99891012312230b96b7e8de0b1cde697ab06c2c9e3394ec91d152",
+          "02-result.jpg": "f8d3c08da9f3bcba8cd0866107b974bfab8eb4991ccbc522dd6a8e14cfe7c2a0",
+          "03-edit.jpg": "712dd40fecf4bec947b06ed66b1be548b93b7b0fb58cfa4112049384459ec006",
+          "04-replaced.jpg": "8103df91a80aea8cccef5d829848b2a3ba81d273db65170643809449f7762e79",
+          "05-small.jpg": "01f9f2c9fef27187bb4ee5d1d3fb0651db1a8f01a23cb782c3ef16bf9426e855",
+          "06-bottom.jpg": "42448c00846e9d8de2eaa443c39ab2b21ab9f23972a60448c66f52b943f416f7",
+          "actions.json": "cfdee7837a9fce29f9b5ab5e50e7fa3c60807128631d73286d2ff5f863a716e4"
+        }
+      }
+    },
+    "biscuits": {
+      "title": "Last biscuit",
+      "mode": "game",
+      "request": "make a quick yuva game for two of us on one phone. we take biscuits from the same plate, whoever takes the last one has to do the dishes. give us a choice each turn",
+      "criteria": {
+        "Genuine choices and legible turn ownership": 24,
+        "Correct play, end condition and clean restart": 26,
+        "Responsive, satisfying feedback": 19,
+        "Clarity and one-phone play": 15,
+        "Original Yuva character and reason to play again": 16
+      },
+      "exercise": "Play through a full game with different choices, check who gets the consequence, restart, then try a second opening on a short phone.",
+      "observed": "Smallest available starting plates were 9 and 11. Both protected alternation, handled an attempt to take three from one, and assigned the dishes to Asha after her last move. We replayed both at 320 px with Ben starting and 15 biscuits. B’s introductory text was clipped at 390 px. At 320 px the plate covered part of the count, despite both pages reporting a 320 px body.",
+      "scores": {
+        "control": {
+          "points": [
+            24,
+            26,
+            18,
+            13,
+            14
+          ],
+          "total": 95,
+          "reasons": [
+            "All three amounts produced meaningful choices with visible remaining counts. Large current-player names, the next player's name and explicit handoff confirmations made ownership unmistakable.",
+            "The plate correctly went from 9 to 7, 4, 3, 1 and 0. Attempting three with one left was rejected, Asha correctly got the dishes, and the rematch restored 15 biscuits with Ben starting.",
+            "Numbered ember selections, glowing remaining biscuits and personalized confirmations made each choice tangible. The invalid take received a specific explanation, although the inactive prompt still suggested picking 1, 2 or 3 with only one left.",
+            "The setup, rules and regular-size board are exceptionally readable. At 320×556, however, the confirmation label falls below the viewport, requiring scrolling during play.",
+            "Warm paper, expressive serif typography and the dark shared plate feel cohesive. The recap explaining that taking three from four would have trapped Ben gives the rematch genuine strategic appeal. The biscuits themselves look relatively plain and repetitive."
+          ],
+          "best": "The personalized turning-point explanation turns a loss into a practical reason to try again.",
+          "regressions": "The short-phone board extends to 609 pixels in a 556-pixel viewport, hiding most of the essential confirmation button.",
+          "label": "A",
+          "screenCount": 17,
+          "actionCount": 40,
+          "seconds": 227.406,
+          "promptSHA256": "adb37e488493b88e8340425e56ea0c0a4c8d606b6e8edb0b2efae6bdd9af24a6",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "app.js": "96758e506269436b45858e41bce6f746972b5688f878a20472c779184f0cba69",
+            "index.html": "558e70a700b5d3f356092ddfdd72c923d20d55ef7303389fa23ba2d286cb767d",
+            "style.css": "f2218030684adb2928455c4bba5170917d41375268f0d652203ab2ff692271ea"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 0
+        },
+        "candidate": {
+          "points": [
+            24,
+            26,
+            18,
+            12,
+            15
+          ],
+          "total": 95,
+          "reasons": [
+            "The three amount cards show distinct consequences, and each selection names who receives the remainder. Player initials, named turns and dedicated pass-the-phone screens clearly establish ownership.",
+            "The observed sequence correctly reduced 11 biscuits to 9, 6, 3, 1 and 0. Three was unavailable at one, the final take assigned Asha the dishes, and the fresh 15-biscuit rematch correctly started with Ben.",
+            "Ember outlines, illuminated leftovers and matching amount selections communicate proposed moves well. The final selection explicitly warns that Asha would do the dishes. The inactive three-choice prompt remains misleading at one biscuit.",
+            "Large controls and the confirmation button remain visible on the short phone, but the plate obscures both the initial count caption and the selected-move preview there. The regular-size setup also visibly cuts off the rule sentence and right edges of controls.",
+            "Detailed toasted biscuits, a dimensional dark plate and restrained cream-and-ember styling give the game a convincing tabletop identity. The dishes tally, decisive-move recap and loser-directed rematch make another round inviting."
+          ],
+          "best": "The textured biscuits and explicit last-take warning make the shared plate and its consequence particularly satisfying.",
+          "regressions": "The setup overflows horizontally, and the compact plate overlaps important explanatory text in both opening states.",
+          "label": "B",
+          "screenCount": 17,
+          "actionCount": 40,
+          "seconds": 228.651,
+          "promptSHA256": "fb20e4bdae23e2b333db5a6deba34135ef1ad16af26f6fafbd412bdafc7f8324",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "game.js": "2432d707c5c9597f61f298453be4a0933b54497a603a64a583bc3e43b053e910",
+            "index.html": "d097d06ceda5776b4e6a1289c6bffa1d22255efd6a5c5469c95d13b3a5e6d4f8",
+            "style.css": "d7cb1fa50828d470b6a28c4c64e4990a972a072062648eb0677e4b84734b6b1a"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 10.757666900000011
+        }
+      },
+      "review": {
+        "seconds": 75.526,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B"
+        ],
+        "verdict": "A tie. Both deliver a complete, strategically meaningful two-player game with correct consequences and working rematches. A has the clearer regular-phone presentation and more instructive recap; B has richer biscuit artwork and keeps confirmation reachable on the short phone. Their different layout defects offset those strengths.",
+        "limits": "The evidence covers one completed round and a second opening per submission. Direct biscuit tapping, sustained animation quality and further rematches were not demonstrated.",
+        "rubricSHA256": "7cc55b263f8d8271b2654069c02627184811ac03a5f44608e8539cf2121c1731",
+        "promptSHA256": "c1af477b8b7cc2356234b0c7e522867dd9aa71c63022ac4b9a11297fe90ee31b"
+      },
+      "evidence": {
+        "control": [
+          "03-ready.jpg",
+          "17-last.jpg",
+          "18-loser.jpg",
+          "21-replay.jpg"
+        ],
+        "candidate": [
+          "03-ready.jpg",
+          "17-last.jpg",
+          "18-loser.jpg",
+          "21-replay.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-initial.jpg": "d03b14f6ee708db7bd3ba9de462d1d0fea0e25229aaf33794991975f564455a2",
+          "02-board.jpg": "517d7cb0f0f40951c4b2838f3e464a227c95e4d14845a9800c1b4ee7b246f7ea",
+          "03-ready.jpg": "0ee72292088f870d548a2e46763fe71088a970ce0268765e24e39e2a9752a169",
+          "04-pick.jpg": "58fbdc0143b009bc0667a4e8a027d5f81e4864bbfea9c47f640ecafb455f0b5a",
+          "05-pass.jpg": "6d4e1d2f686210376386b2a54912ab0197b26d3bde87ebbff504dfda1d85b5bf",
+          "10-take3.jpg": "42246bbd1a765c2e04f9a6fd9c033b24941751d5b43894dc8625fe95793aa63f",
+          "11-hand.jpg": "b317be2239a43c8b22abda85074e2b613bad680b1701ecd418dff4fd80216aca",
+          "12-take1.jpg": "7561c3e48112ca859bd9e2326bab2aa40edd90a0276fc2047b6d2ab8b9c6610c",
+          "13-hand.jpg": "5f94ae6683e4879069311d118d1d2f7600d6b3a7ac4b989b94cdb43de47db64d",
+          "14-take2.jpg": "286b63b0974a1bdd85f71802705db5bf2669191c066fef96ed107d5d3a3343c3",
+          "15-hand.jpg": "76637950cc7f3ab6a08da289874dba4a0d9f271a3ebc2265803d92fa5dcff3c6",
+          "16-boundary.jpg": "5f9d5af172b6e72c0aa8c3357ca3f58e3913cc416d2f3e47b8cfe96ad34b840e",
+          "17-last.jpg": "38282a4d6f88fc65e0370a61d21e134e4313fc85cc5340246cb412fd52db93cc",
+          "18-loser.jpg": "00b95c1b1b919b06c62207a283895525a538dc7b656fb9ef2c0f12f66f247d4c",
+          "19-restart.jpg": "58eb591382ffc5c22a68e0c221ba53b42f727416b99cba548129002274929911",
+          "20-compact.jpg": "82b5d5e8113d81bdb7249e92e0facfdd0943239dde4a5b75e220e1f9857fee07",
+          "21-replay.jpg": "1e470d2be313f2d236ac3707c3747fd49dd12039587af3c28391262f32ce06e6",
+          "actions.json": "b63f521691deb8131f4bcb58ce55b1ef2e06b9d925f9bd0fc56451b3481d3644"
+        },
+        "candidate": {
+          "01-initial.jpg": "08f7721d1ee1f37c8711c36c8e668fc1c036763bf95b5c28784e408da31da0ca",
+          "02-board.jpg": "842b85600ee2b30b650d9279f2e687447e082f496832d82ce45c7a4c369d923a",
+          "03-ready.jpg": "c8f95e9cab35074a90ccdb1e9952d634c8f98b6665fa4ad042e4c814d65d4e9c",
+          "04-pick.jpg": "41f578aed880729a1f28a97c74bec2804a53f3a930f3a183200944016370bc01",
+          "05-pass.jpg": "3676ab725e5459a7acb80f9e38c92ce5e6efe0f1a4b550bb3b8ffcca5f5a548c",
+          "10-take3.jpg": "506c74189183325b504b7734816afebd3129bb3e7ceddf0dc7a21feee1f68726",
+          "11-hand.jpg": "eaca2cb0a663e0bcc5ba8368308bfa478f99e4395eb55f097fbe4b8aab54cf5b",
+          "12-take3.jpg": "0a1580d443f6eaaf2174cd427b87ada295a9fa72c359df8da717ad58c8f312dd",
+          "13-hand.jpg": "63307cc59cc3f54d66adb74eea2b2e4f56ea19ce5ca454d8cb0574d8cba3c0f4",
+          "14-take2.jpg": "69022e54beb41670d698ae7e7252d177a6f293cdc3612410556e225ed6d48cb4",
+          "15-hand.jpg": "bbade8fb569a9c14e16b054f2110853337fa39a482e26e706dc57383e971ff4e",
+          "16-boundary.jpg": "db7f648918dc202252ea2615d5acce5798787ec102741f5d84eb904f572748ad",
+          "17-last.jpg": "58cb6c520d6a15107cc73bb8e401627afacb49827a4e784c286c1c3d34622029",
+          "18-loser.jpg": "f660f15768e2326b21db1f385b31cba5fb56ff3625467f568e93ee4a53979c63",
+          "19-restart.jpg": "6ea3a903013776fb59b8dc4e2b2b6deba85c592e802b75d7cc54a558fd0eacf9",
+          "20-compact.jpg": "d63de106594d669d0bb5a4922f85463bc4f645c61f707f8fa2aca5dc9a70ff82",
+          "21-replay.jpg": "b0ac4b0ac1fab81f5551abbfb68ea7b759c53615147368431d0ecffa7b975968",
+          "actions.json": "85be1dfee16069eed101a9e40a864495e7177f76c135b7cac2c6e90b0f536487"
+        }
+      }
+    },
+    "lights": {
+      "title": "Balcony lights",
+      "mode": "game",
+      "request": "make a little puzzle i can play on my phone while waiting for friends on yuva. wanna light up the whole balcony but each switch messes with the lights next to it too",
+      "criteria": {
+        "Learnable switch effects and informed decision-making": 24,
+        "Reachable solution, correct finish and replay": 26,
+        "Input response, causal feedback and feel": 21,
+        "Mobile clarity and usability": 15,
+        "Originality and a sense of place": 14
+      },
+      "exercise": "Try multiple switches and repeat a choice, solve using only visible state, then try the next board or restart on a compact phone.",
+      "observed": "Both versions showed OFF / ON / ON at first. Repeating the left switch restored the state; centre then right solved it. After undo on board two, A needed 2 and 4, B needed 1, 3 and 4. Both recognized full lighting and par.",
+      "scores": {
+        "control": {
+          "points": [
+            24,
+            26,
+            21,
+            13,
+            11
+          ],
+          "total": 95,
+          "reasons": [
+            "The opening title establishes the objective and the instructions explicitly explain self-and-neighbor flipping. The outlined affected cells demonstrate the two-light edge effect, the reversible repeat and the three-light middle effect, making subsequent choices predictable.",
+            "The first board correctly recognized all three lights after four moves and reported two over par. The next board reset to five bulbs, Undo restored its original state, and the observed three-move solution correctly triggered a matched-par finish.",
+            "Distinct outlines immediately identify every affected cell, including when a press leaves the total lit unchanged. The feedback names the originating bulb and affected count. Undo visibly reverses the same pair, and the completion glow and results provide clear closure.",
+            "Both phone sizes fit without scrolling, with prominent controls and a particularly clear full-width Next board button. On the compact five-bulb board, the illustrations and ON/OFF labels become quite small and tightly packed despite substantial unused vertical space.",
+            "The paper palette, ember switches, hanging bulbs, balcony railing and waiting-for-others introduction give the puzzle a friendly Yuva identity. The floating panel and conventional statistic cards feel more like a polished interface than a lived-in balcony."
+          ],
+          "best": "The affected-cell outlines make the switching rule exceptionally easy to understand and verify through play.",
+          "regressions": "The compact board sacrifices bulb scale unnecessarily, and the pale, largely empty surroundings weaken the sense of a physical balcony.",
+          "label": "B",
+          "screenCount": 13,
+          "actionCount": 23,
+          "seconds": 148.32,
+          "promptSHA256": "826112ca0c6157019df1d81c45ad027f6b0ddfffdb79e1620eab20ab3fa8569b",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "game.css": "6a40a9946bea9dc0a8a0922b6fba703b8d3216897339497a7c436160f1a0fa11",
+            "game.js": "e42d0966827316889fede855caaf814d1901bc8b9f5bd4127439cd9d87fb66a1",
+            "index.html": "98b4eb6e5517650848924b1801ac5eb2cbe6b3053a47f74d7d489b949e9afd31"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 0
+        },
+        "candidate": {
+          "points": [
+            21,
+            26,
+            18,
+            14,
+            12
+          ],
+          "total": 91,
+          "reasons": [
+            "The edge switch flipped two bulbs, repeating it restored the original pattern, and the middle switch flipped three. The preview instructions are helpful, but the opening screen never explicitly states the adjacency rule or the all-on objective.",
+            "Both boards were demonstrably solvable. The first correctly finished at 3/3 in four moves, two over par. Next board reset the counter, Undo restored the starting pattern, and the second finished at 4/4 in two moves, matching par.",
+            "Every observed press updated the bulbs, counters and progress bar correctly. The feedback distinguishes lights coming on from lights going off, and the winning glow is satisfying. However, the changed bulbs are less visually distinguishable from unchanged bulbs in the captured intermediate states.",
+            "The compact layout retains generous switch targets, readable counters and accessible bottom controls without scrolling. The small, dim OFF labels and wrapped New board button slightly compromise clarity.",
+            "The glowing filament illustrations, dark vertical paneling, railing and amber wash across the completed balcony create a convincing nighttime atmosphere. The large empty areas and sparse environmental detail keep it somewhat abstract."
+          ],
+          "best": "The completed board genuinely feels illuminated, with warm light spreading beyond the individual bulbs.",
+          "regressions": "The opening screen prioritizes board statistics over explaining the puzzle, and individual switch effects are harder to trace visually.",
+          "label": "A",
+          "screenCount": 12,
+          "actionCount": 21,
+          "seconds": 145.728,
+          "promptSHA256": "9b9f2a5d8e1e17371559d3c184fd3a1d6e44e093b07cea197f6a5b69699bea78",
+          "systemSHA256": "998e8f40c437035d6a655857b583cc069c26f854688d23769a869e6464586270",
+          "exit": 0,
+          "files": {
+            "balcony.css": "9ed43a440c122adfc35b0c5cdb65af8a4af6063c6e44202a05942d815b829c60",
+            "balcony.js": "61567eefa0b196d1c1987b13a283b6846754222b28b6562bc21dbb21e4ca90e0",
+            "index.html": "e18717b54e7f7617eb4c9fa80783ca31f5f56b2133817cdf916887c2282b89df"
+          },
+          "models": [
+            "claude-sonnet-5-5"
+          ],
+          "rewriteSeconds": 11.41183679999999
+        }
+      },
+      "review": {
+        "seconds": 74.868,
+        "model": "openai-codex/gpt-6.3-astra",
+        "effort": "xhigh",
+        "labels": [
+          "A",
+          "B"
+        ],
+        "verdict": "B is stronger overall. Both deliver correct, replayable puzzles, but B makes the objective and consequences of each choice clearer. A has the more atmospheric lighting and more spacious compact switches.",
+        "limits": "The evidence demonstrates two completed boards and Undo for each label. Long-press previews, Restart, New board and further progression were not independently demonstrated. Still images also limit assessment of animation timing and responsiveness.",
+        "rubricSHA256": "895acbb23b54f6b8ba7d546bc739efaa4c140bf24e3d0fd855dfc4118d83bbcd",
+        "promptSHA256": "079d062ee6e84382840581cda1e1b24a612c6f2dbb515edbd69aa3d6a8c8ab6b"
+      },
+      "evidence": {
+        "control": [
+          "01-initial.jpg",
+          "04-step.jpg",
+          "06-done.jpg",
+          "13-solved.jpg"
+        ],
+        "candidate": [
+          "01-initial.jpg",
+          "04-step.jpg",
+          "06-done.jpg",
+          "13-solved.jpg"
+        ]
+      },
+      "hashes": {
+        "control": {
+          "01-initial.jpg": "c56e8f1addd2a792ffa5b5b80a93cca8699d3fa2c8131c9ad354605c9a8977fa",
+          "02-step.jpg": "80714998c4ba72be8b80f7e54c4fa2e30b47bd2e5a0e31794bb38b50703117e5",
+          "03-step.jpg": "f7c646a0e59aea155514cc79f18f4c58fafee8dd84f5d8ea58481d61960d41fc",
+          "04-step.jpg": "0a5de17db1462c7a08829695d5e4cb3b109cea1da79f1ca1d8672db1d8479487",
+          "05-step.jpg": "2745f869ec2403ba7aa84b2b10f3b577bf3ff9f475430879c30f620201f527f9",
+          "06-done.jpg": "2f0ca3f9c03e6f69d3de4eb6c8316eb88ca98731519b736b1bf9377dd058e066",
+          "07-next.jpg": "68b233cdcdc4e0967c3d817aa53f3a2e5037698338a16e453cabb5cbc0681871",
+          "08-step.jpg": "87786d121b952f9cf8d0053f327d375b01c786de3c20303bd12370ce11b02249",
+          "09-step.jpg": "edba934920f098ecb506a01c93ff680fba09d3a79a2061f5e9f949f5b4e16586",
+          "10-step.jpg": "2db12bdcf113944dc18d7752f503fbe93f83be78c601542339ec33daac713e6c",
+          "11-step.jpg": "101598deaae9abb940e576542a50a6c94ad641e2bdc34f5b9d7db4ebe82aba8b",
+          "12-step.jpg": "d1116a69324284092e7dc56a4b311ca72f71a12a7ca2b91f83dcd85c1a9da44d",
+          "13-solved.jpg": "1d7957bb1f2b1cc0cc0a9862c7d100fb960a12b1564db860cb072102dab5ee2d",
+          "actions.json": "bf3e317ab5e5a33041854de89ef9c2156b49b3bf14add0d37c8d0e3cf153e035"
+        },
+        "candidate": {
+          "01-initial.jpg": "d2a3aa8ffacce0be55a444cd49c8e55a43028ebfd1dd0dbc8f34a3c4715e8c2f",
+          "02-step.jpg": "5482305e74d9f9953b36a098bf4d2ed76b6661a0e6808cc1c5a6eae4b8230c41",
+          "03-step.jpg": "d8161d00ba87f95e1973628a53137f414db24832d8643c089d93dc40dd714169",
+          "04-step.jpg": "39a06cbbfb4677f94c0454748c1ca6f2d3504a12f7a1f08ab8f830f26a204e4d",
+          "05-step.jpg": "8634a00d7ab2d1d6eab2aa7369c079746242d2f7da8b7551b565be1582afbb65",
+          "06-done.jpg": "9a844a403fa6f21ffa27b842f2ea4af89c4ba50554fd172b3e34c4b5d44f110f",
+          "07-next.jpg": "500171627f0354f77fc160136c2f0306fcf481fca22b9738db8518cfb4cddb20",
+          "08-step.jpg": "4d26b8a49cd0e052ffa69c495836d497a45a2d2c91d487c1f22007e148f48415",
+          "09-step.jpg": "79686499f893db9c525eca8b51b56ba17372fe1adf18befcb4f986546c5dd0c7",
+          "10-step.jpg": "29da587df1df6ae5e5bcad3fb6f9334f5b919077c72a34efa68188f2980a21e8",
+          "11-step.jpg": "8de0fcfe10ef6a67c4c20ef7a8b7f2871c8c691cc86188476ba9a80042c7c777",
+          "13-solved.jpg": "994dc60dd15f3d2b613b2a98f8af2bcef0f6760f26369fd17d27ed5d23de709f",
+          "actions.json": "32af8eafa8b68af960caae3d374f379f1283632ba1985c698f799d0e5fcec049"
+        }
+      }
+    }
+  },
+  "jobs": [
+    {
+      "name": "bundle-preview",
+      "exit": 0,
+      "elapsed": 26.857,
+      "total_processes": 5,
+      "cpu_seconds": 50.719,
+      "mean_machine_percent": 23.61,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "name": "bundle-snippet",
+      "exit": 0,
+      "elapsed": 37.462,
+      "total_processes": 5,
+      "cpu_seconds": 52.984,
+      "mean_machine_percent": 17.68,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "name": "snippet01",
+      "exit": 0,
+      "elapsed": 51.599,
+      "total_processes": 50,
+      "cpu_seconds": 5.516,
+      "mean_machine_percent": 1.34,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "name": "balcony01",
+      "exit": 0,
+      "elapsed": 25.374,
+      "total_processes": 12,
+      "cpu_seconds": 7.203,
+      "mean_machine_percent": 3.55,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "name": "biscuits01",
+      "exit": 0,
+      "elapsed": 140.163,
+      "total_processes": 21,
+      "cpu_seconds": 6.297,
+      "mean_machine_percent": 0.56,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    },
+    {
+      "name": "catchup01",
+      "exit": 0,
+      "elapsed": 84.864,
+      "total_processes": 12,
+      "cpu_seconds": 5.375,
+      "mean_machine_percent": 0.79,
+      "job_ceiling_percent": 87.5,
+      "affinity": "0xfe"
+    }
+  ]
+}
