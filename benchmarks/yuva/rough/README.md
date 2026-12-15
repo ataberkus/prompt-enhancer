@@ -4,6 +4,8 @@
 
 [Compare all 27 first attempts](trios.md) · [Earlier eight pairs](pairs.md) · [Original tuning study](../)
 
+**Follow-up:** [Design and Max on six new requests](depth/README.md). The shorter Design revision passed the original rule. The Max revision failed it, so the existing Max prompt was retained. The results below are the earlier round, unchanged.
+
 ## Which changes did we keep?
 
 Each row averages three different tasks. **Current** is the version at [`d8f2c5c`](https://github.com/ataberkus/prompt-enhancer/tree/d8f2c5c), before this decision. **Candidate** is the trial version, including the ones we rejected. Raw uses the original request verbatim.
