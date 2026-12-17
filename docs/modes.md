@@ -87,8 +87,7 @@ beat before returning the prompt. All of that happens in the same model call.
 
 For a new motion design showcase with room for creative direction, Video closes the brief by asking the
 creator to make the piece they'd lead their showreel with. It skips that line if you've already set a similar
-goal, the brief already expresses it, or you're asking for a specific edit. A trailer for a game can be a
-showcase; a playable game isn't one. Video doesn't request a second video.
+goal, the brief already expresses it, or you're asking for a specific edit. It doesn't request a second video.
 
 Try this in a CLI with prefix support.
 

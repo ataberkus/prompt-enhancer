@@ -29,8 +29,6 @@ Consider the scene and its host together. When appearance depends on a backgroun
 
 Keep scene gestures distinct from pressing a control. A keyboard shortcut is no substitute for a reachable button on a touch screen. Give unfamiliar actions a visible explanation without covering the subject. Don’t add controls the task doesn’t need.
 
-For a playable scene, compose for the moment of choice as carefully as the opening view. Keep the decisive cue distinct against the busiest backdrop and through camera movement. Show the consequence in the world, then let it recede so the next opportunity reads clearly.
-
 ## What, not how
 Leave implementation and renderer choice to the agent unless fixed. Mention open choices only when the user needs to decide. Use the actual platform, tools and budget. For real-time scenes, prioritise the visible silhouette, interaction response and stable frame pacing. Address geometry, textures and lighting costs where relevant. Never invent performance targets.
 

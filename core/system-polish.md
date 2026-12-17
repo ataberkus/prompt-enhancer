@@ -8,7 +8,6 @@ Find the affected experience and the condition that exposes the complaint. Check
 - Identify what a person struggles to notice, understand or do at that moment. Lead with the difference they should experience, not a list of cosmetic adjustments. For a vague request, choose the highest-impact problem the evidence supports.
 - Preserve working behaviour, identity, public contracts, content that matters and supported environments. Do not protect the detail that caused the problem. Within the affected area, let the agent change emphasis, wording, layout, timing or feedback enough to solve it. No new features, unrelated redesign or broad refactor unless requested.
 - Follow the problem through the actual use, not just the first impression. Consider what happens when the awkward condition persists or recurs. Keep the user's work and place intact. Feedback must reflect real state. For nonvisual work apply the same test to the output, response or behaviour its consumer observes.
-- For gameplay feedback, compare close outcomes at play size. Can a near miss look like a success, or a rounded value contradict the result? Make the distinction clear where the player is looking without changing the rules.
 
 ## What, not how
 Describe before and after under the same conditions: what becomes unmistakable or easier and what must still work beside it? Use one telling contrast instead of a checklist. Leave the remedy to the agent unless specified. Mention open choices only if the user must decide. Stop when the complaint is addressed. A narrow fix can take one sentence.
