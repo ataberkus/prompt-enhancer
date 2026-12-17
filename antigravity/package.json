@@ -1,7 +1,7 @@
 {
   "name": "prompt-enhancer-antigravity",
   "displayName": "Prompt Enhancer",
-  "description": "Fills gaps in coding prompts and preserves ready drafts. Enhance a selection or draft with Full, Fast, Max, Video, Design, Game, Polish and 3D.",
+  "description": "Fills gaps in coding prompts and preserves ready drafts. Enhance a selection or draft with Full, Fast, Max, Video, Polish and 3D.",
   "version": "0.14.1",
   "publisher": "prompt-enhancer",
   "engines": {
@@ -15,8 +15,6 @@
     "onCommand:promptEnhancer.enhanceFast",
     "onCommand:promptEnhancer.enhanceMax",
     "onCommand:promptEnhancer.enhanceVideo",
-    "onCommand:promptEnhancer.enhanceDesign",
-    "onCommand:promptEnhancer.enhanceGame",
     "onCommand:promptEnhancer.enhancePolish",
     "onCommand:promptEnhancer.enhance3D",
     "onCommand:promptEnhancer.cancel",
@@ -40,14 +38,6 @@
       {
         "command": "promptEnhancer.enhanceVideo",
         "title": "Prompt Enhancer: Enhance (video)"
-      },
-      {
-        "command": "promptEnhancer.enhanceDesign",
-        "title": "Prompt Enhancer: Enhance (design)"
-      },
-      {
-        "command": "promptEnhancer.enhanceGame",
-        "title": "Prompt Enhancer: Enhance (game)"
       },
       {
         "command": "promptEnhancer.enhancePolish",
@@ -82,14 +72,6 @@
       {
         "command": "promptEnhancer.enhanceVideo",
         "key": "alt+shift+v"
-      },
-      {
-        "command": "promptEnhancer.enhanceDesign",
-        "key": "alt+shift+d"
-      },
-      {
-        "command": "promptEnhancer.enhanceGame",
-        "key": "alt+shift+g"
       },
       {
         "command": "promptEnhancer.enhancePolish",

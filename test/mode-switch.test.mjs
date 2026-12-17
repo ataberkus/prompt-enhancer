@@ -69,23 +69,23 @@ function ide({ editor = false, output } = {}) {
 }
 
 for (const editor of [true, false]) {
-	test(`IDE switches from Design to Polish in the ${editor ? 'editor' : 'input box'} and restores one step`, async () => {
+	test(`IDE switches from Max to Polish in the ${editor ? 'editor' : 'input box'} and restores one step`, async () => {
 		const app = ide({ editor });
-		await app.runMode('design');
+		await app.runMode('max');
 		await app.openMenu();
-		assert.deepEqual(app.calls, [['design', 'ilk taslak'], ['polish', 'ilk taslak design']]);
+		assert.deepEqual(app.calls, [['max', 'ilk taslak'], ['polish', 'ilk taslak max']]);
 		await app.runMode('polish');
-		assert.equal(editor ? app.lines[0] : await app.clipboard.readText(), 'ilk taslak design');
+		assert.equal(editor ? app.lines[0] : await app.clipboard.readText(), 'ilk taslak max');
 		assert.equal(app.calls.length, 2);
 	});
 }
 
 test('repeating a mode on another selection leaves the previous result alone', async () => {
 	const app = ide({ editor: true });
-	await app.runMode('design');
+	await app.runMode('max');
 	app.select(1);
-	await app.runMode('design');
-	assert.deepEqual(app.lines, ['ilk taslak design', 'ikinci taslak design']);
+	await app.runMode('max');
+	assert.deepEqual(app.lines, ['ilk taslak max', 'ikinci taslak max']);
 });
 
 test('a pending completion notification allows the same shortcut to restore immediately', { timeout: 3000 }, async () => {
@@ -106,14 +106,14 @@ for (const newerRun of [true, false]) {
 		const notified = app.holdNextNotification();
 		const first = app.runMode('video');
 		const close = await notified;
-		if (newerRun) await app.runMode('game');
+		if (newerRun) await app.runMode('max');
 		else await app.clipboard.writeText('kullanıcının kopyaladığı metin');
 		close('Restore Draft');
 		await first;
 		assert.equal(await app.clipboard.readText(), newerRun ? 'aynı sonuç' : 'kullanıcının kopyaladığı metin');
 		assert.equal(app.warnings.length, 1);
 		if (newerRun) {
-			await app.runMode('game');
+			await app.runMode('max');
 			assert.equal(await app.clipboard.readText(), 'taslak 1');
 		}
 	});

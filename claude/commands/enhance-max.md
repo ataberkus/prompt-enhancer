@@ -1,5 +1,5 @@
 ---
-description: Strengthen quality and add distinctive features where scope permits. Leave design and implementation open (same as ::em)
+description: Strengthen product, UI/UX and game requests with distinctive features where scope permits (same as ::em)
 argument-hint: <prompt to enhance>
 disable-model-invocation: true
 ---

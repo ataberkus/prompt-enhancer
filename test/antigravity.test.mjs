@@ -311,8 +311,6 @@ test('antigravity IDE extension: selection replace, restore, cancel, modified gu
 	const { contributes, activationEvents } = JSON.parse(fs.readFileSync(new URL('../antigravity/package.json', import.meta.url)));
 	for (const [id, letter, command] of [
 		['video', 'v', 'promptEnhancer.enhanceVideo'],
-		['design', 'd', 'promptEnhancer.enhanceDesign'],
-		['game', 'g', 'promptEnhancer.enhanceGame'],
 		['polish', 'p', 'promptEnhancer.enhancePolish'],
 		['3d', '3', 'promptEnhancer.enhance3D'],
 	]) {

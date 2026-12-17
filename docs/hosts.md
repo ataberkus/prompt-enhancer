@@ -12,8 +12,6 @@ Use the path to your local checkout in the commands below. For hosts that copy t
 | Fast | **Alt+Shift+E** | **Alt+Shift+E** | `::ef` | `/enhance-fast` | `$enhance-fast` |
 | Max | **Alt+Shift+M** | **Alt+Shift+M** | `::em` | `/enhance-max` | `$enhance-max` |
 | Video | **Alt+Shift+F** | **Alt+Shift+V** | `::ev` | `/enhance-video` | `$enhance-video` |
-| Design | **Alt+Shift+D** | **Alt+Shift+D** | `::ed` | `/enhance-design` | `$enhance-design` |
-| Game | **Alt+Shift+G** | **Alt+Shift+G** | `::eg` | `/enhance-game` | `$enhance-game` |
 | Polish | **Alt+Shift+R** | **Alt+Shift+P** | `::ep` | `/enhance-polish` | `$enhance-polish` |
 | 3D | **Alt+Shift+3** | **Alt+Shift+3** | `::e3` | `/enhance-3d` | `$enhance-3d` |
 
@@ -169,7 +167,7 @@ one skill per mode (`codex/skills/enhance-*`). Built against `codex-cli` 0.144.6
   attached with `--image` and kept in the result. A pasted `[Image #N]` is saved from the clipboard into a gitignored
   `.prompt-enhancer-tmp/` folder when the clipboard still holds it; otherwise you are asked for a file path.
   You can refer to the same number more than once. Different numbers stop the request before the clipboard image
-  is read. Use a separate path for each image, e.g. `::ed Take colours from palette.png and layout from layout.png`.
+  is read. Use a separate path for each image, e.g. `::em Take colours from palette.png and layout from layout.png`.
 - **The hook needs trust**: Codex skips plugin hooks until you review them. Open `/hooks` once after installing and trust
   prompt-enhancer's hook; until then `$enhance-*` answers that the hook didn't run.
 - **Binary discovery**: `PROMPT_ENHANCER_CODEX`, then the native binary of the npm package Codex runs from, `codex` on

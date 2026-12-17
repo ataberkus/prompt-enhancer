@@ -16,8 +16,6 @@ const expectedModes = {
 	fast: ['::ef', 'alt+shift+e', 6, 240],
 	max: ['::em', 'alt+shift+m', 12, 480],
 	video: ['::ev', 'alt+shift+v', 12, 480],
-	design: ['::ed', 'alt+shift+d', 12, 480],
-	game: ['::eg', 'alt+shift+g', 12, 480],
 	polish: ['::ep', 'alt+shift+p', 12, 480],
 	'3d': ['::e3', 'alt+shift+3', 12, 480],
 };
@@ -111,19 +109,6 @@ function enginePrompts(mode, checks) {
 	};
 }
 
-test('all engine payloads include the selected design review policy without video instructions', () => {
-	for (const smoke of [false, true]) {
-		const checks = checkOptions({ PROMPT_ENHANCER_SMOKE: String(smoke), PROMPT_ENHANCER_VIDEO_REVIEW: 'yes' });
-		for (const [engine, prompt] of Object.entries(enginePrompts('design', checks))) {
-			assert.match(prompt, /visual hierarchy/i, engine);
-			assert.match(prompt, /responsive composition/i, engine);
-			assert.equal(prompt.includes('static layout and style checks'), !smoke, engine);
-			assert.equal(prompt.includes('single permitted smoke run'), smoke, engine);
-			assert.doesNotMatch(prompt, /low-resolution|storyboard/i, engine);
-		}
-	}
-});
-
 test('all engine payloads include the selected video review policy and keep visual direction', () => {
 	for (const value of ['off', 'yes']) {
 		const checks = checkOptions({ PROMPT_ENHANCER_VIDEO_REVIEW: value });
@@ -133,23 +118,6 @@ test('all engine payloads include the selected video review policy and keep visu
 			for (const subject of [/storyboard/i, /visual identity/i, /simulation/i, /weakest beat/i, /source-only/i]) {
 				assert.match(prompt, subject, `${engine} missing ${subject}`);
 			}
-		}
-	}
-});
-
-test('game briefs cover decisions, controls, feedback and fair retries across all four engines', () => {
-	for (const smoke of [false, true]) {
-		const checks = { smoke, videoReview: true };
-		for (const [engine, prompt] of Object.entries(enginePrompts('game', checks))) {
-			for (const topic of [
-				/core loop/i, /game feel/i, /controls/i, /success.*refusal.*expiry/i,
-				/fair miss.*risk.*respond/i, /retry/i,
-			]) {
-				assert.match(prompt, topic, `${engine} missing ${topic}`);
-			}
-			assert.equal(prompt.includes('single permitted playtest'), smoke, engine);
-			assert.equal(prompt.includes('trace the rules statically'), !smoke, engine);
-			assert.doesNotMatch(prompt, /low-resolution|## Product scope|## Art direction and visual hierarchy/i, engine);
 		}
 	}
 });
@@ -242,28 +210,15 @@ test('only a complete leading video trigger selects the mode', () => {
 	for (const s of ['/enhance-videos', '/enhance-video-x', '$enhance-video', '/enhance-unknown']) assert.equal(parseSlashCommand(s), null);
 });
 
-test('design preserves references and requires a complete leading trigger', () => {
+test('max preserves references and requires a complete leading trigger', () => {
 	const draft = 'Yalnızca ödeme ekranı.\n[Image #1]';
-	const expected = { mode: 'design', draft };
-	assert.deepEqual(parseDraft(' ::ed\n' + draft + ' '), expected);
-	assert.deepEqual(parseDraft('::ed'), { mode: 'design', draft: '' });
-	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-design ' + draft), expected);
-	assert.deepEqual(parseSlashCommand('/enhance-design'), { mode: 'design', draft: '' });
-	for (const s of ['::edit now', '::edx', 'try ::ed', '::ed:']) assert.equal(parseDraft(s), null);
-	for (const s of ['/enhance-designer', '/enhance-design-extra', '$enhance-design']) assert.equal(parseSlashCommand(s), null);
-});
-
-test('design gives visual direction and limits UI inspection to the selected smoke policy', () => {
-	for (const opts of sharedSettings) {
-		const brief = modes.design.prompt(opts);
-		assert.match(brief, /visual hierarchy/i);
-		assert.match(brief, /typography/i);
-		assert.match(brief, /reduced motion/i);
-		assert.match(brief, /<keep-draft\/>/);
-		assert.match(brief, /<append-to-draft\/>/);
-		assert.doesNotMatch(brief, /## Product scope|leave design, architecture|## Find the counterexample|one to three sentences total|final render/);
-		assert.equal(/single permitted smoke run/i.test(brief), !!opts.smoke);
-	}
+	const expected = { mode: 'max', draft };
+	assert.deepEqual(parseDraft(' ::em\n' + draft + ' '), expected);
+	assert.deepEqual(parseDraft('::em'), { mode: 'max', draft: '' });
+	assert.deepEqual(parseSlashCommand('/prompt-enhancer:enhance-max ' + draft), expected);
+	assert.deepEqual(parseSlashCommand('/enhance-max'), { mode: 'max', draft: '' });
+	for (const s of ['::emit now', '::emx', 'try ::em', '::em:']) assert.equal(parseDraft(s), null);
+	for (const s of ['/enhance-maximum', '/enhance-max-extra', '$enhance-max']) assert.equal(parseSlashCommand(s), null);
 });
 
 test('the former notest triggers stay retired', () => {

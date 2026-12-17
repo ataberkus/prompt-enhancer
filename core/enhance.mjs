@@ -21,12 +21,8 @@ export const files = {
 	systemFast: path.join(here, 'system-fast.md'),
 	systemMax: path.join(here, 'system-max.md'),
 	systemVideo: path.join(here, 'system-video.md'),
-	systemDesign: path.join(here, 'system-design.md'),
-	systemGame: path.join(here, 'system-game.md'),
 	systemPolish: path.join(here, 'system-polish.md'),
 	system3D: path.join(here, 'system-3d.md'),
-	visual: path.join(here, 'visual-design.md'),
-	interaction: path.join(here, 'interaction-design.md'),
 	coding: path.join(here, 'coding.md'),
 	creative: path.join(here, 'creative-direction.md'),
 	motion: path.join(here, 'motion.md'),
@@ -95,23 +91,6 @@ const videoBrief = {
 		? text(files.review).trimEnd()
 		: 'Use the requested output or an allowed smoke run for review. Only ask for extra preview renders if the user requests them.',
 };
-const designBrief = {
-	parts: { visual: files.visual, interaction: files.interaction },
-	goal: 'the usability and visual identity of an open design',
-	detail: 'Describe one coherent design direction for open work. Keep a local correction brief and specific.',
-	review: ({ smoke }) => smoke
-		? 'For UI changes, use the single permitted smoke run to inspect the most demanding layout and interaction state. Check the result against the visual brief, correct issues and stop what was started.'
-		: 'For UI changes, use static layout and style checks. Only request a live visual check or screenshots if the user explicitly asks for them.',
-};
-
-const gameBrief = {
-	goal: 'the player’s decisions and the feel of an open game',
-	detail: 'Lead with the playable idea and show a consequential choice. Keep a targeted change local.',
-	review: ({ smoke }) => smoke
-		? 'For a playable change, use the single permitted playtest to check the critical action, its consequence and recovery, then stop what was started.'
-		: 'For a playable change, trace the rules statically. Only request a playtest if the user explicitly asks for one.',
-};
-
 const polishBrief = {
 	goal: 'the finish of existing work within the requested scope',
 	detail: 'Lead with the most important friction and its observable improvement. Keep a small refinement short.',
@@ -158,25 +137,13 @@ export const modes = {
 	max: {
 		...promptMode(files.systemMax, 12, { brief: productBrief, seconds: 480 }),
 		key: 'alt+shift+m', command: 'enhance-max', marker: '::em', verb: 'Max-enhancing', title: 'Enhance (max)',
-		what: 'a focused brief with distinctive features where scope allows',
+		what: 'a focused brief for products, UI/UX or games, with distinctive features where scope allows',
 	},
 	video: {
 		...promptMode(files.systemVideo, 12, { brief: videoBrief, seconds: 480 }),
 		key: 'alt+shift+v', command: 'enhance-video', marker: '::ev', verb: 'Developing video brief', title: 'Enhance (video)',
 		what: 'a creative brief for code-driven video with art direction, motion and timing',
 		example: 'create a 20-second headphone ad using only code',
-	},
-	design: {
-		...promptMode(files.systemDesign, 12, { brief: designBrief, seconds: 480 }),
-		key: 'alt+shift+d', command: 'enhance-design', marker: '::ed', verb: 'Developing design brief', title: 'Enhance (design)',
-		what: 'a UI/UX brief with art direction, visual hierarchy and responsive interactions',
-		example: 'design a mobile ticket wallet for a film festival',
-	},
-	game: {
-		...promptMode(files.systemGame, 12, { brief: gameBrief, seconds: 480 }),
-		key: 'alt+shift+g', command: 'enhance-game', marker: '::eg', verb: 'Developing game brief', title: 'Enhance (game)',
-		what: 'a game brief with a playable core loop, responsive controls and fair difficulty',
-		example: 'make a one-button arcade game about guiding a swarm of fireflies',
 	},
 	polish: {
 		...promptMode(files.systemPolish, 12, { brief: polishBrief, seconds: 480 }),

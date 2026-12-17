@@ -13,14 +13,14 @@ const cases = [
 		checks: ['Döngü, ilk kareyi sonda tekrarlamadan 144 kareye sığıyor mu?', 'Ses, önizleme veya render istemeden yalnızca kod teslimini koruyor mu?'],
 	},
 	{
-		mode: 'design',
+		mode: 'full',
 		draft: 'Bilet listesinde dar ekranda kesilen uzun Türkçe film adlarını düzelt. Marka kimliğini ve diğer ekranları koru.',
 		source: `<style>.ticket { display:flex } .title { white-space:nowrap; overflow:hidden } time { flex:none }</style>
 <article class="ticket"><span class="title">Gökyüzünün Altında Bir Yaz Akşamı</span><time>20.30</time></article>`,
 		checks: ['Dar ekranda film adı ve seans saati birlikte okunabiliyor mu?', 'Kapsam bilet listesiyle sınırlı mı?'],
 	},
 	{
-		mode: 'game',
+		mode: 'max',
 		draft: 'Kâğıt uçağı hava akımlarından yararlanarak eve götürdüğümüz tek tuşlu küçük bir tarayıcı oyunu yap.',
 		checks: ['Tek tuşun etkisi ve oyuncunun aldığı karar anlaşılır mı?', 'Başarısızlık nedeni ve tekrar denemede neyin değişebileceği açık mı?'],
 	},

@@ -21,59 +21,30 @@ changes it follows uncertain behaviour to a real consumer, such as a listener re
 | :- | :- | :- | :- | :- | :- | :- | :- |
 | fast | **Alt+Shift+E**, `/enhance-fast` | `::ef`, `/enhance-fast` | `::ef`, `$enhance-fast` | **Alt+Shift+E**, `Prompt Enhancer: Enhance (fast)` | `::ef`, `/enhance-fast` | Only missing essentials and affected places; no new features | 6 |
 | full | **Alt+E**, `/enhance-full` | `::e`, `/enhance-full` | `::e`, `$enhance-full` | **Alt+E**, `Prompt Enhancer: Enhance` | `::e`, `/enhance-full` | Complete the main flow, including [Reach](#reach), recovery and useful additions | 9 |
-| max | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and the hardest relevant quality constraints | 12 |
+| [max](#max) | **Alt+Shift+M**, `/enhance-max` | `::em`, `/enhance-max` | `::em`, `$enhance-max` | **Alt+Shift+M**, `Prompt Enhancer: Enhance (max)` | `::em`, `/enhance-max` | Full's requirements plus distinctive benefits and quality constraints for products, UI/UX and games | 12 |
 | [video](#video) | **Alt+Shift+F**, `/enhance-video` | `::ev`, `/enhance-video` | `::ev`, `$enhance-video` | **Alt+Shift+V**, `Prompt Enhancer: Enhance (video)` | `::ev`, `/enhance-video` | A creative brief for code-driven film, motion design or animation | 12 |
-| [design](#design) | **Alt+Shift+D**, `/enhance-design` | `::ed`, `/enhance-design` | `::ed`, `$enhance-design` | **Alt+Shift+D**, `Prompt Enhancer: Enhance (design)` | `::ed`, `/enhance-design` | A UI/UX brief covering visual identity, layout and interaction | 12 |
-| [Game](#game) | **Alt+Shift+G**, `/enhance-game` | `::eg`, `/enhance-game` | `::eg`, `$enhance-game` | **Alt+Shift+G**, `Prompt Enhancer: Enhance (game)` | `::eg`, `/enhance-game` | A playable loop, responsive controls, choices and fair challenges | 12 |
 | [Polish](#polish) | **Alt+Shift+R**, `/enhance-polish` | `::ep`, `/enhance-polish` | `::ep`, `$enhance-polish` | **Alt+Shift+P**, `Prompt Enhancer: Enhance (polish)` | `::ep`, `/enhance-polish` | Evidence-based refinements that preserve the existing experience | 12 |
 | [3D](#3d) | **Alt+Shift+3**, `/enhance-3d` | `::e3`, `/enhance-3d` | `::e3`, `$enhance-3d` | **Alt+Shift+3**, `Prompt Enhancer: Enhance (3D)` | `::e3`, `/enhance-3d` | Shape, scale, materials, lighting and delivery for a 3D asset or scene | 12 |
 
-### Design
+### Max
 
-Use Design for a new interface, an existing screen or a single component. It develops a prompt for the coding agent.
-For open work, it chooses a visual direction based on who will use the interface and what they need to do. It then
-reviews the experience from the first glance through the main action and revises the weakest part of the brief.
+Use Max for open product work, including UI/UX and games. It keeps your constraints and looks for
+distinctive improvements where you’ve left room for them. If you used Design or Game before, use `::em`
+or the Max command instead. The old shortcuts and prefixes no longer trigger enhancement.
 
-```text
-::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.
-```
+- **UI/UX** — `::em Design a mobile ticket wallet for a film festival. Keep our existing brand.`
+  Check how a visitor finds the next screening and opens the right ticket on a small screen.
+- **Game** — `::em Make a one-button game about bringing a flock of paper birds home through a storm.`
+  Look for a choice the player can learn to make by watching the birds and the weather.
 
-One possible brief puts the next screening first. Align the start times so a visitor can scan the schedule in a
-queue. Give the film title enough room to wrap without pushing the venue or the ticket action off screen. Opening
-a ticket should make the selected screening unmistakable. Returning should restore the visitor's place in the list.
-
-- **Local edit** — `::ed Fix only the clipped film titles in the ticket list.` The brief keeps the current layout
-  and calls out a long title at the narrowest supported width with enlarged text.
-- **Reference** — `::ed Match the ticket detail view in ticket.png.` Design preserves the reference and visible
-  proportions. Say when an image is just inspiration. [Image support](hosts.md) depends on the host.
-- **Critique** — `::ed Why do visitors miss the ticket button?` The result stays a question for the agent.
-
-For UI changes, Design defaults to static checks. With [smoke](#checks-and-settings) enabled, the brief asks the
-agent to inspect the most demanding layout and interaction state in a single run. An explicit request in the draft
-takes priority. The Video preview setting has no effect on Design.
-
-### Game
-
-Use Game for a new game, a prototype, a mechanic or a change to an existing game. A brief can cover a whole loop
-in a few lines. It explains how the player learns a rule and when they might want to break a habit.
-
-```text
-::eg Make a one-button game about bringing a flock of paper birds home through a storm.
-```
-
-Holding the button could pull the birds into a tight, fast formation. Releasing it could let them spread their
-wings and climb on a rising current. A wide first gap gives the player time to learn both actions. A low bridge
-followed by a gust rewards a well-timed release. The silhouette of the flock shows which action is in effect.
-
-For `::eg Fix the extra jump when I restart with the button held`, the brief can focus on that exact sequence
-and the first intentional jump after release. Other movement and scoring stay intact. Game defaults to static
-checks. With [smoke](#checks-and-settings) enabled, the agent can check the critical action and recovery in one playtest.
+For a small fix, state the boundary explicitly, e.g. `::ef Fix only the clipped film titles in the ticket list.`
+For a visual reference, say whether to match it or use it as inspiration. [Image support](hosts.md) depends on the host.
 
 ### Polish
 
 Polish starts with work that already exists. It looks for the most disruptive friction in the requested area
 and describes how to recognise an improvement under the same conditions. It preserves existing features,
-branding and behaviour outside the request. Use [Design](#design) when you want a new visual direction.
+branding and behaviour outside the request. Use [Max](#max) when you want a new visual direction.
 
 ```text
 ::ep Polish the save feedback in our editor. Keep the toolbar layout.
@@ -91,7 +62,7 @@ and existing evidence for the baseline.
 
 Use 3D when the main subject is a model, scene or spatial interaction. It can refine a source-only request,
 a still, an asset export or a viewer. Use [Video](#video) when timing and the sequence of shots drive the work,
-or [Game](#game) when the main question concerns play.
+or [Max](#max) when the main question concerns play.
 
 ```text
 ::e3 Model a folded paper lantern using only code. Export a GLB for an existing viewer.

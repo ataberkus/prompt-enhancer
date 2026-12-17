@@ -8,14 +8,12 @@ Turn a rough coding request into a prompt you can review before sending. Prompt 
 | --- | --- | --- | --- | --- |
 | Fast | Fill essential gaps without adding features. | **Alt+Shift+E** | **Alt+Shift+E** | `::ef` |
 | Full | Cover the whole workflow, including affected callers and error recovery. | **Alt+E** | **Alt+E** | `::e` |
-| Max | Go beyond Full with distinctive features and tougher quality checks, within your scope. | **Alt+Shift+M** | **Alt+Shift+M** | `::em` |
+| [Max](docs/modes.md#max) | Go beyond Full on product, UI/UX and game requests, within your scope. | **Alt+Shift+M** | **Alt+Shift+M** | `::em` |
 | [Video](docs/modes.md#video) | Plan a code-driven film or animation with consistent art direction, timed shots and motion. | **Alt+Shift+F** | **Alt+Shift+V** | `::ev` |
-| [Design](docs/modes.md#design) | Shape a web or mobile interface around a clear visual hierarchy and accessible interactions. | **Alt+Shift+D** | **Alt+Shift+D** | `::ed` |
-| [Game](docs/modes.md#game) | Build an original game around a decision that rewards practice. | **Alt+Shift+G** | **Alt+Shift+G** | `::eg` |
 | [Polish](docs/modes.md#polish) | Smooth out a rough edge in existing work while keeping its identity and behaviour. | **Alt+Shift+R** | **Alt+Shift+P** | `::ep` |
 | [3D](docs/modes.md#3d) | Plan a model, scene or interactive 3D experience that holds up from multiple angles. | **Alt+Shift+3** | **Alt+Shift+3** | `::e3` |
 
-Try `::ed Design a mobile ticket wallet for a film festival. Keep our existing brand.`
+Try `::em Design a mobile ticket wallet for a film festival. Keep our existing brand.`
 Review what people see first, how they open a ticket and how a long film title fits on a small screen.
 
 Try `::ev Create a 20-second headphone ad using only code. Deliver a 16:9 MP4 at 24 fps.`
@@ -41,7 +39,7 @@ Run `npm test` offline or preview the five optional live examples with `npm run 
 
 ## Benchmarks
 
-**[Eight modes on one real project](benchmarks/yuva/)** · [Prompts](benchmarks/yuva/prompts.md) · [Scores and timings](benchmarks/yuva/scores.md)
+**[Original eight-mode comparison on one real project](benchmarks/yuva/)** · [Prompts](benchmarks/yuva/prompts.md) · [Scores and timings](benchmarks/yuva/scores.md)
 
 On the first try, Enhanced won **4 of 8** tasks, tied one and lost three. The last pair favoured Enhanced in every mode after tuning on those same tasks. Across all 37 fresh pairs, including retries, Enhanced won 17, tied one and lost 19. Compare the [two films](benchmarks/yuva/#video), [playthroughs](benchmarks/yuva/#game) and [3D views](benchmarks/yuva/#3d) to see what improved and what got worse.
 
