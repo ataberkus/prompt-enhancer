@@ -48,3 +48,5 @@ On the first try, Enhanced won **4 of 8** tasks, tied one and lost three. The la
 **Earlier coding benchmark**
 
 In [20 paired attempts](benchmarks/), enhanced prompts produced **18/20 complete patches** versus **15/20 raw**. Estimated total cost rose from **$2.58 to $5.76** including enhancement. Only two tasks (four attempts per side) were held out from tuning.
+
+These numbers belong to the prompts of commit [f9029de](https://github.com/ataberkus/prompt-enhancer/commit/f9029de). The Full, Fast and Max prompts have changed since, and the current ones have not been measured on these tasks.

@@ -377,14 +377,18 @@ export function codexAuthHint(bin, api) {
 }
 
 // Per engine: the default binary (`find` looks for it when no bin is given, `launch` says how to start it), its argv, and
-// how one JSON output line reports a lookup, the answer or a failure. `event` gets a per-run `state` object; `end` sees it
-// once the process is gone and reports a stream that stopped short; `apiError` reads a refused sign-in from any failure text.
+// how one JSON output line reports a lookup, the answer or a failure (`on.done` when that was the last of it). `event` gets a
+// per-run `state` object; `end` sees it once the process is gone and reports a stream that stopped short; `apiError` reads a
+// refused sign-in from any failure text.
 export const engines = {
 	omp: {
 		bin: 'omp', args: ompArgs, input: ompInput,
 		event(f, on) {
 			if (f.type === 'tool_execution_start') on.step(f.toolName, f.args);
 			else if (f.type === 'message_end' && f.message?.role === 'assistant') on.answer(contentText(f.message.content));
+			// omp may still retry after agent_end, so the run isn't over; it only means the answer is whole.
+			else if (f.type === 'agent_start') on.complete(false);
+			else if (f.type === 'agent_end') on.complete(!/^(error|aborted)$/.test(f.messages?.findLast?.(m => m?.role === 'assistant')?.stopReason ?? ''));
 		},
 	},
 	claude: {
@@ -392,7 +396,11 @@ export const engines = {
 		event(f, on) {
 			if (f.type === 'assistant') for (const c of f.message?.content || []) { if (c?.type === 'tool_use') on.step(c.name, c.input); }
 			// A refused request (401/403: wrong account, organization or token) carries its HTTP status and error code.
-			else if (f.type === 'result') f.is_error || f.subtype !== 'success' ? on.error(String(f.result || f.subtype), f.api_error_status ? { status: f.api_error_status, code: f.api_error_code } : undefined) : on.answer(String(f.result ?? ''));
+			else if (f.type === 'result') {
+				if (f.is_error || f.subtype !== 'success') on.error(String(f.result || f.subtype), f.api_error_status ? { status: f.api_error_status, code: f.api_error_code } : undefined);
+				else on.answer(String(f.result ?? ''));
+				on.done();
+			}
 		},
 	},
 	antigravity: {
@@ -408,6 +416,7 @@ export const engines = {
 					const msg = String(r.error || r.finished_reason || r.status || 'Antigravity CLI failed.');
 					on.error(msg, parseHttpError(msg, r.status_code ?? r.api_error_status));
 				}
+				on.done();
 			}
 		},
 	},
@@ -575,26 +584,54 @@ export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
 }
 
-// Images are file paths written in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`), relative to cwd or
-// absolute; a path to no file is left as text (it may name a file to create). Returns [{ label, file }] in draft order.
+// Images are file paths written in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`, `![ref](my shots/b.png)`,
+// `~/a.png`, `my\ shot.png`, `shot.png'deki`), relative to cwd or absolute; a path to no file is left as text (it may name a
+// file to create). Returns [{ label, file }] in draft order, `label` as the draft spells it.
 export function draftImages(draft, cwd, { hostName = 'Claude Code', examplePrefix = '::e' } = {}) {
 	const text = String(draft);
 	if (/\[Image #\d+\]/.test(text)) throw new Error(`${hostName} does not pass pasted images to plugins. Save the image and write its path in your prompt instead, e.g. \`${examplePrefix} match this layout C:\\shots\\header.png\`.`);
 	const out = [], seen = new Set();
-	for (const m of text.matchAll(/"([^"\n]+)"|'([^'\n]+)'|(\S+)/g)) {
-		const label = (m[1] ?? m[2] ?? m[3].replace(/[),.;:!?]+$/, '')).replace(/^@/, '');
-		if (!/\.(png|jpe?g|gif|webp)$/i.test(label)) continue;
-		const file = path.resolve(cwd, label);
-		let isFile = false;
-		try { isFile = statSync(file).isFile(); } catch {}
-		if (isFile && !seen.has(file)) { seen.add(file); out.push({ label, file }); }
+	for (const m of text.matchAll(/\.(?:png|jpe?g|gif|webp)(?![\p{L}\p{N}_]|\.[\p{L}\p{N}])/giu)) {
+		const found = imagePath(text, m.index + m[0].length, cwd);
+		if (found && !seen.has(found.file)) { seen.add(found.file); out.push(found); }
 	}
 	return out;
 }
 
+const PAIRS = { '"': '"', "'": "'", '`': '`', ')': '(', '>': '<', ']': '[', '”': '“', '’': '‘', '»': '«' };
+// The image file whose path ends at `end` of `text`, or null: what quotes or brackets close there (a path may hold spaces),
+// else the word, whole first and then without what is written in front of the path.
+function imagePath(text, end, cwd) {
+	const line = text.slice(text.lastIndexOf('\n', end - 1) + 1, end), starts = [];
+	const open = PAIRS[text[end]] ? line.lastIndexOf(PAIRS[text[end]]) : -1;
+	if (open >= 0) starts.push(open + 1);
+	const word = line.length - line.match(/(?:\\ |\S)*$/)[0].length;
+	if (!/^\W*[a-z][\w+.-]*:\/\//i.test(line.slice(word))) {
+		starts.push(word);
+		for (let i = word; i < line.length; i++) if ('([{<"\'`=,;:|@!*“‘«'.includes(line[i])) starts.push(i + 1);
+	}
+	for (const start of starts) {
+		const label = line.slice(start).trimStart();
+		for (const spelled of new Set([label, label.replace(/\\([ ()[\]'"&])/g, '$1')])) {
+			const file = path.resolve(cwd, spelled.replace(/^~(?=[\\/])/, () => os.homedir()));
+			try { if (statSync(file).isFile()) return { label, file }; } catch {}
+		}
+	}
+	return null;
+}
+
+// Whether `text` names the image, as the draft wrote it or by its full path: `a.png` inside `data.png` or `old/a.png` is another file.
+function namesImage(text, { label, file }) {
+	const flat = s => s.replace(/\\(?! )/g, '/');
+	return [label, label.replace(/\\ /g, ' '), file].some(ref => {
+		const literal = flat(ref).replace(/^\.\//, '').replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+		return new RegExp(`(?<![\\p{L}\\p{N}_/.~-])(?:\\./)?${literal}(?![\\p{L}\\p{N}_/]|\\.[\\p{L}\\p{N}])`, process.platform === 'win32' ? 'iu' : 'u').test(flat(text));
+	});
+}
+
 // Appends any draft image path that the enhanced prompt omitted so the target agent still receives it.
 export function appendMissingImages(text, images = []) {
-	const missing = images.filter(i => !text.includes(i.label) && !text.includes(i.file));
+	const missing = images.filter(i => !namesImage(text, i));
 	return missing.length ? `${text}\n\n${missing.map(i => `Image: ${i.file}`).join('\n')}` : text;
 }
 
@@ -634,7 +671,8 @@ export function saveClipboardImage(cwd, { platform = process.platform, spawnSync
 		if (r.status === 0) return out;
 	} else {
 		for (const [cmd, args] of [['wl-paste', ['--type', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
-			const r = spawnSyncFn(cmd, args, { timeout: 5000 });
+			// The image comes on stdout, where node stops at 1 MB unless told otherwise.
+			const r = spawnSyncFn(cmd, args, { timeout: 5000, maxBuffer: 64 * 1024 * 1024 });
 			if (r.status === 0 && r.stdout?.length) {
 				writeFileSync(out, r.stdout);
 				return out;
@@ -728,6 +766,10 @@ function unwrapPrompt(t) {
 	return wraps ? lines.slice(1, end === -1 ? undefined : -1).join('\n').trim() : t;
 }
 
+// How long a finished turn's process may take to exit, a process may ignore SIGTERM, and the output of one that exited may
+// still arrive (ms).
+const DONE_GRACE = 3000, KILL_AFTER = 3000, EXIT_DRAIN = 2000;
+
 // Resolves with the enhanced prompt; rejects with an Error (name 'AbortError' when `signal` aborted it; `api` = { status, code }
 // when the API refused the run). `engine` is a key of `engines`, `mode` a key of `modes`; `bin` overrides its binary; `env` is
 // added to the child's environment; it also carries check settings (CHECK_ENV), over process.env.
@@ -743,15 +785,17 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		const resolvedBin = bin || (eng.find ? eng.find(env ? { ...process.env, ...env } : process.env) : eng.bin);
 		const launch = eng.launch ? eng.launch(resolvedBin) : { command: resolvedBin, args: [] };
 		const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(launch.command);
+		// RIPGREP_CONFIG_PATH: a user's ripgrep config (`--hidden`, `--no-ignore`) must not widen the engines' searches.
 		const child = spawn(launch.command, [...launch.args, ...eng.args({ model, thinking, lookups, images, mode, checks, cwd })], {
 			cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...(useShell ? { shell: true } : {}),
-			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups), [CHILD_ENV]: '1' },
+			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', RIPGREP_CONFIG_PATH: '', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups), [CHILD_ENV]: '1' },
 		});
-		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, grace;
-		const kill = () => child.kill();
-		const timer = setTimeout(() => { timedOut = true; kill(); }, (timeoutSeconds(mode) + 30) * 1000);
-		signal?.addEventListener('abort', kill, { once: true });
-		if (signal?.aborted) kill();
+		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, complete = false, grace, drain, hard;
+		// The caller gets its answer or error at once: neither a process that ignores SIGTERM nor a grandchild that keeps the
+		// pipes open may hold it back.
+		const stop = () => { child.kill(); hard ??= setTimeout(() => child.kill('SIGKILL'), KILL_AFTER); };
+		const cancel = () => { stop(); finish(null); };
+		const timer = setTimeout(() => { timedOut = true; stop(); finish(null); }, (timeoutSeconds(mode) + 30) * 1000);
 		child.stdin.on('error', () => {});
 		child.stdin.end(stdin, 'utf8');
 		child.stderr.on('data', b => { stderr = (stderr + b).slice(-8000); });
@@ -759,24 +803,25 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		const on = {
 			step: (name, args) => onStep(stepLabel(name, args, cwd)), answer: t => { answer = t; }, error: (m, a) => { failure = m; api = a; },
 			// The engine reported the end of its turn: a process that lingers after that is stopped, not waited for.
-			done: () => { if (!settled) { settled = true; grace = setTimeout(kill, 10_000); } },
+			done: () => { if (!settled) { settled = true; grace = setTimeout(() => { stop(); finish(null); }, DONE_GRACE); } },
+			complete: v => { complete = v; },
 		};
 		createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', line => {
 			let f;
 			try { f = JSON.parse(line); } catch { return; }
-			if (f && typeof f === 'object') eng.event(f, on, state);
+			if (f && typeof f === 'object' && !done) eng.event(f, on, state);
 		});
 		const finish = (code, err) => {
 			if (done) return;
 			done = true;
-			clearTimeout(timer);
-			clearTimeout(grace);
-			signal?.removeEventListener('abort', kill);
+			for (const t of [timer, grace, drain]) clearTimeout(t);
+			signal?.removeEventListener('abort', cancel);
+			for (const s of [child.stdin, child.stdout, child.stderr]) s.destroy();
 			rmSync(lookups, { force: true });
 			if (!err && !signal?.aborted && !timedOut) eng.end?.(on, state, code);
-			const out = cleanEnhanced(answer, draft), ok = code === 0 || settled;
+			const out = cleanEnhanced(answer, draft), ok = code === 0 || settled || timedOut;
 			if (signal?.aborted) reject(Object.assign(new Error('Enhance cancelled.'), { name: 'AbortError' }));
-			else if (timedOut) reject(new Error('Enhance timed out.'));
+			else if (timedOut && !((settled || complete) && out && !failure)) reject(new Error('Enhance timed out.'));
 			else if (ok && !err && !failure && out) resolve(out);
 			else if (ok && !err && !failure) reject(new Error('The enhancer returned no text.'));
 			else {
@@ -789,5 +834,12 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		};
 		child.on('error', e => finish(null, e));
 		child.on('close', code => finish(code));
+		child.on('exit', code => {
+			clearTimeout(hard);
+			rmSync(lookups, { force: true }); // a lookup that was under way when the caller got its answer
+			if (!done) drain = setTimeout(() => finish(code), EXIT_DRAIN);
+		});
+		signal?.addEventListener('abort', cancel, { once: true });
+		if (signal?.aborted) cancel();
 	});
 }

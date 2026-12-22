@@ -189,6 +189,32 @@ function matchesTarget(selection, range) {
 	return same(selection.end, range.end) && (selection.isEmpty || same(selection.start, range.start));
 }
 
+// Follows `range` of a document through the edits made while an enhance runs: text added above moves it, text typed inside
+// belongs to it. `range()` is null once an edit crossed its border or the document was closed and changed.
+function trackRange(vscode, document, range) {
+	const uri = document.uri.toString(), text = document.getText(range);
+	const live = () => (document.isClosed && vscode.workspace?.textDocuments?.find(d => !d.isClosed && d.uri.toString() === uri)) || document;
+	if (!document.offsetAt || !document.positionAt) return { live, range: () => range, dispose() {} };
+	let start = document.offsetAt(range.start), end = document.offsetAt(range.end), lost = false;
+	const listener = vscode.workspace?.onDidChangeTextDocument?.(e => {
+		if (e.document.uri.toString() !== uri) return;
+		for (const { rangeOffset: from, rangeLength, text: added } of e.contentChanges) {
+			const to = from + rangeLength, moved = added.length - rangeLength;
+			if (to <= start) { start += moved; end += moved; }
+			else if (from >= start && to <= end && from < end) end += moved;
+			else if (from < end) lost = true;
+		}
+	});
+	return {
+		live,
+		range() {
+			const doc = live(), now = lost ? null : new vscode.Range(doc.positionAt(start), doc.positionAt(end));
+			return now && (!document.isClosed || doc.getText(now) === text) ? now : null;
+		},
+		dispose: () => listener?.dispose?.(),
+	};
+}
+
 let activeDeactivate = null;
 
 export function activateWith(context, vscode, {
@@ -244,6 +270,27 @@ export function activateWith(context, vscode, {
 			vscode.window.showInformationMessage('Restored your draft.');
 		}
 		return ok;
+	}
+
+	// Writes `text` over the tracked range while it still holds `expected`: through an editor that shows the document, or
+	// through the workspace when its tab is in the background, where an editor can't edit. → the range written, or null.
+	async function writeBack(tracked, editor, expected, text) {
+		const uri = editor.document.uri.toString();
+		const shown = vscode.window.visibleTextEditors?.find(e => e.document.uri.toString() === uri) ?? editor;
+		for (const write of [
+			range => shown.edit(eb => eb.replace(range, text)),
+			range => {
+				if (tracked.live().isClosed || !vscode.WorkspaceEdit) return false;
+				const change = new vscode.WorkspaceEdit();
+				change.replace(editor.document.uri, range, text);
+				return vscode.workspace.applyEdit(change);
+			},
+		]) {
+			const range = tracked.range();
+			if (!range || tracked.live().getText(range) !== expected) return null;
+			try { if (await write(range)) return range; } catch {}
+		}
+		return null;
 	}
 
 	async function inputBoxDraft(M) {
@@ -326,83 +373,109 @@ export function activateWith(context, vscode, {
 			hideStatus();
 		};
 		const modelLabel = model || cfg.engine;
+		const tracked = targetRange && trackRange(vscode, editor.document, targetRange);
 		showStatus(`✨ ${M.verb} with ${modelLabel}… (${keyHint} cancels)`);
 
 		try {
-			const enhanced = appendMissingImages(await enhance({
-				draft, messages: transcript.messages, images, cwd,
-				engine: cfg.engine, mode: M.mode, bin: cfg.bin, env: cfg.env,
-				model, thinking: cfg.thinking,
-				signal: ctl.signal,
-				onStep: s => showStatus(`✨ ${M.verb}: ${s}`),
-			}), images);
-
-			lastPendingDraft = '';
-			if (enhanced === rawDraft) {
-				last = null;
-				if (hasSelection && editor.document.getText(targetRange) !== rawDraft) return;
-				await vscode.env.clipboard.writeText(enhanced);
-				vscode.window.showInformationMessage('Your draft is already complete. Copied as written.');
+			let enhanced;
+			try {
+				enhanced = appendMissingImages(await enhance({
+					draft, messages: transcript.messages, images, cwd,
+					engine: cfg.engine, mode: M.mode, bin: cfg.bin, env: cfg.env,
+					model, thinking: cfg.thinking,
+					signal: ctl.signal,
+					onStep: s => showStatus(`✨ ${M.verb}: ${s}`),
+				}), images);
+			} catch (e) {
+				finish();
+				lastPendingDraft = rawDraft;
+				if (e?.name === 'AbortError') {
+					vscode.window.showInformationMessage('Enhance cancelled.');
+				} else {
+					const action = await vscode.window.showErrorMessage(formatError(e, cfg, env), 'Copy Original Draft');
+					if (action === 'Copy Original Draft' && !job && lastPendingDraft === rawDraft) await vscode.env.clipboard.writeText(rawDraft);
+				}
 				return;
 			}
-			history.unshift({ mode: M.mode, engine: cfg.engine, model: modelLabel, draft: rawDraft, enhanced });
-			if (history.length > 10) history.pop();
+			// There is a result from here on: whatever goes wrong below, it is delivered another way, never reported as failed.
+			await deliver({ id, M, cfg, modelLabel, keyHint, editor, tracked, rawDraft, enhanced, finish });
+		} finally {
+			tracked?.dispose();
+			finish();
+		}
+	}
 
-			if (hasSelection && editor && targetRange) {
-				const now = editor.document.getText(targetRange);
-				if (now !== rawDraft) {
-					const pick = await vscode.window.showWarningMessage(
-						'You changed the prompt while it was being enhanced. Replace it with the enhanced version?',
-						{ modal: true },
-						'Replace',
-					);
-					if (pick !== 'Replace') return;
-				}
-				const ok = await editor.edit(eb => eb.replace(targetRange, enhanced));
-				if (ok) {
-					const end = endPositionFor(targetRange.start, enhanced);
-					const newRange = vscode.Range && vscode.Position
-						? new vscode.Range(targetRange.start, new vscode.Position(end.line, end.character))
-						: { start: targetRange.start, end };
-					last = {
-						kind: 'editor', mode: id, uri: editor.document.uri.toString(), range: newRange,
-						draft: rawDraft, text: editor.document.getText(newRange),
-					};
-					await vscode.env.clipboard.writeText(enhanced);
-					vscode.window.showInformationMessage(`Prompt enhanced (and copied to clipboard). Press ${keyHint} to restore your draft.`);
+	async function toClipboard(text) {
+		try { await vscode.env.clipboard.writeText(text); return true; } catch { return false; }
+	}
+	async function openResult(text) {
+		const doc = await vscode.workspace.openTextDocument({ content: text, language: 'markdown' });
+		await vscode.window.showTextDocument(doc, { preview: false });
+	}
+
+	async function deliver({ id, M, cfg, modelLabel, keyHint, editor, tracked, rawDraft, enhanced, finish }) {
+		const current = () => { const range = tracked.range(); return range && tracked.live().getText(range); };
+		lastPendingDraft = '';
+		if (enhanced === rawDraft) {
+			last = null;
+			if (tracked && current() !== rawDraft) return;
+			await toClipboard(enhanced);
+			vscode.window.showInformationMessage('Your draft is already complete. Copied as written.');
+			return;
+		}
+		history.unshift({ mode: M.mode, engine: cfg.engine, model: modelLabel, draft: rawDraft, enhanced });
+		if (history.length > 10) history.pop();
+
+		if (tracked) {
+			const now = current();
+			if (now !== null && now !== rawDraft) {
+				const pick = await vscode.window.showWarningMessage(
+					'You changed the prompt while it was being enhanced. Replace it with the enhanced version?',
+					{ modal: true },
+					'Replace',
+				);
+				if (pick !== 'Replace') {
+					finish();
+					const action = await vscode.window.showInformationMessage('Kept your text. The enhanced prompt is in Quick Pick & History.', 'Copy Result');
+					if (action === 'Copy Result') await toClipboard(enhanced);
 					return;
 				}
 			}
+			const written = now === null ? null : await writeBack(tracked, editor, now, enhanced);
+			if (written) {
+				const end = endPositionFor(written.start, enhanced);
+				const newRange = vscode.Range && vscode.Position
+					? new vscode.Range(written.start, new vscode.Position(end.line, end.character))
+					: { start: written.start, end };
+				last = {
+					kind: 'editor', mode: id, uri: editor.document.uri.toString(), range: newRange,
+					draft: rawDraft, text: tracked.live().getText(newRange),
+				};
+				const copied = await toClipboard(enhanced);
+				vscode.window.showInformationMessage(`Prompt enhanced${copied ? ' (and copied to clipboard)' : ''}. Press ${keyHint} to restore your draft.`);
+				return;
+			}
+		}
 
-			await vscode.env.clipboard.writeText(enhanced);
-			const entry = { kind: 'clipboard', mode: id, draft: rawDraft, text: enhanced };
-			last = entry;
-			// The result is delivered. A non-modal notification must not keep the run active.
-			finish();
-			const action = await vscode.window.showInformationMessage(
-				`Prompt enhanced and copied to the clipboard. Paste into the Agent chat (Ctrl+V), or press ${keyHint} to restore your draft.`,
-				'Open Result',
-				'Restore Draft',
-			);
-			if (action === 'Open Result') {
-				const doc = await vscode.workspace.openTextDocument({ content: enhanced, language: 'markdown' });
-				await vscode.window.showTextDocument(doc, { preview: false });
-			} else if (action === 'Restore Draft') {
-				if (!await restoreClipboard(entry)) {
-					vscode.window.showWarningMessage('A newer result or clipboard change prevented restoring this draft.');
-				}
+		const copied = await toClipboard(enhanced);
+		const entry = { kind: 'clipboard', mode: id, draft: rawDraft, text: enhanced };
+		last = copied ? entry : null;
+		// The result is delivered. A non-modal notification must not keep the run active.
+		finish();
+		const missed = tracked ? ' The text you selected was closed or moved, so it was not replaced.' : '';
+		const action = await vscode.window.showInformationMessage(
+			copied
+				? `Prompt enhanced and copied to the clipboard.${missed} Paste into the Agent chat (Ctrl+V), or press ${keyHint} to restore your draft.`
+				: `Prompt enhanced, but it could not be copied to the clipboard.${missed} It is in Quick Pick & History.`,
+			'Open Result',
+			...(copied ? ['Restore Draft'] : []),
+		);
+		if (action === 'Open Result') {
+			await openResult(enhanced);
+		} else if (action === 'Restore Draft') {
+			if (!await restoreClipboard(entry)) {
+				vscode.window.showWarningMessage('A newer result or clipboard change prevented restoring this draft.');
 			}
-		} catch (e) {
-			finish();
-			lastPendingDraft = rawDraft;
-			if (e?.name === 'AbortError') {
-				vscode.window.showInformationMessage('Enhance cancelled.');
-			} else {
-				const action = await vscode.window.showErrorMessage(formatError(e, cfg, env), 'Copy Original Draft');
-				if (action === 'Copy Original Draft' && !job && lastPendingDraft === rawDraft) await vscode.env.clipboard.writeText(rawDraft);
-			}
-		} finally {
-			finish();
 		}
 	}
 

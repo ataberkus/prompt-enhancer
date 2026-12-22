@@ -3,7 +3,7 @@
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { MEDIA, branchMessages, modes, runEnhance } from '../core/enhance.mjs';
+import { MEDIA, branchMessages, copyToClipboard, modes, runEnhance } from '../core/enhance.mjs';
 
 const STATUS = 'prompt-enhancer';
 // omp handles Alt+Shift+V (raw paste) and Alt+Shift+P (plan mode) before extension shortcuts.
@@ -92,11 +92,21 @@ export default function promptEnhancer(pi) {
 	return activateWith(pi, runEnhance);
 }
 
-export function activateWith(pi, run) {
+export function activateWith(pi, run, { copy = copyToClipboard } = {}) {
 	pi.setLabel('Prompt Enhancer');
 	// submitted comes from the input event. Keep those images for the next send or chained enhancement.
 	let job = null, last = null, submitted = null, held = null;
-	const busy = ctx => ctx.ui.notify(`An enhance is already running. ${MODES[job.mode].key} cancels it.`, 'warning');
+	const busy = (ctx, note = '') => ctx.ui.notify(`An enhance is already running. ${MODES[job.mode].key} cancels it.${note}`, 'warning');
+
+	// omp empties the composer when it runs a command, so a draft that gets no result has to come back: to the composer, or
+	// to the clipboard when something new was typed there. Returns what to tell the user.
+	const giveBack = (ctx, draft, images) => {
+		const free = !ctx.ui.getEditorText().trim();
+		if (free) ctx.ui.setEditorText(draft);
+		if (free || !held) held = images.length ? { text: draft, images } : null;
+		const note = held?.text === draft ? ' Its images are attached again when you send it.' : '';
+		return (free ? ' Your draft is back in the composer.' : copy(draft) ? ' Your draft is on the clipboard.' : ` Your draft was: ${draft}`) + note;
+	};
 
 	// An `enhance` model role in omp's config wins; otherwise the session's model at its thinking level. `vision` is
 	// undefined when the model's inputs are unknown.
@@ -109,8 +119,9 @@ export function activateWith(pi, run) {
 	};
 
 	// `attached`: the message's images when the draft came with an enhance command; undefined for the composer, whose images
-	// omp does not expose to extensions (they stay in the composer, so the enhanced text keeps them).
-	async function enhance(ctx, draft, id, attached) {
+	// omp does not expose to extensions (they stay in the composer, so the enhanced text keeps them). `sent`: the draft came
+	// with a command, so the composer no longer has it.
+	async function enhance(ctx, draft, id, attached, sent) {
 		const M = MODES[id];
 		if (!draft.trim()) return ctx.ui.notify(`Write a prompt first, then press ${M.key} (or run /${M.command} <prompt>).`, 'warning');
 		const ctl = new AbortController(), p = pick(ctx);
@@ -146,7 +157,10 @@ export function activateWith(pi, run) {
 			}
 			// Never drop words typed while the enhancer ran.
 			const now = ctx.ui.getEditorText();
-			if (now.trim() && now !== draft && !(await ctx.ui.confirm('Replace your prompt?', 'You changed the prompt while it was being enhanced. Replace it with the enhanced version?'))) return;
+			if (now.trim() && now !== draft && !(await ctx.ui.confirm('Replace your prompt?', 'You changed the prompt while it was being enhanced. Replace it with the enhanced version?'))) {
+				if (sent) ctx.ui.notify(`Kept your new prompt.${copy(text) ? ' The enhanced one is on the clipboard.' : giveBack(ctx, draft, attached)}`, 'info');
+				return;
+			}
 			if (text !== now) ctx.ui.setEditorText(text);
 			last = unchanged ? null : { mode: id, draft, text };
 			// The command's submit took its images out of the composer; the next send gets them back.
@@ -154,7 +168,8 @@ export function activateWith(pi, run) {
 			const message = unchanged ? kept : `Prompt enhanced. Press ${M.key} to restore your draft.`;
 			ctx.ui.notify(message + (held ? ' Its images are attached again when you send it.' : ''), 'info');
 		} catch (e) {
-			ctx.ui.notify(e.name === 'AbortError' ? 'Enhance cancelled.' : `Enhance failed: ${e.message}`, e.name === 'AbortError' ? 'info' : 'error');
+			const cancelled = e.name === 'AbortError', back = sent ? giveBack(ctx, draft, attached) : '';
+			ctx.ui.notify((cancelled ? 'Enhance cancelled.' : `Enhance failed: ${e.message.replace(/([^.!?])$/, '$1.')}`) + back, cancelled ? 'info' : 'error');
 		} finally {
 			if (dir) rmSync(dir, { recursive: true, force: true });
 			if (job?.ctl === ctl) job = null;
@@ -163,15 +178,17 @@ export function activateWith(pi, run) {
 	}
 	// Detached on purpose so input stays live; enhance() catches its own errors, the catch covers a throwing UI call.
 	const start = (ctx, draft, id, attached) => {
-		if (!attached && held?.text === draft) attached = held.images;
-		void enhance(ctx, draft, id, attached).catch(() => {});
+		const sent = attached !== undefined;
+		if (!attached?.length && held?.text === draft) attached = held.images;
+		void enhance(ctx, draft, id, attached, sent).catch(() => {});
 	};
 
 	// Runs on every send, before omp dispatches a command. An enhance command's images are kept for its handler; the first
 	// other send takes the held images when it still references them and carries none of its own.
 	pi.on('input', event => {
 		if (COMMAND.test(event.text.trimStart())) {
-			submitted = event.images?.length ? event.images : null;
+			// Held images belong to the draft in the composer, which a command may be typed in front of.
+			submitted = event.images?.length ? event.images : held && refersToImages(event.text, held.images.length) ? held.images : null;
 			return;
 		}
 		const images = held?.images;
@@ -201,7 +218,7 @@ export function activateWith(pi, run) {
 			handler: async (args, ctx) => {
 				const attached = submitted ?? undefined;
 				submitted = null;
-				if (job) return busy(ctx);
+				if (job) return busy(ctx, args.trim() ? giveBack(ctx, args, attached ?? []) : '');
 				start(ctx, args.trim() ? args : ctx.ui.getEditorText(), id, args.trim() ? attached ?? [] : undefined);
 			},
 		});
