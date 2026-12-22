@@ -584,26 +584,54 @@ export function parseSlashCommand(prompt, { sigils = '/' } = {}) {
 	return mode ? { mode, draft: (m[2] ?? '').trim() } : null;
 }
 
-// Images are file paths written in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`), relative to cwd or
-// absolute; a path to no file is left as text (it may name a file to create). Returns [{ label, file }] in draft order.
+// Images are file paths written in the draft (`shot.png`, `@shots/a.jpg`, `"C:\My shots\a.webp"`, `![ref](my shots/b.png)`,
+// `~/a.png`, `my\ shot.png`, `shot.png'deki`), relative to cwd or absolute; a path to no file is left as text (it may name a
+// file to create). Returns [{ label, file }] in draft order, `label` as the draft spells it.
 export function draftImages(draft, cwd, { hostName = 'Claude Code', examplePrefix = '::e' } = {}) {
 	const text = String(draft);
 	if (/\[Image #\d+\]/.test(text)) throw new Error(`${hostName} does not pass pasted images to plugins. Save the image and write its path in your prompt instead, e.g. \`${examplePrefix} match this layout C:\\shots\\header.png\`.`);
 	const out = [], seen = new Set();
-	for (const m of text.matchAll(/"([^"\n]+)"|'([^'\n]+)'|(\S+)/g)) {
-		const label = (m[1] ?? m[2] ?? m[3].replace(/[),.;:!?]+$/, '')).replace(/^@/, '');
-		if (!/\.(png|jpe?g|gif|webp)$/i.test(label)) continue;
-		const file = path.resolve(cwd, label);
-		let isFile = false;
-		try { isFile = statSync(file).isFile(); } catch {}
-		if (isFile && !seen.has(file)) { seen.add(file); out.push({ label, file }); }
+	for (const m of text.matchAll(/\.(?:png|jpe?g|gif|webp)(?![\p{L}\p{N}_]|\.[\p{L}\p{N}])/giu)) {
+		const found = imagePath(text, m.index + m[0].length, cwd);
+		if (found && !seen.has(found.file)) { seen.add(found.file); out.push(found); }
 	}
 	return out;
 }
 
+const PAIRS = { '"': '"', "'": "'", '`': '`', ')': '(', '>': '<', ']': '[', '”': '“', '’': '‘', '»': '«' };
+// The image file whose path ends at `end` of `text`, or null: what quotes or brackets close there (a path may hold spaces),
+// else the word, whole first and then without what is written in front of the path.
+function imagePath(text, end, cwd) {
+	const line = text.slice(text.lastIndexOf('\n', end - 1) + 1, end), starts = [];
+	const open = PAIRS[text[end]] ? line.lastIndexOf(PAIRS[text[end]]) : -1;
+	if (open >= 0) starts.push(open + 1);
+	const word = line.length - line.match(/(?:\\ |\S)*$/)[0].length;
+	if (!/^\W*[a-z][\w+.-]*:\/\//i.test(line.slice(word))) {
+		starts.push(word);
+		for (let i = word; i < line.length; i++) if ('([{<"\'`=,;:|@!*“‘«'.includes(line[i])) starts.push(i + 1);
+	}
+	for (const start of starts) {
+		const label = line.slice(start).trimStart();
+		for (const spelled of new Set([label, label.replace(/\\([ ()[\]'"&])/g, '$1')])) {
+			const file = path.resolve(cwd, spelled.replace(/^~(?=[\\/])/, () => os.homedir()));
+			try { if (statSync(file).isFile()) return { label, file }; } catch {}
+		}
+	}
+	return null;
+}
+
+// Whether `text` names the image, as the draft wrote it or by its full path: `a.png` inside `data.png` or `old/a.png` is another file.
+function namesImage(text, { label, file }) {
+	const flat = s => s.replace(/\\(?! )/g, '/');
+	return [label, label.replace(/\\ /g, ' '), file].some(ref => {
+		const literal = flat(ref).replace(/^\.\//, '').replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+		return new RegExp(`(?<![\\p{L}\\p{N}_/.~-])(?:\\./)?${literal}(?![\\p{L}\\p{N}_/]|\\.[\\p{L}\\p{N}])`, process.platform === 'win32' ? 'iu' : 'u').test(flat(text));
+	});
+}
+
 // Appends any draft image path that the enhanced prompt omitted so the target agent still receives it.
 export function appendMissingImages(text, images = []) {
-	const missing = images.filter(i => !text.includes(i.label) && !text.includes(i.file));
+	const missing = images.filter(i => !namesImage(text, i));
 	return missing.length ? `${text}\n\n${missing.map(i => `Image: ${i.file}`).join('\n')}` : text;
 }
 
@@ -643,7 +671,8 @@ export function saveClipboardImage(cwd, { platform = process.platform, spawnSync
 		if (r.status === 0) return out;
 	} else {
 		for (const [cmd, args] of [['wl-paste', ['--type', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
-			const r = spawnSyncFn(cmd, args, { timeout: 5000 });
+			// The image comes on stdout, where node stops at 1 MB unless told otherwise.
+			const r = spawnSyncFn(cmd, args, { timeout: 5000, maxBuffer: 64 * 1024 * 1024 });
 			if (r.status === 0 && r.stdout?.length) {
 				writeFileSync(out, r.stdout);
 				return out;
