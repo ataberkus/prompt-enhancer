@@ -44,7 +44,11 @@ omp plugin link /path/to/prompt-enhancer
 - Video uses **Alt+Shift+F** and Polish uses **Alt+Shift+R**. omp reserves **Alt+Shift+V** for raw paste and
   **Alt+Shift+P** for plan mode.
 
-If you change the composer while an enhance is running, you're asked before your text is replaced.
+If you change the composer while an enhance is running, you're asked before your text is replaced. If you keep yours, the
+enhanced prompt goes to the clipboard.
+If a `/enhance-*` command fails, is cancelled or is sent while another enhance runs, its draft goes back into the composer
+and its images are attached again when you send it. When you have already typed something new, the draft goes to the
+clipboard instead.
 To request a preview before a final render in Video, start omp with [`PROMPT_ENHANCER_VIDEO_REVIEW=true`](modes.md#video-review).
 
 Images and videos attached in the composer stay attached: the enhancer sees a marker such as `[Image #N]` or `[Video #N]`, and the result keeps
@@ -110,10 +114,11 @@ only this plugin's registered commands. See the [mode table](modes.md#modes) for
 ### Claude Code images
 
 - To show the enhancer an image, write its file path in the draft: `::e match this layout shots/header.png`, `@shots/a.jpg`
-  or `"C:\My shots\a.webp"` (quotes for a path with spaces), relative to the session's folder or absolute. PNG, JPEG, GIF
-  and WebP files go to the enhancer with the draft; a path to no file stays plain text. The enhanced prompt keeps each path,
-  so Claude reads the image when you send it. Images pasted with Alt+V (`[Image #1]`) can't be used: Claude Code doesn't
-  pass them to plugins, so the enhance stops and asks for a path.
+  or `"C:\My shots\a.webp"` (quotes for a path with spaces), relative to the session's folder or absolute. Backticks,
+  brackets, Markdown links (`![ref](shot.png)`) and `~/` work too. PNG, JPEG, GIF and WebP files go to the enhancer with
+  the draft; a path to no file stays plain text. The enhanced prompt keeps each path, so Claude reads the image when you
+  send it. Images pasted with Alt+V (`[Image #1]`) can't be used: Claude Code doesn't pass them to plugins, so the enhance
+  stops and asks for a path.
 
 ### Claude Code settings
 
@@ -263,8 +268,9 @@ conversation transcript, the extension works in two ways:
 1. **Selected text in an editor**. Select your draft and press **Alt+E** for Full, or choose another mode
    from the `Prompt Enhancer: Quick Pick & History` menu. The status bar shows
    `✨ Enhancing…` and each lookup (`reading …`, `searching …`, `listing …`). When done, the selection is replaced in
-   place and copied to the clipboard. If you edited the selection while the enhancer ran, you are asked before it is
-   replaced.
+   place and copied to the clipboard, also when you typed elsewhere in the file or switched to another tab meanwhile. If
+   you edited the selection itself, you are asked before it is replaced. If its file was closed or the selection is gone,
+   the result is only copied. Every result is also in `Quick Pick & History`.
 2. **No selection (Agent sidebar workflow)**: press **Alt+E** (or run the command from the Command Palette) to open an
    input box for your draft. The enhanced prompt is copied to the clipboard (`Ctrl+V` into the Agent chat) and a
    notification offers **Open Result** (opens an untitled Markdown tab) and **Restore Draft**.

@@ -20,6 +20,7 @@ We gave the same coding model either the original Turkish request or the enhance
 
 > [!IMPORTANT]
 > **Read these before the numbers.**
+> - **Earlier prompts:** `v4` is the prompt set of commit [f9029de](https://github.com/ataberkus/prompt-enhancer/commit/f9029de). The Full, Fast and Max prompts have changed since, and the current ones have not been run on these tasks.
 > - **Mostly development data:** 16 of the 20 attempts per side came from tasks used while tuning the prompts. Only [2 tasks, 4 attempts per side](#wider-comparison) were held out, where the result was 2/4 raw vs 3/4 enhanced.
 > - **Regressions:** enhanced [search trial 2](projects/prompts.md#search) reverted a filter the user had chosen; both raw attempts kept it. Enhanced [paused queries trial 2](projects/prompts.md#paused) still called the predicate on an idle row, as both raw patches did.
 > - **Not significant:** the exploratory task-level sign-flip test gave `p = 0.375`. The difference is not proof of a general advantage.
@@ -99,11 +100,20 @@ To inspect individual answers and replay them, unpack to a **new sibling directo
 
 ```sh
 python benchmarks/verify.py --unpack ../enhance-replay
-node benchmarks/hosts.mjs ../enhance-replay/projects/v4.json
 npm test
 ```
 
-The second command verifies that the checkout sends the recorded default prompts and that four engines agree across three modes and four combinations of test/smoke settings. A future prompt change should fail the snapshot comparison. `npm test` runs the separate plugin regression tests. [Recorded verification](projects/verification.json) · [Alt+E restore transcript](projects/pty-v4.json)
+`npm test` runs the separate plugin regression tests.
+
+`hosts.mjs` verifies that a checkout sends the recorded default prompts and that four engines agree across three modes and four combinations of test/smoke settings. The prompts have changed since the study, so on the current code it stops with `full changed since f9029de`. Run it on [ab0c44b](https://github.com/ataberkus/prompt-enhancer/commit/ab0c44b), the commit that published these records with the measured prompts:
+
+```sh
+git worktree add ../enhance-v4 ab0c44b
+node ../enhance-v4/benchmarks/hosts.mjs ../enhance-replay/projects/v4.json
+git worktree remove ../enhance-v4
+```
+
+ [Recorded verification](projects/verification.json) · [Alt+E restore transcript](projects/pty-v4.json)
 
 ### Replay the project checks
 
