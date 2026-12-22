@@ -377,14 +377,18 @@ export function codexAuthHint(bin, api) {
 }
 
 // Per engine: the default binary (`find` looks for it when no bin is given, `launch` says how to start it), its argv, and
-// how one JSON output line reports a lookup, the answer or a failure. `event` gets a per-run `state` object; `end` sees it
-// once the process is gone and reports a stream that stopped short; `apiError` reads a refused sign-in from any failure text.
+// how one JSON output line reports a lookup, the answer or a failure (`on.done` when that was the last of it). `event` gets a
+// per-run `state` object; `end` sees it once the process is gone and reports a stream that stopped short; `apiError` reads a
+// refused sign-in from any failure text.
 export const engines = {
 	omp: {
 		bin: 'omp', args: ompArgs, input: ompInput,
 		event(f, on) {
 			if (f.type === 'tool_execution_start') on.step(f.toolName, f.args);
 			else if (f.type === 'message_end' && f.message?.role === 'assistant') on.answer(contentText(f.message.content));
+			// omp may still retry after agent_end, so the run isn't over; it only means the answer is whole.
+			else if (f.type === 'agent_start') on.complete(false);
+			else if (f.type === 'agent_end') on.complete(!/^(error|aborted)$/.test(f.messages?.findLast?.(m => m?.role === 'assistant')?.stopReason ?? ''));
 		},
 	},
 	claude: {
@@ -392,7 +396,11 @@ export const engines = {
 		event(f, on) {
 			if (f.type === 'assistant') for (const c of f.message?.content || []) { if (c?.type === 'tool_use') on.step(c.name, c.input); }
 			// A refused request (401/403: wrong account, organization or token) carries its HTTP status and error code.
-			else if (f.type === 'result') f.is_error || f.subtype !== 'success' ? on.error(String(f.result || f.subtype), f.api_error_status ? { status: f.api_error_status, code: f.api_error_code } : undefined) : on.answer(String(f.result ?? ''));
+			else if (f.type === 'result') {
+				if (f.is_error || f.subtype !== 'success') on.error(String(f.result || f.subtype), f.api_error_status ? { status: f.api_error_status, code: f.api_error_code } : undefined);
+				else on.answer(String(f.result ?? ''));
+				on.done();
+			}
 		},
 	},
 	antigravity: {
@@ -408,6 +416,7 @@ export const engines = {
 					const msg = String(r.error || r.finished_reason || r.status || 'Antigravity CLI failed.');
 					on.error(msg, parseHttpError(msg, r.status_code ?? r.api_error_status));
 				}
+				on.done();
 			}
 		},
 	},
@@ -728,6 +737,10 @@ function unwrapPrompt(t) {
 	return wraps ? lines.slice(1, end === -1 ? undefined : -1).join('\n').trim() : t;
 }
 
+// How long a finished turn's process may take to exit, a process may ignore SIGTERM, and the output of one that exited may
+// still arrive (ms).
+const DONE_GRACE = 3000, KILL_AFTER = 3000, EXIT_DRAIN = 2000;
+
 // Resolves with the enhanced prompt; rejects with an Error (name 'AbortError' when `signal` aborted it; `api` = { status, code }
 // when the API refused the run). `engine` is a key of `engines`, `mode` a key of `modes`; `bin` overrides its binary; `env` is
 // added to the child's environment; it also carries check settings (CHECK_ENV), over process.env.
@@ -743,15 +756,17 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		const resolvedBin = bin || (eng.find ? eng.find(env ? { ...process.env, ...env } : process.env) : eng.bin);
 		const launch = eng.launch ? eng.launch(resolvedBin) : { command: resolvedBin, args: [] };
 		const useShell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(launch.command);
+		// RIPGREP_CONFIG_PATH: a user's ripgrep config (`--hidden`, `--no-ignore`) must not widen the engines' searches.
 		const child = spawn(launch.command, [...launch.args, ...eng.args({ model, thinking, lookups, images, mode, checks, cwd })], {
 			cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...(useShell ? { shell: true } : {}),
-			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups), [CHILD_ENV]: '1' },
+			env: { ...process.env, ...env, ...(eng.env ? eng.env({ lookups, mode }) : {}), NO_COLOR: '1', FORCE_COLOR: '0', RIPGREP_CONFIG_PATH: '', [LOOKUP_LIMIT_ENV]: String(modes[mode].lookups), [CHILD_ENV]: '1' },
 		});
-		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, grace;
-		const kill = () => child.kill();
-		const timer = setTimeout(() => { timedOut = true; kill(); }, (timeoutSeconds(mode) + 30) * 1000);
-		signal?.addEventListener('abort', kill, { once: true });
-		if (signal?.aborted) kill();
+		let stderr = '', answer = '', failure = '', api, timedOut = false, done = false, settled = false, complete = false, grace, drain, hard;
+		// The caller gets its answer or error at once: neither a process that ignores SIGTERM nor a grandchild that keeps the
+		// pipes open may hold it back.
+		const stop = () => { child.kill(); hard ??= setTimeout(() => child.kill('SIGKILL'), KILL_AFTER); };
+		const cancel = () => { stop(); finish(null); };
+		const timer = setTimeout(() => { timedOut = true; stop(); finish(null); }, (timeoutSeconds(mode) + 30) * 1000);
 		child.stdin.on('error', () => {});
 		child.stdin.end(stdin, 'utf8');
 		child.stderr.on('data', b => { stderr = (stderr + b).slice(-8000); });
@@ -759,24 +774,25 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		const on = {
 			step: (name, args) => onStep(stepLabel(name, args, cwd)), answer: t => { answer = t; }, error: (m, a) => { failure = m; api = a; },
 			// The engine reported the end of its turn: a process that lingers after that is stopped, not waited for.
-			done: () => { if (!settled) { settled = true; grace = setTimeout(kill, 10_000); } },
+			done: () => { if (!settled) { settled = true; grace = setTimeout(() => { stop(); finish(null); }, DONE_GRACE); } },
+			complete: v => { complete = v; },
 		};
 		createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', line => {
 			let f;
 			try { f = JSON.parse(line); } catch { return; }
-			if (f && typeof f === 'object') eng.event(f, on, state);
+			if (f && typeof f === 'object' && !done) eng.event(f, on, state);
 		});
 		const finish = (code, err) => {
 			if (done) return;
 			done = true;
-			clearTimeout(timer);
-			clearTimeout(grace);
-			signal?.removeEventListener('abort', kill);
+			for (const t of [timer, grace, drain]) clearTimeout(t);
+			signal?.removeEventListener('abort', cancel);
+			for (const s of [child.stdin, child.stdout, child.stderr]) s.destroy();
 			rmSync(lookups, { force: true });
 			if (!err && !signal?.aborted && !timedOut) eng.end?.(on, state, code);
-			const out = cleanEnhanced(answer, draft), ok = code === 0 || settled;
+			const out = cleanEnhanced(answer, draft), ok = code === 0 || settled || timedOut;
 			if (signal?.aborted) reject(Object.assign(new Error('Enhance cancelled.'), { name: 'AbortError' }));
-			else if (timedOut) reject(new Error('Enhance timed out.'));
+			else if (timedOut && !((settled || complete) && out && !failure)) reject(new Error('Enhance timed out.'));
 			else if (ok && !err && !failure && out) resolve(out);
 			else if (ok && !err && !failure) reject(new Error('The enhancer returned no text.'));
 			else {
@@ -789,5 +805,12 @@ export function runEnhance({ draft, messages = [], images = [], cwd, engine = 'o
 		};
 		child.on('error', e => finish(null, e));
 		child.on('close', code => finish(code));
+		child.on('exit', code => {
+			clearTimeout(hard);
+			rmSync(lookups, { force: true }); // a lookup that was under way when the caller got its answer
+			if (!done) drain = setTimeout(() => finish(code), EXIT_DRAIN);
+		});
+		signal?.addEventListener('abort', cancel, { once: true });
+		if (signal?.aborted) cancel();
 	});
 }

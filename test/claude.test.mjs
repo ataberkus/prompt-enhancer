@@ -102,15 +102,15 @@ test('transcriptModel is the last real assistant model of the main session', () 
 
 test('claude engine events: tool_use is a step, result is the answer or the failure', () => {
 	const seen = [];
-	const on = { step: (n, a) => seen.push(['step', n, a.file_path]), answer: t => seen.push(['answer', t]), error: m => seen.push(['error', m]) };
+	const on = { step: (n, a) => seen.push(['step', n, a.file_path]), answer: t => seen.push(['answer', t]), error: m => seen.push(['error', m]), done: () => seen.push(['done']) };
 	const ev = engines.claude.event;
 	ev({ type: 'assistant', message: { content: [{ type: 'text', text: 'x' }, { type: 'tool_use', name: 'Read', input: { file_path: 'a.js' } }] } }, on);
 	ev({ type: 'result', subtype: 'success', is_error: false, result: '# Request' }, on);
 	ev({ type: 'result', subtype: 'success', is_error: true, result: 'Credit balance is too low' }, on);
 	ev({ type: 'result', subtype: 'error_max_turns', is_error: true }, on);
 	ev({ type: 'result', subtype: 'success', is_error: true, result: 'Claude Code can\'t use your Claude subscription', api_error_status: 403, api_error_code: 'oauth_not_allowed_for_organization' }, { ...on, error: (m, a) => seen.push(['error', m, a]) });
-	assert.deepEqual(seen, [['step', 'Read', 'a.js'], ['answer', '# Request'], ['error', 'Credit balance is too low'], ['error', 'error_max_turns'],
-		['error', 'Claude Code can\'t use your Claude subscription', { status: 403, code: 'oauth_not_allowed_for_organization' }]]);
+	assert.deepEqual(seen, [['step', 'Read', 'a.js'], ['answer', '# Request'], ['done'], ['error', 'Credit balance is too low'], ['done'], ['error', 'error_max_turns'], ['done'],
+		['error', 'Claude Code can\'t use your Claude subscription', { status: 403, code: 'oauth_not_allowed_for_organization' }], ['done']]);
 });
 
 // Hooks don't receive the session's CLAUDE_CODE_OAUTH_TOKEN; the child signs in with PROMPT_ENHANCER_OAUTH_TOKEN or its own login.

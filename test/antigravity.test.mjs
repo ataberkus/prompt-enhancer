@@ -49,6 +49,7 @@ test('antigravity engine args, input and event parsing', t => {
 		step: (n, a) => seen.push(['step', n, a.AbsolutePath ?? a.Query]),
 		answer: txt => seen.push(['answer', txt]),
 		error: (m, api) => seen.push(['error', m, api]),
+		done: () => seen.push(['done']),
 	};
 	const ev = engines.antigravity.event;
 	ev({ event: 'step_update', step_update: { state: 'ACTIVE', step_type: 'tool', tool_name: 'view_file', tool_info: { name: 'view_file', parameters: { AbsolutePath: 'core/enhance.mjs' } } } }, on);
@@ -57,8 +58,8 @@ test('antigravity engine args, input and event parsing', t => {
 	ev({ event: 'result', result: { status: 'ERROR', error: 'HTTP 401 UNAUTHENTICATED: sign in required' } }, on);
 	assert.deepEqual(seen, [
 		['step', 'view_file', 'core/enhance.mjs'],
-		['answer', '# Request\nok'],
-		['error', 'HTTP 401 UNAUTHENTICATED: sign in required', { status: 401, code: 'UNAUTHENTICATED' }],
+		['answer', '# Request\nok'], ['done'],
+		['error', 'HTTP 401 UNAUTHENTICATED: sign in required', { status: 401, code: 'UNAUTHENTICATED' }], ['done'],
 	]);
 });
 
