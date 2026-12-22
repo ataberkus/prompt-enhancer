@@ -106,3 +106,95 @@ test('omp passes the current result and its images to another mode, then restore
 	assert.deepEqual(calls.slice(2), [['3d', max, 1], ['video', max, 1]]);
 	assert.deepEqual(input({ text }), { images });
 });
+
+// An omp session with a composer; `run` stands in for the enhancer, `copied` collects the clipboard.
+function ompSession(t, run, { copies = true } = {}) {
+	const shortcuts = new Map(), commands = new Map(), notes = [], copied = [];
+	let text = '', input, waiting = [], confirm = false;
+	const ctx = {
+		hasUI: true, cwd: process.cwd(), sessionManager: { getBranch: () => [] },
+		ui: {
+			supportsEditor: true, setStatus() {}, getEditorText: () => text, setEditorText: value => { text = value; }, confirm: async () => confirm,
+			notify: message => { notes.push(message); waiting.shift()?.(message); },
+		},
+	};
+	activateWith({
+		setLabel() {},
+		on(event, handler) { if (event === 'session_shutdown') t.after(handler); if (event === 'input') input = handler; },
+		registerShortcut(key, { handler }) { shortcuts.set(key, handler); },
+		registerCommand(name, { handler }) { commands.set(name, handler); },
+	}, run, { copy: value => copies && Boolean(copied.push(value)) });
+	return {
+		notes, copied, get text() { return text; }, type(value) { text = value; },
+		noted: () => new Promise(resolve => waiting.push(resolve)),
+		press: key => shortcuts.get(key)(ctx),
+		send(value, images) { // omp clears the composer, then runs the command or sends the message
+			text = '';
+			const result = input({ text: value, images }), command = /^\/(\S+)\s*([\s\S]*)$/.exec(value);
+			if (command) void commands.get(command[1])(command[2], ctx);
+			return result;
+		},
+	};
+}
+const PNG = [{ mimeType: 'image/png', data: 'eA==' }];
+
+test('omp puts a command\'s draft and images back when the enhance fails or is cancelled', async t => {
+	let fail = Object.assign(new Error('No credits'), {});
+	const seen = [], app = ompSession(t, async ({ draft, images }) => { seen.push([draft, images.length]); if (fail) throw fail; return 'Better [Image #1]'; });
+	let noted = app.noted();
+	app.send('/enhance-full match [Image #1]', PNG);
+	assert.equal(await noted, 'Enhance failed: No credits. Your draft is back in the composer. Its images are attached again when you send it.');
+	assert.equal(app.text, 'match [Image #1]');
+
+	// The next try sees the images again, from the shortcut or a command typed in front of the draft.
+	fail = Object.assign(new Error('x'), { name: 'AbortError' });
+	noted = app.noted();
+	app.press(MODES.full.key);
+	assert.equal(await noted, 'Enhance cancelled.');
+	assert.equal(app.text, 'match [Image #1]');
+	noted = app.noted();
+	app.send('/enhance-max match [Image #1]');
+	assert.match(await noted, /^Enhance cancelled\. Your draft is back in the composer\. Its images/);
+	assert.deepEqual(seen, [['match [Image #1]', 1], ['match [Image #1]', 1], ['match [Image #1]', 1]]);
+	assert.deepEqual(app.send('match [Image #1]'), { images: PNG });
+	assert.equal(app.send('match [Image #1]'), undefined);
+});
+
+test('omp keeps the draft of a command sent while another enhance runs', async t => {
+	let finish;
+	const app = ompSession(t, () => new Promise(resolve => { finish = resolve; }));
+	app.type('first');
+	app.press(MODES.full.key);
+	app.send('/enhance-fast second [Image #1]', PNG);
+	assert.match(app.notes.at(-1), /already running.*Your draft is back in the composer/);
+	assert.equal(app.text, 'second [Image #1]');
+	finish('done');
+	await new Promise(resolve => setImmediate(resolve));
+	assert.equal(app.text, 'second [Image #1]'); // the finished run asks before it replaces another prompt
+	assert.deepEqual(app.send('second [Image #1]'), { images: PNG });
+});
+
+test('omp never writes over a prompt typed meanwhile: the draft or the result goes to the clipboard', async t => {
+	let settle;
+	const run = () => new Promise((resolve, reject) => { settle = { resolve, reject }; });
+	const app = ompSession(t, run);
+	app.send('/enhance-full old draft');
+	app.type('new prompt');
+	let noted = app.noted();
+	settle.reject(new Error('No credits.'));
+	assert.equal(await noted, 'Enhance failed: No credits. Your draft is on the clipboard.');
+	assert.deepEqual([app.text, app.copied], ['new prompt', ['old draft']]);
+	app.send('/enhance-full old draft');
+	app.type('new prompt');
+	noted = app.noted();
+	settle.resolve('Better');
+	assert.match(await noted, /Kept your new prompt\. The enhanced one is on the clipboard/);
+	assert.deepEqual([app.text, app.copied.at(-1)], ['new prompt', 'Better']);
+
+	const bare = ompSession(t, run, { copies: false });
+	bare.send('/enhance-full old draft');
+	bare.type('new prompt');
+	noted = bare.noted();
+	settle.reject(new Error('No credits'));
+	assert.equal(await noted, 'Enhance failed: No credits. Your draft was: old draft');
+});
